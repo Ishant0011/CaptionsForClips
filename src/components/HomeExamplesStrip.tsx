@@ -101,96 +101,111 @@ export function HomeExamplesStrip() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [openItem, closeModal]);
 
+  const leadItem = STYLE_EXAMPLES[0];
+  const supportingItems = STYLE_EXAMPLES.slice(1);
+
+  const renderCard = (item: StyleExampleItem, isLead: boolean) => {
+    const isOpen = selectedId === item.id;
+    return (
+      <button
+        key={item.id}
+        ref={(el) => {
+          triggerRefs.current[item.id] = el;
+        }}
+        type="button"
+        data-testid={`example-card-${item.id}`}
+        aria-pressed={isOpen}
+        onClick={() => setSelectedId(item.id)}
+        className={`group flex flex-col overflow-hidden rounded-[1.5rem] border border-[#2B2C31] bg-[#141416] text-left transition hover:-translate-y-0.5 hover:border-[#50515B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DDF76A] ${
+          isLead ? "h-full" : ""
+        }`}
+      >
+        <div
+          className={`relative w-full overflow-hidden bg-[#070709] ${
+            isLead ? "aspect-[16/11] lg:aspect-auto lg:min-h-[340px] lg:flex-1" : "aspect-[16/9]"
+          }`}
+        >
+          <Image
+            src={item.poster}
+            alt={item.title}
+            fill
+            sizes={isLead ? "(max-width: 1024px) 100vw, 60vw" : "(max-width: 1024px) 100vw, 38vw"}
+            className="object-cover brightness-105 transition duration-300 group-hover:scale-[1.03]"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/85 via-[#070709]/10 to-transparent" />
+
+          <div className="pointer-events-none absolute inset-x-3 bottom-3.5 flex justify-center text-center">
+            {item.sampleCaption.variant === "lime-pill" && (
+              <span
+                style={{ fontFamily: '"Poppins", sans-serif' }}
+                className="text-sm font-extrabold uppercase tracking-tight text-[#F5F5F3]"
+              >
+                {item.sampleCaption.before}{" "}
+                <span className="rounded-md bg-[#DDF76A] px-1.5 py-0.5 text-[#111113]">
+                  {item.sampleCaption.active}
+                </span>{" "}
+                {item.sampleCaption.after}
+              </span>
+            )}
+            {item.sampleCaption.variant === "bold-caps" && (
+              <span
+                style={{ fontFamily: '"Bebas Neue", Impact, sans-serif' }}
+                className="text-lg font-bold uppercase tracking-wider text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"
+              >
+                {item.sampleCaption.before}{" "}
+                <span className="rounded bg-[#FACC15] px-1.5 py-0.5 text-[#111113]">
+                  {item.sampleCaption.active}
+                </span>{" "}
+                {item.sampleCaption.after}
+              </span>
+            )}
+            {item.sampleCaption.variant === "editorial-bar" && (
+              <span
+                style={{
+                  fontFamily: '"DM Serif Display", Georgia, serif',
+                }}
+                className="rounded-lg bg-[#070709]/85 px-3 py-1 text-sm text-[#F5F5F3]"
+              >
+                {item.sampleCaption.before}{" "}
+                <span className="border-b-2 border-[#DDF76A] pb-0.5 text-[#DDF76A]">
+                  {item.sampleCaption.active}
+                </span>{" "}
+                {item.sampleCaption.after}
+              </span>
+            )}
+          </div>
+
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F3] px-3 py-1 text-xs font-semibold text-[#111113] shadow-sm transition group-hover:bg-[#DDF76A]">
+            <Play className="h-3 w-3 fill-current" />
+            <span>Watch</span>
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 p-4 sm:px-5 sm:py-4">
+          <div className="min-w-0">
+            <span className="block text-base font-bold text-[#F5F5F3]">
+              {item.title}
+            </span>
+            <p className="mt-0.5 text-xs leading-snug text-[#B6B7BE] sm:text-sm">
+              {item.subtitle}
+            </p>
+          </div>
+          <span className="shrink-0 text-[11px] font-medium text-[#93959F]">
+            {item.assetKind}
+          </span>
+        </div>
+      </button>
+    );
+  };
+
   return (
-    <div data-testid="home-examples-strip" className="mt-8">
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6">
-        {STYLE_EXAMPLES.map((item) => {
-          const isOpen = selectedId === item.id;
-          return (
-            <button
-              key={item.id}
-              ref={(el) => {
-                triggerRefs.current[item.id] = el;
-              }}
-              type="button"
-              data-testid={`example-card-${item.id}`}
-              aria-pressed={isOpen}
-              onClick={() => setSelectedId(item.id)}
-              className="group flex flex-col overflow-hidden rounded-[1.5rem] border border-[#2B2C31] bg-[#141416] text-left transition hover:-translate-y-0.5 hover:border-[#50515B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DDF76A]"
-            >
-              <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#070709]">
-                <Image
-                  src={item.poster}
-                  alt={item.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover transition duration-300 group-hover:scale-[1.03]"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/90 via-[#070709]/20 to-transparent" />
-
-                <div className="pointer-events-none absolute inset-x-3 bottom-3.5 flex justify-center text-center">
-                  {item.sampleCaption.variant === "lime-pill" && (
-                    <span
-                      style={{ fontFamily: '"Poppins", sans-serif' }}
-                      className="text-xs font-extrabold uppercase tracking-tight text-[#F5F5F3]"
-                    >
-                      {item.sampleCaption.before}{" "}
-                      <span className="rounded-md bg-[#DDF76A] px-1.5 py-0.5 text-[#111113]">
-                        {item.sampleCaption.active}
-                      </span>{" "}
-                      {item.sampleCaption.after}
-                    </span>
-                  )}
-                  {item.sampleCaption.variant === "bold-caps" && (
-                    <span
-                      style={{ fontFamily: '"Bebas Neue", Impact, sans-serif' }}
-                      className="text-lg font-bold uppercase tracking-wider text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"
-                    >
-                      {item.sampleCaption.before}{" "}
-                      <span className="rounded bg-[#FACC15] px-1.5 py-0.5 text-[#111113]">
-                        {item.sampleCaption.active}
-                      </span>{" "}
-                      {item.sampleCaption.after}
-                    </span>
-                  )}
-                  {item.sampleCaption.variant === "editorial-bar" && (
-                    <span
-                      style={{
-                        fontFamily: '"DM Serif Display", Georgia, serif',
-                      }}
-                      className="rounded-lg bg-[#070709]/85 px-3 py-1 text-sm text-[#F5F5F3]"
-                    >
-                      {item.sampleCaption.before}{" "}
-                      <span className="border-b-2 border-[#DDF76A] pb-0.5 text-[#DDF76A]">
-                        {item.sampleCaption.active}
-                      </span>{" "}
-                      {item.sampleCaption.after}
-                    </span>
-                  )}
-                </div>
-
-                <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F3] px-3 py-1 text-xs font-semibold text-[#111113] shadow-sm transition group-hover:bg-[#DDF76A]">
-                  <Play className="h-3 w-3 fill-current" />
-                  <span>Watch</span>
-                </span>
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
-                <div>
-                  <span className="text-base font-bold text-[#F5F5F3]">
-                    {item.title}
-                  </span>
-                  <p className="mt-1 text-sm leading-snug text-[#B6B7BE]">
-                    {item.subtitle}
-                  </p>
-                </div>
-                <span className="mt-3 text-[11px] font-medium text-[#93959F]">
-                  {item.assetKind}
-                </span>
-              </div>
-            </button>
-          );
-        })}
+    <div data-testid="home-examples-strip" className="mt-7">
+      {/* Editorial arrangement: 1 strong lead example + 2 supporting examples on desktop */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-6">
+        <div>{renderCard(leadItem, true)}</div>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1">
+          {supportingItems.map((item) => renderCard(item, false))}
+        </div>
       </div>
 
       {openItem && (

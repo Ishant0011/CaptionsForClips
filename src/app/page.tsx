@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown, Download, Play, Upload } from "lucide-react";
+import { ArrowRight, ChevronDown, Download, Play, Upload } from "lucide-react";
 import { ClipCaptionsLockup } from "@/components/ClipCaptionsLogo";
 import { HomeExamplesStrip } from "@/components/HomeExamplesStrip";
 import { HomeFinishedVideo } from "@/components/HomeFinishedVideo";
+import { HomeHeroActions } from "@/components/HomeHeroActions";
 import { HomeHeroPlayer } from "@/components/HomeHeroPlayer";
 import { HomeInteractiveWorkbench } from "@/components/HomeInteractiveWorkbench";
 import { HomePlatformShowcase } from "@/components/HomePlatformShowcase";
@@ -93,59 +94,25 @@ export default async function HomePage() {
         {/* 1. CENTERED CINEMATIC HERO + WIDE FILM COMPOSITION */}
         <section
           data-testid="home-open-hero"
-          className="relative overflow-hidden bg-gradient-to-b from-[#070709] via-[#09090B] to-[#09090B] pb-14 pt-6 sm:pb-16 sm:pt-9 lg:pb-20 lg:pt-11"
+          className="relative bg-gradient-to-b from-[#070709] via-[#09090B] to-[#09090B] pb-10 pt-4 sm:pb-12 sm:pt-5 lg:pb-14 lg:pt-6"
         >
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-3xl text-center">
-              <h1 className="text-[2.15rem] font-extrabold leading-[1.04] tracking-[-0.035em] text-[#F5F5F3] sm:text-5xl lg:text-[3.75rem] lg:leading-[1.02]">
+              <h1 className="text-[2rem] font-extrabold leading-[1.04] tracking-[-0.035em] text-[#F5F5F3] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.02]">
                 Add captions that move with every word.
               </h1>
 
               <p
                 data-testid="home-hero-subcopy"
-                className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#B6B7BE] sm:mt-4 sm:text-lg"
+                className="mx-auto mt-2.5 max-w-2xl text-sm leading-relaxed text-[#B6B7BE] sm:mt-3 sm:text-lg"
               >
                 {HOMEPAGE_SUBHEADLINE}
               </p>
 
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:mt-6">
-                {isSignedIn ? (
-                  <Link
-                    href="/upload"
-                    prefetch={false}
-                    data-testid="home-upload-cta"
-                    className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#F5F5F3] px-6 py-2.5 text-sm font-semibold text-[#111113] shadow-sm transition hover:bg-white sm:text-base"
-                  >
-                    <Upload className="h-4 w-4 shrink-0" />
-                    <span>Upload a clip</span>
-                  </Link>
-                ) : (
-                  <a
-                    href="/upload"
-                    data-testid="home-upload-cta"
-                    className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#F5F5F3] px-6 py-2.5 text-sm font-semibold text-[#111113] shadow-sm transition hover:bg-white sm:text-base"
-                  >
-                    <Upload className="h-4 w-4 shrink-0" />
-                    <span>Upload a clip</span>
-                  </a>
-                )}
-
-                <Link
-                  href="/studio"
-                  data-testid="home-sample-cta"
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[#50515B] bg-[#141416] px-5 py-2.5 text-sm font-semibold text-[#F5F5F3] transition hover:bg-[#1C1D20] sm:text-base"
-                >
-                  <Play className="h-4 w-4 shrink-0 fill-current text-[#DDF76A]" />
-                  <span>Try the editor</span>
-                </Link>
-              </div>
-
-              <p className="mt-2.5 text-xs font-medium text-[#93959F]">
-                No account needed for the sample.
-              </p>
+              <HomeHeroActions isSignedIn={isSignedIn} />
             </div>
 
-            <div className="mt-6 sm:mt-8 lg:mt-10">
+            <div className="mt-4 sm:mt-5 lg:mt-6">
               <HomeHeroPlayer />
             </div>
           </div>
@@ -172,7 +139,7 @@ export default async function HomePage() {
           </MotionReveal>
         </section>
 
-        {/* 3. AUTOMATIC TIMING — "From speech to words on screen" */}
+        {/* 3. AUTOMATIC TIMING — "Watch the words follow the voice" */}
         <section
           id="timing"
           data-testid="home-timing-section"
@@ -181,11 +148,11 @@ export default async function HomePage() {
           <MotionReveal className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
               <h2 className="text-2xl font-extrabold tracking-tight text-[#F5F5F3] sm:text-4xl">
-                From speech to words on screen
+                Watch the words follow the voice
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#B6B7BE] sm:text-base">
                 ClipCaptions turns speech into timed captions. Play the line and
-                watch the words follow the audio.
+                watch the active word track the audio.
               </p>
             </div>
 
@@ -193,7 +160,7 @@ export default async function HomePage() {
           </MotionReveal>
         </section>
 
-        {/* 4. PLATFORM SHOWCASE — "Captioned for the feed." */}
+        {/* 4. PLATFORM SHOWCASE — "See where your captions sit" */}
         <section
           id="platforms"
           data-testid="home-platforms-section"
@@ -202,7 +169,7 @@ export default async function HomePage() {
           <MotionReveal className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
               <h2 className="text-2xl font-extrabold tracking-tight text-[#F5F5F3] sm:text-4xl">
-                Captioned for the feed.
+                See where your captions sit
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#B6B7BE] sm:text-base">
                 Preview where captions sit on a vertical clip before you export.
@@ -277,7 +244,7 @@ export default async function HomePage() {
           </MotionReveal>
         </section>
 
-        {/* 7. AFTER-UPLOAD 3-STEP VISUAL WALKTHROUGH */}
+        {/* 7. CONNECTED WORKFLOW — "From upload to MP4" */}
         <section
           data-testid="home-after-upload"
           className="border-t border-[#2B2C31] bg-[#070709] py-14 lg:py-20"
@@ -285,66 +252,72 @@ export default async function HomePage() {
           <MotionReveal className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
               <h2 className="text-2xl font-extrabold tracking-tight text-[#F5F5F3] sm:text-4xl">
-                What happens after you upload
+                From upload to MP4
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#B6B7BE] sm:text-base">
-                Three clear steps from raw clip to captioned MP4.
+                Three clear steps from raw clip to captioned download.
               </p>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+            <div className="mt-8 grid grid-cols-1 items-stretch gap-4 rounded-[2rem] border border-[#2B2C31] bg-[#141416] p-5 sm:p-7 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-center">
               {/* Step 1: Upload */}
-              <div className="flex flex-col justify-between rounded-[1.5rem] border border-[#2B2C31] bg-[#141416] p-5">
+              <div className="flex h-full flex-col justify-between rounded-2xl border border-[#2B2C31] bg-[#1C1D20] p-4">
                 <div className="rounded-xl border border-dashed border-[#50515B] bg-[#101113] p-4 text-center">
-                  <Upload className="mx-auto h-6 w-6 text-[#DDF76A]" />
+                  <Upload className="mx-auto h-5 w-5 text-[#DDF76A]" />
                   <p className="mt-2 text-xs font-semibold text-[#F5F5F3]">
                     MP4 · MOV · MP3 · WAV
                   </p>
                   <p className="mt-0.5 text-[11px] text-[#93959F]">
-                    Private upload · up to 150 MB &amp; 3 min
+                    Up to 150 MB &amp; 3 min
                   </p>
                 </div>
-                <div className="mt-5">
-                  <span className="font-mono text-xs text-[#DDF76A]">01</span>
-                  <h3 className="mt-1 text-base font-bold text-[#F5F5F3]">
-                    Upload your clip
+                <div className="mt-4">
+                  <h3 className="text-sm font-bold text-[#F5F5F3]">
+                    1. Upload your clip
                   </h3>
-                  <p className="mt-1 text-sm text-[#B6B7BE]">
-                    Drop your video or audio into your private workspace with
-                    resumable transfer.
+                  <p className="mt-1 text-xs leading-relaxed text-[#B6B7BE]">
+                    Private resumable upload into your account workspace.
                   </p>
                 </div>
               </div>
 
+              <ArrowRight
+                aria-hidden="true"
+                className="mx-auto hidden h-5 w-5 text-[#50515B] md:block"
+              />
+
               {/* Step 2: Review */}
-              <div className="flex flex-col justify-between rounded-[1.5rem] border border-[#2B2C31] bg-[#141416] p-5">
+              <div className="flex h-full flex-col justify-between rounded-2xl border border-[#2B2C31] bg-[#1C1D20] p-4">
                 <div className="rounded-xl border border-[#2B2C31] bg-[#101113] p-4">
                   <div className="flex items-center justify-between font-mono text-[11px] text-[#93959F]">
                     <span>0:00.6 – 0:04.2</span>
                     <span className="text-[#DDF76A]">Autosaved</span>
                   </div>
                   <p className="mt-2 text-sm font-bold text-[#F5F5F3]">
-                    Great short-form clips hook viewers in{" "}
+                    Hook viewers in{" "}
                     <span className="rounded bg-[#DDF76A] px-1 text-[#111113]">
                       two
                     </span>{" "}
                     seconds.
                   </p>
                 </div>
-                <div className="mt-5">
-                  <span className="font-mono text-xs text-[#DDF76A]">02</span>
-                  <h3 className="mt-1 text-base font-bold text-[#F5F5F3]">
-                    Review the captions
+                <div className="mt-4">
+                  <h3 className="text-sm font-bold text-[#F5F5F3]">
+                    2. Review the captions
                   </h3>
-                  <p className="mt-1 text-sm text-[#B6B7BE]">
-                    Fix any words inline, pick a built-in or saved preset, and
-                    fine-tune placement.
+                  <p className="mt-1 text-xs leading-relaxed text-[#B6B7BE]">
+                    Edit any word inline, pick a preset, and check placement.
                   </p>
                 </div>
               </div>
 
+              <ArrowRight
+                aria-hidden="true"
+                className="mx-auto hidden h-5 w-5 text-[#50515B] md:block"
+              />
+
               {/* Step 3: Download */}
-              <div className="flex flex-col justify-between rounded-[1.5rem] border border-[#2B2C31] bg-[#141416] p-5">
+              <div className="flex h-full flex-col justify-between rounded-2xl border border-[#2B2C31] bg-[#1C1D20] p-4">
                 <div className="rounded-xl border border-[#2B2C31] bg-[#101113] p-4">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-[#F5F5F3]">
@@ -355,17 +328,15 @@ export default async function HomePage() {
                     </span>
                   </div>
                   <p className="mt-2 font-mono text-[11px] text-[#93959F]">
-                    H.264 / AAC · source resolution · audio intact
+                    H.264 / AAC · source resolution
                   </p>
                 </div>
-                <div className="mt-5">
-                  <span className="font-mono text-xs text-[#DDF76A]">03</span>
-                  <h3 className="mt-1 text-base font-bold text-[#F5F5F3]">
-                    Download your MP4
+                <div className="mt-4">
+                  <h3 className="text-sm font-bold text-[#F5F5F3]">
+                    3. Download your MP4
                   </h3>
-                  <p className="mt-1 text-sm text-[#B6B7BE]">
-                    Render burned-in captions at source quality and download a
-                    ready-to-post MP4.
+                  <p className="mt-1 text-xs leading-relaxed text-[#B6B7BE]">
+                    Export burned-in captions with original audio intact.
                   </p>
                 </div>
               </div>
@@ -437,33 +408,33 @@ export default async function HomePage() {
           data-testid="home-final-cta"
           className="relative overflow-hidden border-t border-[#2B2C31] bg-[#09090B] py-16 lg:py-24"
         >
-          {/* Decorative offset stills softly framed behind dark scrim */}
+          {/* Decorative offset stills visibly brighter on sides with scrim concentrated behind centered text */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 mx-auto hidden max-w-[1200px] items-center justify-between px-8 opacity-25 lg:flex"
+            className="pointer-events-none absolute inset-0 mx-auto hidden max-w-[1200px] items-center justify-between px-6 opacity-55 lg:flex"
           >
-            <div className="relative h-[300px] w-[220px] -rotate-3 overflow-hidden rounded-3xl border border-[#2B2C31]">
+            <div className="relative h-[300px] w-[230px] -rotate-2 overflow-hidden rounded-3xl border border-[#2B2C31] shadow-2xl">
               <Image
                 src="/home/use-case-product.jpg"
                 alt=""
                 fill
-                sizes="220px"
-                className="object-cover"
+                sizes="230px"
+                className="object-cover brightness-105"
               />
             </div>
-            <div className="relative h-[300px] w-[220px] rotate-3 overflow-hidden rounded-3xl border border-[#2B2C31]">
+            <div className="relative h-[300px] w-[230px] rotate-2 overflow-hidden rounded-3xl border border-[#2B2C31] shadow-2xl">
               <Image
                 src="/home/use-case-podcast.jpg"
                 alt=""
                 fill
-                sizes="220px"
-                className="object-cover"
+                sizes="230px"
+                className="object-cover brightness-105"
               />
             </div>
           </div>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#09090B]/70 via-[#09090B]/85 to-[#070709]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_85%_at_50%_50%,rgba(9,9,11,0.94)_0%,rgba(9,9,11,0.72)_60%,rgba(7,7,9,0.35)_100%)]"
           />
 
           <div className="relative z-10 mx-auto max-w-2xl px-4 text-center sm:px-6">

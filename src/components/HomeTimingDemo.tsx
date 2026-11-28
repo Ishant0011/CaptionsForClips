@@ -175,13 +175,13 @@ export function HomeTimingDemo() {
     <div
       ref={sectionRef}
       data-testid="home-timing-demo"
-      className="mt-8 grid grid-cols-1 items-center gap-7 rounded-[2rem] border border-[#2B2C31] bg-[#141416] p-5 sm:p-8 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:gap-10"
+      className="mt-7 grid grid-cols-1 items-center gap-6 rounded-[2rem] border border-[#2B2C31] bg-[#141416] p-5 sm:p-7 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)] lg:gap-9"
     >
-      {/* Left: Compact portrait clip synced to the enlarged transcript */}
-      <div className="mx-auto w-full max-w-[270px] lg:mx-0 lg:max-w-none">
+      {/* Left: Compact square speaker frame — avoids repeating a full-height portrait section */}
+      <div className="mx-auto w-full max-w-[210px] lg:mx-0 lg:max-w-none">
         <div
           style={{ containerType: "inline-size" }}
-          className="relative aspect-[9/14] w-full overflow-hidden rounded-[1.4rem] border border-[#2B2C31] bg-[#070709]"
+          className="relative aspect-square w-full overflow-hidden rounded-2xl border border-[#2B2C31] bg-[#070709]"
         >
           <video
             ref={videoRef}

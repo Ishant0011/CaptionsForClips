@@ -13,6 +13,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { EditorCaptionOverlay } from "@/components/EditorCaptionOverlay";
+import { WORKBENCH_TAB_EVENT } from "@/components/HomeHeroActions";
 import {
   findActiveEditorCue,
   findActiveEditorWord,
@@ -76,9 +77,19 @@ export function HomeInteractiveWorkbench() {
       if (hash === "#demo-styles") setActiveTool("style");
       else if (hash === "#demo-edit") setActiveTool("edit");
     };
+    const onTabEvent = (e: Event) => {
+      const tab = (e as CustomEvent<{ tab?: WorkbenchTool }>).detail?.tab;
+      if (tab === "style" || tab === "edit" || tab === "position") {
+        setActiveTool(tab);
+      }
+    };
     syncFromHash();
     window.addEventListener("hashchange", syncFromHash);
-    return () => window.removeEventListener("hashchange", syncFromHash);
+    window.addEventListener(WORKBENCH_TAB_EVENT, onTabEvent);
+    return () => {
+      window.removeEventListener("hashchange", syncFromHash);
+      window.removeEventListener(WORKBENCH_TAB_EVENT, onTabEvent);
+    };
   }, []);
 
   const cues: EditorCue[] = useMemo(() => {

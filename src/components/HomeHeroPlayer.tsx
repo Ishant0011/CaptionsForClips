@@ -244,26 +244,27 @@ export function HomeHeroPlayer() {
       data-autoplay-blocked={autoplayBlocked ? "true" : "false"}
       className="relative mx-auto w-full max-w-[1040px]"
     >
-      {/* Wide Cinematic Film Composition: 2 recessed offset stills flanking 1 dominant bright center portrait */}
-      <div className="relative flex items-center justify-center gap-6">
-        {/* Left flanking still (desktop only) */}
+      {/* Wide Cinematic Film Composition: 2 brighter supporting stills flanking 1 dominant center portrait */}
+      <div className="relative flex items-center justify-center gap-5 lg:gap-7">
+        {/* Left flanking still (desktop only — raised exposure + soft outer falloff) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none relative hidden w-[235px] shrink-0 translate-y-4 overflow-hidden rounded-[1.5rem] border border-[#2B2C31] bg-[#141416] opacity-60 shadow-2xl lg:block"
+          className="pointer-events-none relative hidden w-[210px] shrink-0 translate-y-2 overflow-hidden rounded-[1.5rem] border border-[#2B2C31] bg-[#141416] opacity-85 shadow-2xl lg:block"
         >
-          <div className="relative aspect-[9/14] w-full">
+          <div className="relative aspect-[4/5] w-full">
             <Image
               src="/home/use-case-reels.jpg"
               alt=""
               fill
-              sizes="235px"
-              className="object-cover"
+              sizes="210px"
+              className="object-cover brightness-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#09090B]/80 via-[#09090B]/20 to-transparent" />
-            <div className="absolute inset-x-3 bottom-5 text-center">
+            <div className="absolute inset-0 bg-gradient-to-r from-[#09090B]/55 via-transparent to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#070709]/85 to-transparent" />
+            <div className="absolute inset-x-2.5 bottom-3.5 text-center">
               <span
                 style={{ fontFamily: '"Bebas Neue", Impact, sans-serif' }}
-                className="text-lg uppercase tracking-wider text-white drop-shadow"
+                className="text-base uppercase tracking-wider text-white drop-shadow"
               >
                 BEST THING YOU{" "}
                 <span className="rounded bg-[#FACC15] px-1.5 py-0.5 text-[#111113]">
@@ -274,11 +275,11 @@ export function HomeHeroPlayer() {
           </div>
         </div>
 
-        {/* Center dominant live portrait clip */}
-        <div className="relative z-10 w-full max-w-[330px] sm:max-w-[360px] lg:w-[360px] lg:max-w-none">
+        {/* Center dominant live portrait clip — sized so headline + split buttons + face + full caption + controls fit cleanly in 1280x800 & 390x844 */}
+        <div className="relative z-10 w-full max-w-[300px] sm:max-w-[310px] lg:w-[300px] lg:max-w-none">
           <div
             style={{ containerType: "inline-size" }}
-            className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.75rem] border border-[#50515B]/60 bg-[#070709] shadow-[0_32px_90px_rgba(0,0,0,0.75)] sm:aspect-[9/13] lg:aspect-[9/13]"
+            className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.6rem] border border-[#50515B]/65 bg-[#070709] shadow-[0_28px_80px_rgba(0,0,0,0.75)]"
           >
             <video
               ref={videoRef}
@@ -398,15 +399,15 @@ export function HomeHeroPlayer() {
               )}
 
             {ended && !isPlaying && !mediaError && (
-              <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#070709]/45">
+              <div className="pointer-events-none absolute inset-x-0 top-3.5 z-20 flex justify-start pl-3.5">
                 <button
                   type="button"
                   data-testid="hero-ended-replay"
                   onClick={() => void replayClip()}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#F5F5F3] px-5 py-2.5 text-sm font-bold text-[#111113] shadow-xl transition hover:bg-white"
+                  className="pointer-events-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#F5F5F3] px-3.5 py-1.5 text-xs font-bold text-[#111113] shadow-lg transition hover:bg-white"
                 >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>Replay clip</span>
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Replay</span>
                 </button>
               </div>
             )}
@@ -509,21 +510,22 @@ export function HomeHeroPlayer() {
           </div>
         </div>
 
-        {/* Right flanking still (desktop only) */}
+        {/* Right flanking still (desktop only — raised exposure + soft outer falloff) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none relative hidden w-[235px] shrink-0 translate-y-4 overflow-hidden rounded-[1.5rem] border border-[#2B2C31] bg-[#141416] opacity-60 shadow-2xl lg:block"
+          className="pointer-events-none relative hidden w-[210px] shrink-0 translate-y-2 overflow-hidden rounded-[1.5rem] border border-[#2B2C31] bg-[#141416] opacity-85 shadow-2xl lg:block"
         >
-          <div className="relative aspect-[9/14] w-full">
+          <div className="relative aspect-[4/5] w-full">
             <Image
               src="/home/use-case-tutorial.jpg"
               alt=""
               fill
-              sizes="235px"
-              className="object-cover"
+              sizes="210px"
+              className="object-cover brightness-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-l from-[#09090B]/80 via-[#09090B]/20 to-transparent" />
-            <div className="absolute inset-x-3 bottom-5 text-center">
+            <div className="absolute inset-0 bg-gradient-to-l from-[#09090B]/55 via-transparent to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#070709]/85 to-transparent" />
+            <div className="absolute inset-x-2.5 bottom-3.5 text-center">
               <span
                 style={{ fontFamily: '"DM Serif Display", Georgia, serif' }}
                 className="rounded-md bg-[#070709]/85 px-2.5 py-1 text-xs text-[#F5F5F3]"
