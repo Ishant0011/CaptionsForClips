@@ -10,8 +10,8 @@ interface AppHeaderProps {
 
 export function AppHeader({ userEmail, activeNav }: AppHeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-ink/10 bg-page/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:flex-nowrap sm:gap-3 sm:px-6 sm:py-3">
+    <header className="sticky top-0 z-30 border-b border-[#2B2C31] bg-[#070709]/95 backdrop-blur-md">
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:flex-nowrap sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <Link
             href="/"

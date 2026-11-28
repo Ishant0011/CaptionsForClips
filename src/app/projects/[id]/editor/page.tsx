@@ -134,6 +134,7 @@ export default async function ProjectEditorPage({ params }: EditorPageProps) {
 
   return (
     <ProjectCaptionEditor
+      userId={user.id}
       userEmail={user.email ?? "Signed in"}
       projectId={project.id}
       projectTitle={project.title}

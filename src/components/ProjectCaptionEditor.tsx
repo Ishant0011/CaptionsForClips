@@ -66,6 +66,7 @@ import {
   type ExportJobRow,
 } from "@/lib/exports";
 import { consumeStudioHandoff } from "@/lib/home-studio-handoff";
+import { recordLastOpenedProject } from "@/lib/projects-prefs";
 
 type SaveStatus = "saved" | "saving" | "error" | "conflict";
 type WorkspaceViewMode = "editor" | "timeline";
@@ -84,6 +85,7 @@ interface EditorHistorySnapshot {
 
 interface ProjectCaptionEditorProps {
   mode?: "project" | "sample";
+  userId?: string;
   userEmail?: string;
   projectId?: string;
   projectTitle: string;
@@ -127,6 +129,7 @@ function findNearestCueAtTime(
 
 export function ProjectCaptionEditor({
   mode,
+  userId = "",
   userEmail = "",
   projectId = "",
   projectTitle,
@@ -309,6 +312,12 @@ export function ProjectCaptionEditor({
   useEffect(() => {
     latestStyleRef.current = style;
   }, [style]);
+
+  // Record last-opened project ONLY after the editor successfully mounts an authorized project
+  useEffect(() => {
+    if (isSampleMode || !userId || !projectId) return;
+    recordLastOpenedProject(userId, projectId);
+  }, [isSampleMode, userId, projectId]);
 
   // Apply one-shot validated sessionStorage handoff from homepage style/edit demos in Sample Studio
   useEffect(() => {

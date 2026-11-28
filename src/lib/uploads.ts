@@ -114,6 +114,22 @@ export interface MediaAssetRow {
   updated_at: string;
 }
 
+export interface ProjectExportSummary {
+  id: string;
+  project_id: string;
+  revision_id: string;
+  revision_number: number;
+  format: "srt" | "mp4" | "mov_alpha";
+  resolution_tier?: string | null;
+  status: "queued" | "rendering" | "ready" | "failed";
+  output_filename: string | null;
+  output_size_bytes: number | null;
+  output_width: number | null;
+  output_height: number | null;
+  created_at: string;
+  completed_at: string | null;
+}
+
 export interface ProjectWithMedia {
   id: string;
   user_id: string;
@@ -133,6 +149,7 @@ export interface ProjectWithMedia {
   media_assets: MediaAssetRow[];
   ingest_jobs?: IngestJobRow[];
   caption_revisions?: CaptionRevisionRow[];
+  export_jobs?: ProjectExportSummary[];
   thumbnail_url?: string | null;
 }
 
