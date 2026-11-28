@@ -44,18 +44,15 @@ const SAMPLE_EDITOR_CUES: EditorCue[] = SAMPLE_CAPTIONS.map((cue) => ({
   })),
 }));
 
-const PRIMARY_HERO_TEMPLATE = getHomeStyleTemplate("word-highlight");
-const SECONDARY_HERO_TEMPLATE = getHomeStyleTemplate("punch-display");
-
 const PRIMARY_HERO_STYLE = normalizeCaptionStyle({
-  ...PRIMARY_HERO_TEMPLATE.style,
+  ...getHomeStyleTemplate("word-highlight").style,
   activeWordColor: "#2648DB",
   highlightBgColor: "#2648DB",
   highlightBgOpacity: 100,
 });
 
 const SECONDARY_HERO_STYLE = normalizeCaptionStyle(
-  SECONDARY_HERO_TEMPLATE.style
+  getHomeStyleTemplate("punch-display").style
 );
 
 export function HomeHeroPlayer() {
@@ -104,8 +101,6 @@ export function HomeHeroPlayer() {
   const activeStyle =
     heroStyleId === "punch-display" ? SECONDARY_HERO_STYLE : PRIMARY_HERO_STYLE;
 
-  // Smooth 60fps word tracking + single automatic style demonstration at Cue #2
-  // unless the visitor has taken manual control.
   useEffect(() => {
     if (!isPlaying) return;
     let rafId = 0;
@@ -130,8 +125,6 @@ export function HomeHeroPlayer() {
     return () => window.cancelAnimationFrame(rafId);
   }, [isPlaying]);
 
-  // Attempt muted inline autoplay on mount unless reduced motion is preferred.
-  // Detect pre-hydration media error immediately so Retry is always reachable.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const reduced = window.matchMedia?.(
@@ -170,7 +163,6 @@ export function HomeHeroPlayer() {
     }
   }, []);
 
-  // Pause hero player if another homepage media demo starts playing
   useEffect(() => {
     const onPauseOthers = (e: Event) => {
       const detail = (e as CustomEvent<{ sourceId?: string }>).detail;
@@ -291,13 +283,13 @@ export function HomeHeroPlayer() {
       data-media-playing={isPlaying ? "true" : "false"}
       data-media-muted={isMuted ? "true" : "false"}
       data-autoplay-blocked={autoplayBlocked ? "true" : "false"}
-      className="flex flex-col items-center gap-4 lg:flex-row lg:items-stretch lg:justify-end lg:gap-5"
+      className="flex flex-col items-center lg:items-end"
     >
-      {/* Portrait-Dominant Stage — Full-bleed 9:16 with ZERO empty dark wings */}
-      <div className="w-full max-w-[340px] sm:max-w-[360px] lg:w-[325px] lg:max-w-none lg:shrink-0">
+      {/* Dramatic, full-bleed portrait video stage — zero empty transcript rail, zero dark wings */}
+      <div className="w-full max-w-[330px] sm:max-w-[380px] lg:w-[400px] lg:max-w-none">
         <div
           style={{ containerType: "inline-size" }}
-          className="relative aspect-[9/14] w-full overflow-hidden rounded-[1.5rem] bg-[#181B25] shadow-[0_24px_60px_rgba(24,27,37,0.18)] ring-1 ring-[#181B25]/10 sm:aspect-[9/15] lg:aspect-[9/16]"
+          className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.75rem] bg-[#181B25] shadow-[0_28px_70px_rgba(24,27,37,0.2)] ring-1 ring-[#181B25]/10 sm:aspect-[9/13] lg:aspect-[9/13]"
         >
           <video
             ref={videoRef}
@@ -345,24 +337,23 @@ export function HomeHeroPlayer() {
             className="h-full w-full cursor-pointer object-cover object-[50%_18%]"
           />
 
-          {/* Subtle bottom legibility gradient */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#10121A]/85 via-[#10121A]/25 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#10121A]/85 via-[#10121A]/25 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#10121A]/50 to-transparent" />
 
-          {/* Top-right compact Original / Captioned toggle over subtle top scrim */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#10121A]/55 to-transparent" />
-          <div className="absolute right-3 top-3 z-20">
+          {/* Top-right Original / Captioned toggle */}
+          <div className="absolute right-3.5 top-3.5 z-20">
             <div
               role="group"
               aria-label="Caption display mode"
               data-testid="hero-compare-group"
-              className="inline-flex rounded-xl bg-[#181B25]/80 p-0.5 text-xs font-semibold backdrop-blur-md ring-1 ring-white/15"
+              className="inline-flex rounded-xl bg-[#181B25]/82 p-0.5 text-xs font-semibold backdrop-blur-md ring-1 ring-white/15"
             >
               <button
                 type="button"
                 data-testid="hero-compare-original"
                 aria-pressed={viewMode === "original"}
                 onClick={() => selectViewMode("original")}
-                className={`min-h-[34px] rounded-lg px-2.5 py-1 transition ${
+                className={`min-h-[34px] rounded-lg px-3 py-1 transition ${
                   viewMode === "original"
                     ? "bg-[#2648DB] text-white shadow-sm"
                     : "text-[#E4E7F0] hover:text-white"
@@ -375,7 +366,7 @@ export function HomeHeroPlayer() {
                 data-testid="hero-compare-captioned"
                 aria-pressed={viewMode === "captioned"}
                 onClick={() => selectViewMode("captioned")}
-                className={`min-h-[34px] rounded-lg px-2.5 py-1 transition ${
+                className={`min-h-[34px] rounded-lg px-3 py-1 transition ${
                   viewMode === "captioned"
                     ? "bg-[#2648DB] text-white shadow-sm"
                     : "text-[#E4E7F0] hover:text-white"
@@ -386,7 +377,7 @@ export function HomeHeroPlayer() {
             </div>
           </div>
 
-          {/* Real shared EditorCaptionOverlay — separate from poster pixels so Original removes it completely */}
+          {/* Separate live caption overlay */}
           {viewMode === "captioned" && activeCue && !mediaError && (
             <div
               data-testid="hero-captioned-layer"
@@ -401,7 +392,6 @@ export function HomeHeroPlayer() {
             </div>
           )}
 
-          {/* Blocked autoplay or reduced-motion explicit Play overlay */}
           {(autoplayBlocked || (reducedMotion && !hasPlayedOnceRef.current)) &&
             !isPlaying &&
             !mediaError && (
@@ -418,7 +408,6 @@ export function HomeHeroPlayer() {
               </div>
             )}
 
-          {/* Clean Replay overlay on playback end */}
           {ended && !isPlaying && !mediaError && (
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#10121A]/35">
               <button
@@ -433,7 +422,6 @@ export function HomeHeroPlayer() {
             </div>
           )}
 
-          {/* Media error recovery state */}
           {mediaError && (
             <div
               data-testid="hero-media-error"
@@ -455,7 +443,7 @@ export function HomeHeroPlayer() {
           )}
         </div>
 
-        {/* Compact Control Row directly beneath the portrait */}
+        {/* Compact Control Bar directly beneath the video */}
         <div
           data-testid="hero-transport-bar"
           className="mt-2.5 flex items-center gap-2 rounded-2xl border border-[#181B25]/10 bg-white px-2.5 py-2 shadow-sm"
@@ -529,83 +517,6 @@ export function HomeHeroPlayer() {
           </button>
         </div>
       </div>
-
-      {/* Desktop-only slender same-clip live timing rail — fills right column with real product detail instead of dark wings */}
-      <aside
-        aria-label="Live timed words"
-        className="hidden w-[220px] shrink-0 flex-col justify-between rounded-[1.5rem] border border-[#181B25]/10 bg-white/90 p-4 shadow-sm lg:flex"
-      >
-        <div>
-          <p className="text-xs font-semibold text-[#50566A]">
-            Live timed transcript
-          </p>
-          <p className="mt-1 text-xs text-[#6B7186]">
-            Style:{" "}
-            <span className="font-semibold text-[#181B25]">
-              {heroStyleId === "punch-display"
-                ? SECONDARY_HERO_TEMPLATE.name
-                : PRIMARY_HERO_TEMPLATE.name}
-            </span>
-          </p>
-
-          <div className="mt-4 space-y-2.5">
-            {SAMPLE_EDITOR_CUES.slice(0, 3).map((cue) => {
-              const isCurrent = activeCue?.id === cue.id;
-              return (
-                <button
-                  key={cue.id}
-                  type="button"
-                  onClick={() => seekTo(cue.start_ms / 1000 + 0.05)}
-                  className={`block w-full rounded-xl p-2.5 text-left transition ${
-                    isCurrent
-                      ? "bg-[#EEF2FF] ring-1 ring-[#2648DB]/30"
-                      : "bg-[#FAF7F0] hover:bg-[#F2EEE4]"
-                  }`}
-                >
-                  <span className="block font-mono text-[11px] text-[#50566A]">
-                    {formatTime(cue.start_ms / 1000)}
-                  </span>
-                  <span className="mt-0.5 block text-xs font-medium leading-snug text-[#181B25]">
-                    {cue.words.map((w, idx) => {
-                      const wordHot = isCurrent && activeWord?.id === w.id;
-                      return (
-                        <span key={w.id}>
-                          <span
-                            className={
-                              wordHot
-                                ? "rounded bg-[#2648DB] px-1 py-0.5 font-bold text-white"
-                                : ""
-                            }
-                          >
-                            {w.text}
-                          </span>
-                          {idx < cue.words.length - 1 ? " " : ""}
-                        </span>
-                      );
-                    })}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="mt-4 border-t border-[#181B25]/10 pt-3">
-          <p className="text-xs leading-relaxed text-[#50566A]">
-            Follow this same clip below to switch styles, fix a word, and
-            inspect the rendered MP4.
-          </p>
-          <div className="mt-2.5 flex items-center gap-3 text-xs font-semibold text-[#2648DB]">
-            <a href="#styles" className="hover:underline">
-              Try styles
-            </a>
-            <span className="text-[#181B25]/25">·</span>
-            <a href="#edit" className="hover:underline">
-              Fix a word
-            </a>
-          </div>
-        </div>
-      </aside>
     </div>
   );
 }

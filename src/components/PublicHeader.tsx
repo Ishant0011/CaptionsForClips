@@ -17,8 +17,8 @@ export function PublicHeader({
   if (isIvory) {
     return (
       <header className="sticky top-0 z-30 border-b border-[#181B25]/10 bg-[#FAF7F0]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6 sm:py-3 lg:px-8">
-          <div className="flex min-w-0 items-center gap-7">
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-2 px-4 py-2.5 sm:px-6 sm:py-3 lg:px-8">
+          <div className="flex min-w-0 items-center gap-6 lg:gap-8">
             <Link
               href="/"
               aria-label="ClipCaptions home"
@@ -32,13 +32,13 @@ export function PublicHeader({
               className="hidden items-center gap-1 md:flex"
             >
               <a
-                href="#styles"
+                href="#demo-styles"
                 className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#50566A] transition hover:bg-[#EEF2FF] hover:text-[#181B25]"
               >
                 Styles
               </a>
               <a
-                href="#edit"
+                href="#demo-edit"
                 className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#50566A] transition hover:bg-[#EEF2FF] hover:text-[#181B25]"
               >
                 Edit
@@ -86,6 +86,37 @@ export function PublicHeader({
             </nav>
           )}
         </div>
+
+        {/* Compact mobile anchor strip so all 4 destinations are one tap away on phones */}
+        <nav
+          aria-label="Mobile section navigation"
+          className="flex items-center gap-1 overflow-x-auto border-t border-[#181B25]/8 px-4 py-1.5 md:hidden"
+        >
+          <a
+            href="#demo-styles"
+            className="shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium text-[#50566A] hover:bg-[#EEF2FF] hover:text-[#181B25]"
+          >
+            Styles
+          </a>
+          <a
+            href="#demo-edit"
+            className="shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium text-[#50566A] hover:bg-[#EEF2FF] hover:text-[#181B25]"
+          >
+            Edit
+          </a>
+          <a
+            href="#examples"
+            className="shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium text-[#50566A] hover:bg-[#EEF2FF] hover:text-[#181B25]"
+          >
+            Examples
+          </a>
+          <a
+            href="#faq"
+            className="shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium text-[#50566A] hover:bg-[#EEF2FF] hover:text-[#181B25]"
+          >
+            FAQ
+          </a>
+        </nav>
       </header>
     );
   }
