@@ -32,16 +32,22 @@ export function PublicHeader({
               className="hidden items-center gap-1 md:flex"
             >
               <a
+                href="#styles"
+                className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#50566A] transition hover:bg-[#EEF2FF] hover:text-[#181B25]"
+              >
+                Styles
+              </a>
+              <a
+                href="#edit"
+                className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#50566A] transition hover:bg-[#EEF2FF] hover:text-[#181B25]"
+              >
+                Edit
+              </a>
+              <a
                 href="#examples"
                 className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#50566A] transition hover:bg-[#EEF2FF] hover:text-[#181B25]"
               >
                 Examples
-              </a>
-              <a
-                href="#how-it-works"
-                className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#50566A] transition hover:bg-[#EEF2FF] hover:text-[#181B25]"
-              >
-                How it works
               </a>
               <a
                 href="#faq"

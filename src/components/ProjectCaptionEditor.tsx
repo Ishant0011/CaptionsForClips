@@ -65,6 +65,7 @@ import {
   formatResolutionTierLabel,
   type ExportJobRow,
 } from "@/lib/exports";
+import { consumeStudioHandoff } from "@/lib/home-studio-handoff";
 
 type SaveStatus = "saved" | "saving" | "error" | "conflict";
 type WorkspaceViewMode = "editor" | "timeline";
@@ -308,6 +309,31 @@ export function ProjectCaptionEditor({
   useEffect(() => {
     latestStyleRef.current = style;
   }, [style]);
+
+  // Apply one-shot validated sessionStorage handoff from homepage style/edit demos in Sample Studio
+  useEffect(() => {
+    if (!isSampleMode) return;
+    const handoff = consumeStudioHandoff();
+    if (!handoff) return;
+
+    if (handoff.style) {
+      setStyle(handoff.style);
+    }
+    if (handoff.cueEdit) {
+      const { cueId, wordId, text } = handoff.cueEdit;
+      setCues((prev) => editSingleWordInCue(prev, cueId, wordId, text));
+      setSelectedCueId(cueId);
+    }
+    if (handoff.presetName && handoff.cueEdit) {
+      setActionNotice(
+        `Loaded ${handoff.presetName} and your word edit from the homepage.`
+      );
+    } else if (handoff.presetName) {
+      setActionNotice(`Loaded ${handoff.presetName} from the homepage.`);
+    } else if (handoff.cueEdit) {
+      setActionNotice("Loaded your word edit from the homepage.");
+    }
+  }, [isSampleMode]);
 
   useEffect(() => {
     const el = mediaRef.current;
