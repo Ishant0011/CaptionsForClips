@@ -58,7 +58,7 @@ export function HomeInteractiveWorkbench() {
   const [selectedPresetId, setSelectedPresetId] =
     useState<HomeStylePresetId>("punch-display");
   const [highlightHex, setHighlightHex] =
-    useState<HomeHighlightHex>("#2648DB");
+    useState<HomeHighlightHex>("#DDF76A");
   const [verticalPosition, setVerticalPosition] = useState<number>(14);
   const [showSafeArea, setShowSafeArea] = useState<boolean>(false);
   const [wordText, setWordText] = useState<string>(INITIAL_TYPO_WORD);
@@ -69,7 +69,6 @@ export function HomeInteractiveWorkbench() {
 
   const isCorrected = wordText.trim().toLowerCase() !== INITIAL_TYPO_WORD;
 
-  // Respond to #demo-styles and #demo-edit hash navigation from header/footer
   useEffect(() => {
     const syncFromHash = () => {
       if (typeof window === "undefined") return;
@@ -82,7 +81,6 @@ export function HomeInteractiveWorkbench() {
     return () => window.removeEventListener("hashchange", syncFromHash);
   }, []);
 
-  // Build unified draft cues (persists across Style, Fix a word, and Position tabs)
   const cues: EditorCue[] = useMemo(() => {
     const safeWord = wordText.trim() || INITIAL_TYPO_WORD;
     return SAMPLE_CAPTIONS.map((cue) => {
@@ -131,7 +129,6 @@ export function HomeInteractiveWorkbench() {
     [activeCue, currentTimeMs]
   );
 
-  // Smooth RAF tracking & clean cue-end stop during "Replay line"
   useEffect(() => {
     if (!isPlaying) return;
     let rafId = 0;
@@ -155,7 +152,6 @@ export function HomeInteractiveWorkbench() {
     return () => window.cancelAnimationFrame(rafId);
   }, [isPlaying]);
 
-  // Pause workbench player when another homepage player starts
   useEffect(() => {
     const onPauseOthers = (e: Event) => {
       const detail = (e as CustomEvent<{ sourceId?: string }>).detail;
@@ -244,17 +240,16 @@ export function HomeInteractiveWorkbench() {
       data-highlight-color={highlightHex}
       data-vertical-position={String(verticalPosition)}
       data-safe-area={showSafeArea ? "true" : "false"}
-      className="mt-7 grid grid-cols-1 items-start gap-7 lg:grid-cols-[minmax(0,370px)_minmax(0,1fr)] lg:gap-10"
+      className="mt-8 grid grid-cols-1 items-start gap-7 lg:grid-cols-[minmax(0,350px)_minmax(0,1fr)] lg:gap-10"
     >
-      {/* Hidden anchor targets so #demo-styles and #demo-edit scroll cleanly above the header */}
       <span id="demo-styles" className="sr-only scroll-mt-28" />
       <span id="demo-edit" className="sr-only scroll-mt-28" />
 
-      {/* Left: Single Persistent Portrait Preview shared across Style, Fix a word, and Position */}
-      <div className="mx-auto w-full max-w-[330px] lg:mx-0 lg:max-w-none">
+      {/* Left: Single Persistent Portrait Preview */}
+      <div className="mx-auto w-full max-w-[320px] lg:mx-0 lg:max-w-none">
         <div
           style={{ containerType: "inline-size" }}
-          className="relative aspect-[9/14] w-full overflow-hidden rounded-[1.5rem] bg-[#181B25] shadow-[0_22px_55px_rgba(24,27,37,0.18)]"
+          className="relative aspect-[9/14] w-full overflow-hidden rounded-[1.5rem] border border-[#50515B]/60 bg-[#070709] shadow-2xl"
         >
           <video
             ref={videoRef}
@@ -276,22 +271,20 @@ export function HomeInteractiveWorkbench() {
             className="h-full w-full cursor-pointer object-cover object-[50%_18%]"
           />
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#10121A]/80 via-[#10121A]/20 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#070709]/85 via-[#070709]/25 to-transparent" />
 
-          {/* Preview-only Safe Area Guide */}
           {showSafeArea && (
             <div
               data-testid="workbench-safe-area-guide"
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-[6%] bottom-[12%] top-[10%] z-10 rounded-xl border-2 border-dashed border-[#49E6B3]/80 bg-[#49E6B3]/5"
+              className="pointer-events-none absolute inset-x-[6%] bottom-[12%] top-[10%] z-10 rounded-xl border-2 border-dashed border-[#DDF76A]/85 bg-[#DDF76A]/5"
             >
-              <span className="absolute right-2 top-2 rounded bg-[#10121A]/80 px-2 py-0.5 text-[10px] font-semibold text-[#49E6B3]">
+              <span className="absolute right-2 top-2 rounded bg-[#070709]/85 px-2 py-0.5 text-[10px] font-semibold text-[#DDF76A]">
                 Safe area (preview only)
               </span>
             </div>
           )}
 
-          {/* Live shared EditorCaptionOverlay */}
           <div
             data-testid="workbench-overlay"
             className="pointer-events-none absolute inset-0 z-20"
@@ -304,14 +297,13 @@ export function HomeInteractiveWorkbench() {
             />
           </div>
 
-          {/* Compact Play / Sound overlay controls */}
           <div className="absolute left-3 top-3 z-20 flex items-center gap-1.5">
             <button
               type="button"
               data-testid="workbench-play-btn"
               aria-label={isPlaying ? "Pause demo clip" : "Play demo clip"}
               onClick={() => void togglePlay()}
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#181B25]/82 px-3 text-xs font-semibold text-white backdrop-blur-md ring-1 ring-white/15 transition hover:bg-[#2648DB]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#070709]/85 px-3 text-xs font-semibold text-[#F5F5F3] backdrop-blur-md ring-1 ring-[#2B2C31] transition hover:bg-[#1C1D20]"
             >
               {isPlaying ? (
                 <>
@@ -330,25 +322,24 @@ export function HomeInteractiveWorkbench() {
               data-testid="workbench-sound-btn"
               aria-label={isMuted ? "Turn sound on" : "Mute sound"}
               onClick={toggleSound}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#181B25]/82 text-white backdrop-blur-md ring-1 ring-white/15 transition hover:bg-[#2648DB]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#070709]/85 text-[#F5F5F3] backdrop-blur-md ring-1 ring-[#2B2C31] transition hover:bg-[#1C1D20]"
             >
               {isMuted ? (
-                <VolumeX className="h-4 w-4" />
+                <VolumeX className="h-4 w-4 text-[#93959F]" />
               ) : (
-                <Volume2 className="h-4 w-4" />
+                <Volume2 className="h-4 w-4 text-[#DDF76A]" />
               )}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Right: Compact Unified Control Panel with 3 Accessible Tabs */}
-      <div className="rounded-[1.75rem] border border-[#181B25]/10 bg-white p-5 shadow-sm sm:p-7">
-        {/* Tool Tabs: Style | Fix a word | Position */}
+      {/* Right: Compact Dark Raised Control Panel */}
+      <div className="rounded-[1.75rem] border border-[#2B2C31] bg-[#1C1D20] p-5 shadow-xl sm:p-7">
         <div
           role="tablist"
           aria-label="Caption customization tools"
-          className="inline-flex w-full rounded-2xl bg-[#F2EEE4] p-1 sm:w-auto"
+          className="inline-flex w-full rounded-full border border-[#2B2C31] bg-[#101113] p-1 sm:w-auto"
         >
           {(
             [
@@ -366,10 +357,10 @@ export function HomeInteractiveWorkbench() {
                 aria-selected={active}
                 data-testid={`workbench-tab-${tab.id}`}
                 onClick={() => setActiveTool(tab.id)}
-                className={`min-h-[42px] flex-1 rounded-xl px-4 py-2 text-sm font-semibold transition sm:flex-none sm:px-5 ${
+                className={`min-h-[40px] flex-1 rounded-full px-4 py-1.5 text-sm font-semibold transition sm:flex-none sm:px-5 ${
                   active
-                    ? "bg-[#2648DB] text-white shadow-sm"
-                    : "text-[#50566A] hover:text-[#181B25]"
+                    ? "bg-[#DDF76A] text-[#111113]"
+                    : "text-[#B6B7BE] hover:text-[#F5F5F3]"
                 }`}
               >
                 {tab.label}
@@ -378,7 +369,7 @@ export function HomeInteractiveWorkbench() {
           })}
         </div>
 
-        {/* TOOL 1: STYLE (3 large visual swatches + highlight color) */}
+        {/* TOOL 1: STYLE */}
         {activeTool === "style" && (
           <div
             role="tabpanel"
@@ -397,15 +388,15 @@ export function HomeInteractiveWorkbench() {
                     onClick={() => setSelectedPresetId(opt.id)}
                     className={`flex flex-col justify-between gap-3 rounded-2xl border p-3.5 text-left transition ${
                       selected
-                        ? "border-[#2648DB] bg-[#EEF2FF]/60 ring-2 ring-[#2648DB]/25"
-                        : "border-[#181B25]/12 bg-[#FAF7F0] hover:border-[#2648DB]/45 hover:bg-white"
+                        ? "border-[#DDF76A] bg-[#DDF76A]/10"
+                        : "border-[#2B2C31] bg-[#101113] hover:border-[#50515B]"
                     }`}
                   >
-                    <div className="flex min-h-[72px] w-full items-center justify-center rounded-xl bg-[#181B25] px-3 py-2 text-center">
+                    <div className="flex min-h-[72px] w-full items-center justify-center rounded-xl bg-[#070709] px-3 py-2 text-center">
                       {opt.id === "clean" && (
                         <span
                           style={{ fontFamily: '"Poppins", sans-serif' }}
-                          className="text-sm font-bold text-[#F5F1E8]"
+                          className="text-sm font-bold text-[#F5F5F3]"
                         >
                           Hook{" "}
                           <span style={{ color: highlightHex }}>viewers</span>
@@ -421,7 +412,7 @@ export function HomeInteractiveWorkbench() {
                           HOOK{" "}
                           <span
                             style={{ backgroundColor: highlightHex }}
-                            className="rounded px-1.5 py-0.5 text-[#181B25]"
+                            className="rounded px-1.5 py-0.5 text-[#111113]"
                           >
                             VIEWERS
                           </span>
@@ -432,7 +423,7 @@ export function HomeInteractiveWorkbench() {
                           style={{
                             fontFamily: '"DM Serif Display", Georgia, serif',
                           }}
-                          className="text-base text-[#F5F1E8]"
+                          className="text-base text-[#F5F5F3]"
                         >
                           Hook{" "}
                           <span
@@ -447,17 +438,21 @@ export function HomeInteractiveWorkbench() {
                         </span>
                       )}
                     </div>
-                    <span className="text-sm font-bold text-[#181B25]">
-                      {opt.name}
-                    </span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold text-[#F5F5F3]">
+                        {opt.name}
+                      </span>
+                      {selected && (
+                        <Check className="h-4 w-4 text-[#DDF76A]" />
+                      )}
+                    </div>
                   </button>
                 );
               })}
             </div>
 
-            {/* Highlight Color Swatches */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#FAF7F0] px-4 py-3">
-              <span className="text-xs font-semibold text-[#50566A]">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#2B2C31] bg-[#101113] px-4 py-3">
+              <span className="text-xs font-semibold text-[#B6B7BE]">
                 Highlight color
               </span>
               <div className="flex items-center gap-2">
@@ -471,15 +466,15 @@ export function HomeInteractiveWorkbench() {
                       aria-label={`Highlight color ${swatch.label}`}
                       aria-pressed={active}
                       onClick={() => setHighlightHex(swatch.hex)}
-                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                         active
-                          ? "border-[#181B25] bg-white text-[#181B25] shadow-sm"
-                          : "border-transparent bg-white/60 text-[#50566A] hover:bg-white"
+                          ? "border-[#DDF76A] bg-[#1C1D20] text-[#F5F5F3]"
+                          : "border-[#2B2C31] bg-[#141416] text-[#93959F] hover:text-[#F5F5F3]"
                       }`}
                     >
                       <span
                         style={{ backgroundColor: swatch.hex }}
-                        className="h-3.5 w-3.5 rounded-full ring-1 ring-black/15"
+                        className="h-3.5 w-3.5 rounded-full ring-1 ring-white/20"
                       />
                       <span>{swatch.label}</span>
                     </button>
@@ -490,7 +485,7 @@ export function HomeInteractiveWorkbench() {
           </div>
         )}
 
-        {/* TOOL 2: FIX A WORD (Enlarged inline edit + Replay line + Undo) */}
+        {/* TOOL 2: FIX A WORD */}
         {activeTool === "edit" && (
           <div
             role="tabpanel"
@@ -498,14 +493,14 @@ export function HomeInteractiveWorkbench() {
             className="mt-6 space-y-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs font-semibold text-[#50566A]">
+              <span className="font-mono text-xs font-semibold text-[#93959F]">
                 Cue 1 · {formatTime(TARGET_CUE.start)} –{" "}
                 {formatTime(TARGET_CUE.end)}
               </span>
               {isCorrected ? (
                 <span
                   data-testid="word-edit-status"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#4ADE80]/15 px-3 py-1 text-xs font-semibold text-[#4ADE80] ring-1 ring-[#4ADE80]/30"
                 >
                   <Check className="h-3.5 w-3.5" />
                   <span>Updated · timing kept</span>
@@ -513,15 +508,15 @@ export function HomeInteractiveWorkbench() {
               ) : (
                 <span
                   data-testid="word-edit-status"
-                  className="text-xs font-medium text-[#50566A]"
+                  className="text-xs font-medium text-[#93959F]"
                 >
                   Word slot: 0:03.2 – 0:03.5
                 </span>
               )}
             </div>
 
-            <div className="rounded-2xl bg-[#FAF7F0] p-5">
-              <p className="text-lg font-bold leading-relaxed text-[#181B25] sm:text-2xl sm:leading-relaxed">
+            <div className="rounded-2xl border border-[#2B2C31] bg-[#101113] p-5">
+              <p className="text-lg font-bold leading-relaxed text-[#F5F5F3] sm:text-2xl sm:leading-relaxed">
                 Great short-form clips hook viewers in{" "}
                 <span className="inline-flex items-center align-baseline">
                   <label htmlFor="workbench-word-input" className="sr-only">
@@ -536,8 +531,8 @@ export function HomeInteractiveWorkbench() {
                     onChange={(e) => setWordText(e.target.value)}
                     className={`w-[5.2ch] min-w-[74px] rounded-xl border-2 px-2.5 py-0.5 text-center text-lg font-extrabold outline-none transition sm:text-2xl ${
                       isCorrected
-                        ? "border-emerald-500 bg-emerald-50 text-emerald-900"
-                        : "border-[#2648DB] bg-[#EEF2FF] text-[#2648DB]"
+                        ? "border-[#4ADE80] bg-[#4ADE80]/12 text-[#4ADE80]"
+                        : "border-[#DDF76A] bg-[#DDF76A]/14 text-[#DDF76A]"
                     }`}
                   />
                 </span>{" "}
@@ -551,7 +546,7 @@ export function HomeInteractiveWorkbench() {
                   type="button"
                   data-testid="word-edit-fix-btn"
                   onClick={() => setWordText(CORRECT_SPOKEN_WORD)}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#2648DB] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1E3BC0]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#DDF76A] px-4 py-2 text-sm font-semibold text-[#111113] transition hover:bg-[#E7FB8C]"
                 >
                   <Check className="h-4 w-4" />
                   <span>Fix &ldquo;too&rdquo; to &ldquo;two&rdquo;</span>
@@ -561,7 +556,7 @@ export function HomeInteractiveWorkbench() {
                   type="button"
                   data-testid="word-edit-undo-btn"
                   onClick={() => setWordText(INITIAL_TYPO_WORD)}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#181B25]/18 bg-[#FAF7F0] px-4 py-2 text-sm font-semibold text-[#181B25] transition hover:border-[#2648DB]/40 hover:bg-[#EEF2FF]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#50515B] bg-[#141416] px-4 py-2 text-sm font-semibold text-[#F5F5F3] transition hover:bg-[#2B2C31]"
                 >
                   <Undo2 className="h-4 w-4" />
                   <span>Undo</span>
@@ -572,16 +567,16 @@ export function HomeInteractiveWorkbench() {
                 type="button"
                 data-testid="word-edit-replay-btn"
                 onClick={() => void replayLine()}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#181B25]/18 bg-white px-4 py-2 text-sm font-semibold text-[#181B25] transition hover:border-[#2648DB]/50 hover:bg-[#EEF2FF]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#50515B] bg-[#141416] px-4 py-2 text-sm font-semibold text-[#F5F5F3] transition hover:bg-[#2B2C31]"
               >
-                <RotateCcw className="h-4 w-4 text-[#2648DB]" />
+                <RotateCcw className="h-4 w-4 text-[#DDF76A]" />
                 <span>Replay line</span>
               </button>
             </div>
           </div>
         )}
 
-        {/* TOOL 3: POSITION (3 real vertical placements + Show safe area toggle) */}
+        {/* TOOL 3: POSITION */}
         {activeTool === "position" && (
           <div
             role="tabpanel"
@@ -589,7 +584,7 @@ export function HomeInteractiveWorkbench() {
             className="mt-6 space-y-5"
           >
             <div>
-              <p className="text-sm font-semibold text-[#181B25]">
+              <p className="text-sm font-semibold text-[#F5F5F3]">
                 Caption placement
               </p>
               <div className="mt-3 grid grid-cols-3 gap-2.5">
@@ -602,10 +597,10 @@ export function HomeInteractiveWorkbench() {
                       data-testid={`workbench-pos-${pos.id}`}
                       aria-pressed={active}
                       onClick={() => setVerticalPosition(pos.verticalPosition)}
-                      className={`min-h-[48px] rounded-2xl border px-3 py-2.5 text-sm font-semibold transition ${
+                      className={`min-h-[46px] rounded-xl border px-3 py-2 text-sm font-semibold transition ${
                         active
-                          ? "border-[#2648DB] bg-[#EEF2FF] text-[#2648DB] ring-2 ring-[#2648DB]/20"
-                          : "border-[#181B25]/12 bg-[#FAF7F0] text-[#181B25] hover:border-[#2648DB]/45 hover:bg-white"
+                          ? "border-[#DDF76A] bg-[#DDF76A] text-[#111113]"
+                          : "border-[#2B2C31] bg-[#101113] text-[#F5F5F3] hover:border-[#50515B]"
                       }`}
                     >
                       {pos.label}
@@ -615,12 +610,12 @@ export function HomeInteractiveWorkbench() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-4 rounded-2xl bg-[#FAF7F0] px-4 py-3.5">
+            <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#2B2C31] bg-[#101113] px-4 py-3.5">
               <div>
-                <p className="text-sm font-semibold text-[#181B25]">
+                <p className="text-sm font-semibold text-[#F5F5F3]">
                   Show safe area
                 </p>
-                <p className="text-xs text-[#50566A]">
+                <p className="text-xs text-[#93959F]">
                   Preview-only framing guide — never burned into exported MP4s.
                 </p>
               </div>
@@ -631,13 +626,15 @@ export function HomeInteractiveWorkbench() {
                 data-testid="workbench-safe-area-toggle"
                 onClick={() => setShowSafeArea((v) => !v)}
                 className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition ${
-                  showSafeArea ? "bg-[#2648DB]" : "bg-[#181B25]/20"
+                  showSafeArea ? "bg-[#DDF76A]" : "bg-[#2B2C31]"
                 }`}
               >
                 <span className="sr-only">Toggle safe area guide</span>
                 <span
-                  className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
-                    showSafeArea ? "translate-x-6" : "translate-x-1"
+                  className={`inline-block h-5 w-5 transform rounded-full shadow transition ${
+                    showSafeArea
+                      ? "translate-x-6 bg-[#111113]"
+                      : "translate-x-1 bg-[#F5F5F3]"
                   }`}
                 />
               </button>
@@ -645,18 +642,17 @@ export function HomeInteractiveWorkbench() {
           </div>
         )}
 
-        {/* Persistent handoff CTA beneath the tools */}
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#181B25]/10 pt-5">
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#2B2C31] pt-5">
           <button
             type="button"
             data-testid="workbench-continue-editor"
             onClick={continueInEditor}
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#2648DB] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1E3BC0]"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#F5F5F3] px-5 py-2.5 text-sm font-semibold text-[#111113] transition hover:bg-white"
           >
             <span>Continue in the editor</span>
             <ArrowRight className="h-4 w-4" />
           </button>
-          <span className="text-xs text-[#50566A]">
+          <span className="text-xs text-[#93959F]">
             Carries your style, position, and word fix into Sample Studio.
           </span>
         </div>

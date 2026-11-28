@@ -16,7 +16,7 @@ export const HOME_STYLE_PRESET_IDS = [
 export type HomeStylePresetId = (typeof HOME_STYLE_PRESET_IDS)[number];
 
 export const HOME_HIGHLIGHT_SWATCHES = [
-  { id: "cobalt", label: "Cobalt", hex: "#2648DB" },
+  { id: "lime", label: "Acid Lime", hex: "#DDF76A" },
   { id: "gold", label: "Gold", hex: "#FACC15" },
   { id: "mint", label: "Mint", hex: "#49E6B3" },
 ] as const;

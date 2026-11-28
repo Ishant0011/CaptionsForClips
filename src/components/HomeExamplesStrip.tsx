@@ -13,7 +13,7 @@ interface StyleExampleItem {
   poster: string;
   videoSrc: string;
   sampleCaption: {
-    variant: "bold-caps" | "cobalt-pill" | "editorial-bar";
+    variant: "lime-pill" | "bold-caps" | "editorial-bar";
     before: string;
     active: string;
     after: string;
@@ -22,9 +22,23 @@ interface StyleExampleItem {
 
 const STYLE_EXAMPLES: StyleExampleItem[] = [
   {
+    id: "stream",
+    title: "Stream reaction",
+    subtitle: "Word-timed emphasis lands right on the payoff.",
+    assetKind: "Animated style preview",
+    poster: "/home/use-case-product.jpg",
+    videoSrc: "/home/clip-product.mp4",
+    sampleCaption: {
+      variant: "lime-pill",
+      before: "NO WAY THAT",
+      active: "ACTUALLY",
+      after: "WORKED.",
+    },
+  },
+  {
     id: "street",
     title: "Street interview",
-    subtitle: "Crisp outline cuts through bright outdoor motion.",
+    subtitle: "High-contrast display type stays sharp over busy motion.",
     assetKind: "Animated style preview",
     poster: "/home/use-case-reels.jpg",
     videoSrc: "/home/clip-street.mp4",
@@ -36,23 +50,9 @@ const STYLE_EXAMPLES: StyleExampleItem[] = [
     },
   },
   {
-    id: "podcast",
-    title: "Podcast reaction",
-    subtitle: "Word-timed pacing keeps rapid banter easy to follow.",
-    assetKind: "Animated style preview",
-    poster: "/home/use-case-podcast.jpg",
-    videoSrc: "/home/clip-podcast.mp4",
-    sampleCaption: {
-      variant: "cobalt-pill",
-      before: "WAIT — SAY THAT",
-      active: "AGAIN",
-      after: "ON MIC.",
-    },
-  },
-  {
     id: "tutorial",
     title: "Hands-on tutorial",
-    subtitle: "Clear lower-third steps stay readable with sound off.",
+    subtitle: "Clear lower-third steps make sense with sound off.",
     assetKind: "Animated style preview",
     poster: "/home/use-case-tutorial.jpg",
     videoSrc: "/home/clip-tutorial.mp4",
@@ -102,7 +102,7 @@ export function HomeExamplesStrip() {
   }, [openItem, closeModal]);
 
   return (
-    <div data-testid="home-examples-strip" className="mt-7">
+    <div data-testid="home-examples-strip" className="mt-8">
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6">
         {STYLE_EXAMPLES.map((item) => {
           const isOpen = selectedId === item.id;
@@ -116,10 +116,9 @@ export function HomeExamplesStrip() {
               data-testid={`example-card-${item.id}`}
               aria-pressed={isOpen}
               onClick={() => setSelectedId(item.id)}
-              className="group flex flex-col overflow-hidden rounded-[1.5rem] border border-[#181B25]/10 bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:border-[#2648DB]/45 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2648DB]"
+              className="group flex flex-col overflow-hidden rounded-[1.5rem] border border-[#2B2C31] bg-[#141416] text-left transition hover:-translate-y-0.5 hover:border-[#50515B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DDF76A]"
             >
-              {/* Deliberate poster with distinct caption treatment (never duplicated during playback) */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#181B25]">
+              <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#070709]">
                 <Image
                   src={item.poster}
                   alt={item.title}
@@ -127,29 +126,28 @@ export function HomeExamplesStrip() {
                   sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover transition duration-300 group-hover:scale-[1.03]"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#10121A]/85 via-[#10121A]/15 to-transparent" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/90 via-[#070709]/20 to-transparent" />
 
-                {/* Distinct sample caption treatment per card */}
-                <div className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center text-center">
+                <div className="pointer-events-none absolute inset-x-3 bottom-3.5 flex justify-center text-center">
+                  {item.sampleCaption.variant === "lime-pill" && (
+                    <span
+                      style={{ fontFamily: '"Poppins", sans-serif' }}
+                      className="text-xs font-extrabold uppercase tracking-tight text-[#F5F5F3]"
+                    >
+                      {item.sampleCaption.before}{" "}
+                      <span className="rounded-md bg-[#DDF76A] px-1.5 py-0.5 text-[#111113]">
+                        {item.sampleCaption.active}
+                      </span>{" "}
+                      {item.sampleCaption.after}
+                    </span>
+                  )}
                   {item.sampleCaption.variant === "bold-caps" && (
                     <span
                       style={{ fontFamily: '"Bebas Neue", Impact, sans-serif' }}
                       className="text-lg font-bold uppercase tracking-wider text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"
                     >
                       {item.sampleCaption.before}{" "}
-                      <span className="rounded bg-[#FACC15] px-1.5 py-0.5 text-[#181B25]">
-                        {item.sampleCaption.active}
-                      </span>{" "}
-                      {item.sampleCaption.after}
-                    </span>
-                  )}
-                  {item.sampleCaption.variant === "cobalt-pill" && (
-                    <span
-                      style={{ fontFamily: '"Poppins", sans-serif' }}
-                      className="text-xs font-extrabold uppercase tracking-tight text-[#FAF7F0] drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
-                    >
-                      {item.sampleCaption.before}{" "}
-                      <span className="rounded-md bg-[#2648DB] px-1.5 py-0.5 text-white">
+                      <span className="rounded bg-[#FACC15] px-1.5 py-0.5 text-[#111113]">
                         {item.sampleCaption.active}
                       </span>{" "}
                       {item.sampleCaption.after}
@@ -160,10 +158,10 @@ export function HomeExamplesStrip() {
                       style={{
                         fontFamily: '"DM Serif Display", Georgia, serif',
                       }}
-                      className="rounded-lg bg-[#10121A]/85 px-3 py-1 text-sm text-[#FAF7F0]"
+                      className="rounded-lg bg-[#070709]/85 px-3 py-1 text-sm text-[#F5F5F3]"
                     >
                       {item.sampleCaption.before}{" "}
-                      <span className="border-b-2 border-[#49E6B3] pb-0.5 text-[#49E6B3]">
+                      <span className="border-b-2 border-[#DDF76A] pb-0.5 text-[#DDF76A]">
                         {item.sampleCaption.active}
                       </span>{" "}
                       {item.sampleCaption.after}
@@ -171,8 +169,7 @@ export function HomeExamplesStrip() {
                   )}
                 </div>
 
-                {/* Visible Watch affordance without hover */}
-                <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[#181B25] shadow-sm transition group-hover:bg-[#2648DB] group-hover:text-white">
+                <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F3] px-3 py-1 text-xs font-semibold text-[#111113] shadow-sm transition group-hover:bg-[#DDF76A]">
                   <Play className="h-3 w-3 fill-current" />
                   <span>Watch</span>
                 </span>
@@ -180,16 +177,14 @@ export function HomeExamplesStrip() {
 
               <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-base font-bold text-[#181B25]">
-                      {item.title}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-sm leading-snug text-[#50566A]">
+                  <span className="text-base font-bold text-[#F5F5F3]">
+                    {item.title}
+                  </span>
+                  <p className="mt-1 text-sm leading-snug text-[#B6B7BE]">
                     {item.subtitle}
                   </p>
                 </div>
-                <span className="mt-3 text-[11px] font-medium text-[#6B7186]">
+                <span className="mt-3 text-[11px] font-medium text-[#93959F]">
                   {item.assetKind}
                 </span>
               </div>
@@ -198,28 +193,27 @@ export function HomeExamplesStrip() {
         })}
       </div>
 
-      {/* Accessible modal — Escape, Close, focus restoration, single audible player */}
       {openItem && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="example-modal-title"
           data-testid="example-preview-modal"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#10121A]/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#070709]/85 p-4 backdrop-blur-md"
           onClick={(e) => {
             if (e.target === e.currentTarget) closeModal();
           }}
         >
-          <div className="w-full max-w-2xl overflow-hidden rounded-[1.75rem] bg-white shadow-2xl">
-            <div className="flex items-center justify-between gap-3 border-b border-[#181B25]/10 px-5 py-4">
+          <div className="w-full max-w-2xl overflow-hidden rounded-[1.75rem] border border-[#2B2C31] bg-[#141416] shadow-2xl">
+            <div className="flex items-center justify-between gap-3 border-b border-[#2B2C31] px-5 py-4">
               <div>
                 <h3
                   id="example-modal-title"
-                  className="text-base font-extrabold text-[#181B25]"
+                  className="text-base font-extrabold text-[#F5F5F3]"
                 >
                   {openItem.title}
                 </h3>
-                <p className="text-xs text-[#50566A]">
+                <p className="text-xs text-[#93959F]">
                   {openItem.subtitle} · {openItem.assetKind}
                 </p>
               </div>
@@ -229,14 +223,14 @@ export function HomeExamplesStrip() {
                 data-testid="example-modal-close"
                 aria-label="Close example preview"
                 onClick={closeModal}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#181B25]/15 bg-[#FAF7F0] text-[#181B25] transition hover:border-[#2648DB]/50 hover:bg-[#EEF2FF]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#2B2C31] bg-[#1C1D20] text-[#F5F5F3] transition hover:border-[#50515B] hover:bg-[#2B2C31]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="bg-[#10121A] p-3 sm:p-4">
-              <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#10121A]">
+            <div className="bg-[#070709] p-3 sm:p-4">
+              <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#070709]">
                 <video
                   ref={modalVideoRef}
                   data-testid="example-modal-video"
@@ -254,7 +248,7 @@ export function HomeExamplesStrip() {
               <button
                 type="button"
                 onClick={closeModal}
-                className="inline-flex min-h-[40px] items-center rounded-xl bg-[#181B25] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#2648DB]"
+                className="inline-flex min-h-[40px] items-center rounded-full bg-[#F5F5F3] px-4 py-2 text-xs font-semibold text-[#111113] transition hover:bg-white"
               >
                 Close
               </button>

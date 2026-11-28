@@ -82,33 +82,42 @@
 }
 
 :root {
-  --bg-page: #101116;
-  --bg-inset: #15171f;
-  --bg-panel: #1a1c24;
-  --bg-elevated: #242733;
-  --bg-track: #2e3242;
-  --bg-demo-stage: #34304a;
-  --text-primary: #f2f1f6;
-  --text-secondary: #b6bac9;
-  --text-muted: #8e93a6;
-  --accent: #a99af2;
-  --accent-hover: #c2b6f8;
-  --accent-soft: rgba(169, 154, 242, 0.14);
-  --accent-rgb: 169, 154, 242;
-  /* Shared Phase 5D cinematic motion tokens */
+  --bg-page: #09090b;
+  --bg-deep: #070709;
+  --bg-inset: #101113;
+  --bg-panel: #141416;
+  --bg-elevated: #1c1d20;
+  --bg-track: #2b2c31;
+  --bg-demo-stage: #141416;
+  --border-divider: #2b2c31;
+  --border-interactive: #50515b;
+  --text-primary: #f5f5f3;
+  --text-secondary: #b6b7be;
+  --text-muted: #93959f;
+  --accent: #ddf76a;
+  --accent-hover: #e7fb8c;
+  --accent-soft: rgba(221, 247, 106, 0.14);
+  --accent-rgb: 221, 247, 106;
+  --semantic-success: #4ade80;
+  --semantic-warning: #fbbf24;
+  --semantic-error: #f87171;
+  /* Shared Phase 5 cinematic motion tokens */
   --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-fast: 140ms;
-  --motion-base: 240ms;
-  --motion-section: 460ms;
+  --motion-base: 220ms;
+  --motion-section: 420ms;
 }
 
 @theme inline {
   --color-page: var(--bg-page);
+  --color-deep: var(--bg-deep);
   --color-inset: var(--bg-inset);
   --color-panel: var(--bg-panel);
   --color-elevated: var(--bg-elevated);
   --color-track: var(--bg-track);
   --color-demo-stage: var(--bg-demo-stage);
+  --color-divider: var(--border-divider);
+  --color-boundary: var(--border-interactive);
   --color-ink: var(--text-primary);
   --color-ink-secondary: var(--text-secondary);
   --color-ink-muted: var(--text-muted);

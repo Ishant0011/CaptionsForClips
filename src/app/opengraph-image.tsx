@@ -15,10 +15,10 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#070B10",
+          backgroundColor: "#070709",
           backgroundImage:
-            "radial-gradient(circle at 80% 15%, rgba(167, 139, 250, 0.22), transparent 52%)",
-          color: "#F5F1E8",
+            "radial-gradient(circle at 80% 15%, rgba(221, 247, 106, 0.16), transparent 52%)",
+          color: "#F5F5F3",
           padding: "64px 72px",
           fontFamily: "sans-serif",
         }}
@@ -30,8 +30,8 @@ export default function OpenGraphImage() {
               width: "56px",
               height: "56px",
               borderRadius: "14px",
-              border: "3px solid #A78BFA",
-              backgroundColor: "#10121A",
+              border: "3px solid #DDF76A",
+              backgroundColor: "#141416",
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
@@ -45,7 +45,7 @@ export default function OpenGraphImage() {
                   width: "20px",
                   height: "6px",
                   borderRadius: "4px",
-                  backgroundColor: "#F5F1E8",
+                  backgroundColor: "#F5F5F3",
                 }}
               />
               <div
@@ -53,7 +53,7 @@ export default function OpenGraphImage() {
                   width: "10px",
                   height: "6px",
                   borderRadius: "4px",
-                  backgroundColor: "rgba(245,241,232,0.7)",
+                  backgroundColor: "rgba(245,245,243,0.68)",
                 }}
               />
             </div>
@@ -63,7 +63,7 @@ export default function OpenGraphImage() {
                   width: "18px",
                   height: "6px",
                   borderRadius: "4px",
-                  backgroundColor: "#A78BFA",
+                  backgroundColor: "#DDF76A",
                 }}
               />
               <div
@@ -71,14 +71,14 @@ export default function OpenGraphImage() {
                   width: "12px",
                   height: "6px",
                   borderRadius: "4px",
-                  backgroundColor: "#F5F1E8",
+                  backgroundColor: "#F5F5F3",
                 }}
               />
             </div>
           </div>
           <div style={{ fontSize: "34px", fontWeight: 700, display: "flex" }}>
             <span>Clip</span>
-            <span style={{ color: "#A78BFA" }}>Captions</span>
+            <span style={{ color: "#DDF76A" }}>Captions</span>
           </div>
         </div>
 
@@ -93,17 +93,17 @@ export default function OpenGraphImage() {
               maxWidth: "960px",
             }}
           >
-            Add automatic captions to your videos.
+            Add captions that move with every word.
           </div>
           <div
             style={{
               fontSize: "26px",
-              color: "#A7A5B3",
+              color: "#B6B7BE",
               maxWidth: "880px",
             }}
           >
-            Upload, edit word-synced captions, and export burned-in MP4, UTF-8
-            SRT, or transparent ProRes 4444 MOV.
+            Upload a clip, edit the words and style, and download a captioned
+            MP4.
           </div>
         </div>
 
@@ -115,9 +115,9 @@ export default function OpenGraphImage() {
                 key={item}
                 style={{
                   borderRadius: "999px",
-                  border: "1px solid rgba(167,139,250,0.45)",
-                  backgroundColor: "#201A36",
-                  color: "#C4B5FD",
+                  border: "1px solid rgba(221,247,106,0.45)",
+                  backgroundColor: "#141416",
+                  color: "#DDF76A",
                   padding: "10px 22px",
                   fontWeight: 600,
                 }}

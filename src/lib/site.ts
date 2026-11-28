@@ -2,9 +2,9 @@ export const SITE_NAME = "ClipCaptions";
 export const HOMEPAGE_TITLE = "ClipCaptions | Add Captions to Video";
 export const HOMEPAGE_HEADLINE = "Add captions that move with every word.";
 export const HOMEPAGE_SUBHEADLINE =
-  "Upload a clip. We time the words. You choose how they look.";
+  "Upload a clip, edit the words and style, and download a captioned MP4.";
 export const SITE_DESCRIPTION =
-  "Upload a clip. We time the words. You choose how they look. Export MP4 videos with ClipCaptions.";
+  "Upload a clip, edit the words and style, and download a captioned MP4 with ClipCaptions.";
 
 export function getPublicOrigin(): string {
   const raw =
