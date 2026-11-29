@@ -12,6 +12,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { EditorCaptionOverlay } from "@/components/EditorCaptionOverlay";
+import { HeroRibbonArtwork } from "@/components/HomeRibbonArtwork";
 import {
   findActiveEditorCue,
   findActiveEditorWord,
@@ -244,56 +245,8 @@ export function HomeHeroPlayer() {
       data-autoplay-blocked={autoplayBlocked ? "true" : "false"}
       className="relative mx-auto w-full max-w-[1040px]"
     >
-      {/* Isolated decorative layer: restrained lime-and-charcoal hero backlight + fine video-crop framing rules */}
-      <div
-        aria-hidden="true"
-        data-testid="hero-decorative-layer"
-        className="pointer-events-none absolute -inset-x-6 -bottom-8 -top-5 -z-10 overflow-hidden sm:-inset-x-10"
-      >
-        {/* Broad, restrained lime-tinted glow with charcoal falloff centered strictly on the media */}
-        <div
-          className="cc-hero-backlight absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 66% 58% at 50% 52%, rgba(221, 247, 106, 0.14) 0%, rgba(44, 48, 40, 0.30) 38%, rgba(20, 21, 24, 0.18) 60%, rgba(9, 9, 11, 0) 78%)",
-          }}
-        />
-
-        {/* Desktop fine framing detail: fading hairline rules, corner registration marks, and quiet timeline ruler ticks */}
-        <div className="cc-hero-frame absolute inset-x-6 bottom-12 top-3 hidden lg:block">
-          {/* Top & bottom fading rules */}
-          <div className="cc-hero-rule-mask absolute inset-x-0 top-0 h-px bg-[#F5F5F3]/[0.11]" />
-          <div className="cc-hero-rule-mask absolute inset-x-0 bottom-0 h-px bg-[#F5F5F3]/[0.09]" />
-
-          {/* Outer crop-frame corner marks */}
-          <span className="absolute left-6 top-0 h-4 w-4 border-l border-t border-[#DDF76A]/35" />
-          <span className="absolute right-6 top-0 h-4 w-4 border-r border-t border-[#DDF76A]/35" />
-          <span className="absolute bottom-0 left-6 h-4 w-4 border-b border-l border-[#F5F5F3]/20" />
-          <span className="absolute bottom-0 right-6 h-4 w-4 border-b border-r border-[#F5F5F3]/20" />
-
-          {/* Quiet non-interactive ruler ticks along top outer edge */}
-          <div className="cc-hero-rule-mask absolute inset-x-24 top-0 flex items-start justify-between">
-            {Array.from({ length: 17 }).map((_, i) => (
-              <span
-                key={i}
-                className={
-                  i % 4 === 0
-                    ? "h-2.5 w-px bg-[#DDF76A]/30"
-                    : "h-1.5 w-px bg-[#F5F5F3]/[0.12]"
-                }
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Phone simplified framing ticks flanking the primary portrait clip */}
-        <div className="cc-hero-frame absolute inset-x-4 bottom-16 top-2 lg:hidden">
-          <span className="absolute left-2 top-0 h-3 w-3 border-l border-t border-[#DDF76A]/30" />
-          <span className="absolute right-2 top-0 h-3 w-3 border-r border-t border-[#DDF76A]/30" />
-          <span className="absolute bottom-0 left-2 h-3 w-3 border-b border-l border-[#F5F5F3]/15" />
-          <span className="absolute bottom-0 right-2 h-3 w-3 border-b border-r border-[#F5F5F3]/15" />
-        </div>
-      </div>
+      {/* Isolated decorative layer: original folded olive-lime & graphite ribbons + fixed fragments */}
+      <HeroRibbonArtwork />
 
       {/* Wide Cinematic Film Composition: 2 brighter supporting stills flanking 1 dominant center portrait */}
       <div className="relative z-10 flex items-center justify-center gap-5 lg:gap-7">

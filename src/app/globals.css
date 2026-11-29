@@ -395,6 +395,36 @@ details[open] > .cc-details-body {
   }
 }
 
+@keyframes cc-ribbon-settle {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cc-fragments-settle {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cc-ribbon-enter {
+  animation: cc-ribbon-settle 720ms var(--ease-cinema) 40ms both;
+}
+
+.cc-fragments-enter {
+  animation: cc-fragments-settle 680ms var(--ease-cinema) 130ms both;
+}
+
 .cc-hero-backlight {
   animation: cc-hero-backlight-in 760ms var(--ease-cinema) 70ms both;
 }
@@ -436,7 +466,9 @@ details[open] > .cc-details-body {
   .cc-hero-actions,
   .cc-hero-stage,
   .cc-hero-backlight,
-  .cc-hero-frame {
+  .cc-hero-frame,
+  .cc-ribbon-enter,
+  .cc-fragments-enter {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;

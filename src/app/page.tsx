@@ -9,6 +9,7 @@ import { HomeHeroActions } from "@/components/HomeHeroActions";
 import { HomeHeroPlayer } from "@/components/HomeHeroPlayer";
 import { HomeInteractiveWorkbench } from "@/components/HomeInteractiveWorkbench";
 import { HomePlatformShowcase } from "@/components/HomePlatformShowcase";
+import { ClosingRibbonArtwork } from "@/components/HomeRibbonArtwork";
 import { HomeTimingDemo } from "@/components/HomeTimingDemo";
 import { MotionReveal } from "@/components/MotionReveal";
 import { PublicHeader } from "@/components/PublicHeader";
@@ -418,15 +419,16 @@ export default async function HomePage() {
               data-testid="closing-decorative-layer"
               className="pointer-events-none absolute inset-0"
             >
-              {/* Quieter version of the hero lime-and-charcoal backlight behind the closing imagery */}
+              {/* Quieter version of the hero backlight + ribbon echo framing the closing imagery */}
               <div
                 className="absolute inset-0"
                 style={{
                   background:
-                    "radial-gradient(ellipse 56% 74% at 68% 52%, rgba(221, 247, 106, 0.11) 0%, rgba(44, 48, 40, 0.24) 40%, rgba(9, 9, 11, 0) 76%)",
+                    "radial-gradient(ellipse 54% 72% at 70% 52%, rgba(221, 247, 106, 0.09) 0%, rgba(44, 48, 40, 0.22) 40%, rgba(9, 9, 11, 0) 76%)",
                 }}
               />
-              <div className="mx-auto hidden h-full max-w-[1200px] items-center justify-end px-6 opacity-80 lg:flex">
+              <ClosingRibbonArtwork />
+              <div className="relative z-10 mx-auto hidden h-full max-w-[1200px] items-center justify-end px-6 opacity-80 lg:flex">
                 <div className="relative h-[280px] w-[360px] overflow-hidden rounded-3xl border border-[#2B2C31] shadow-2xl">
                   <Image
                     src="/home/use-case-product.jpg"
