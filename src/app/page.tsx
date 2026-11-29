@@ -94,7 +94,7 @@ export default async function HomePage() {
         {/* 1. CENTERED CINEMATIC HERO + WIDE FILM COMPOSITION */}
         <section
           data-testid="home-open-hero"
-          className="relative bg-gradient-to-b from-[#070709] via-[#09090B] to-[#09090B] pb-10 pt-4 sm:pb-12 sm:pt-5 lg:pb-14 lg:pt-6"
+          className="relative bg-gradient-to-b from-[#070709] via-[#09090B] to-[#09090B] pb-8 pt-4 sm:pb-10 sm:pt-5 lg:pb-10 lg:pt-6"
         >
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-3xl text-center">
@@ -122,7 +122,7 @@ export default async function HomePage() {
         <section
           id="examples"
           data-testid="home-examples"
-          className="scroll-mt-20 border-t border-[#2B2C31] bg-[#09090B] py-14 lg:py-20"
+          className="scroll-mt-20 border-t border-[#2B2C31] bg-[#09090B] py-11 lg:py-14"
         >
           <MotionReveal className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
@@ -406,35 +406,26 @@ export default async function HomePage() {
         {/* 10. SUBSTANTIAL FULL-WIDTH CLOSING COMPOSITION */}
         <section
           data-testid="home-final-cta"
-          className="relative overflow-hidden border-t border-[#2B2C31] bg-[#09090B] py-16 lg:py-24"
+          className="relative overflow-hidden border-t border-[#2B2C31] bg-[#09090B] py-12 lg:py-16"
         >
-          {/* Decorative offset stills visibly brighter on sides with scrim concentrated behind centered text */}
+          {/* Distinct recognizable captioned still softly framed around the centered text */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 mx-auto hidden max-w-[1200px] items-center justify-between px-6 opacity-55 lg:flex"
+            className="pointer-events-none absolute inset-0 mx-auto hidden max-w-[1200px] items-center justify-end px-6 opacity-60 lg:flex"
           >
-            <div className="relative h-[300px] w-[230px] -rotate-2 overflow-hidden rounded-3xl border border-[#2B2C31] shadow-2xl">
+            <div className="relative h-[280px] w-[360px] overflow-hidden rounded-3xl border border-[#2B2C31] shadow-2xl">
               <Image
                 src="/home/use-case-product.jpg"
                 alt=""
                 fill
-                sizes="230px"
-                className="object-cover brightness-105"
-              />
-            </div>
-            <div className="relative h-[300px] w-[230px] rotate-2 overflow-hidden rounded-3xl border border-[#2B2C31] shadow-2xl">
-              <Image
-                src="/home/use-case-podcast.jpg"
-                alt=""
-                fill
-                sizes="230px"
+                sizes="360px"
                 className="object-cover brightness-105"
               />
             </div>
           </div>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_85%_at_50%_50%,rgba(9,9,11,0.94)_0%,rgba(9,9,11,0.72)_60%,rgba(7,7,9,0.35)_100%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_52%_85%_at_50%_50%,rgba(9,9,11,0.96)_0%,rgba(9,9,11,0.78)_58%,rgba(7,7,9,0.28)_100%)]"
           />
 
           <div className="relative z-10 mx-auto max-w-2xl px-4 text-center sm:px-6">

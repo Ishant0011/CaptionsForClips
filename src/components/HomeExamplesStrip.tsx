@@ -114,6 +114,7 @@ export function HomeExamplesStrip() {
         }}
         type="button"
         data-testid={`example-card-${item.id}`}
+        aria-label={`Watch ${item.title} example`}
         aria-pressed={isOpen}
         onClick={() => setSelectedId(item.id)}
         className={`group flex flex-col overflow-hidden rounded-[1.5rem] border border-[#2B2C31] bg-[#141416] text-left transition hover:-translate-y-0.5 hover:border-[#50515B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DDF76A] ${

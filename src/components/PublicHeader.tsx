@@ -22,11 +22,11 @@ const NAV_LINKS = [
 export function PublicHeader({ userEmail }: PublicHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
-  const firstLinkRef = useRef<HTMLAnchorElement | null>(null);
+  const firstItemRef = useRef<HTMLAnchorElement | null>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
-    firstLinkRef.current?.focus();
+    firstItemRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -66,13 +66,14 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
           ))}
         </nav>
 
-        {/* Right: Session actions + Mobile labeled Menu button */}
+        {/* Right: Clear signed-out Sign in + Create account OR signed-in Projects + AccountMenu */}
         <div className="flex shrink-0 items-center gap-2">
           {userEmail ? (
             <>
               <Link
                 href="/projects"
                 prefetch={false}
+                data-testid="header-projects-link"
                 className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#2B2C31] bg-[#141416] px-3.5 py-1.5 text-xs font-semibold text-[#F5F5F3] transition hover:border-[#50515B] hover:bg-[#1C1D20]"
               >
                 <FolderKanban className="h-3.5 w-3.5 text-[#DDF76A]" />
@@ -86,17 +87,18 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
                 href="/login?mode=signin"
                 prefetch={false}
                 data-testid="header-signin-link"
-                className="hidden min-h-[38px] items-center rounded-full border border-[#2B2C31] bg-[#141416] px-3.5 py-1.5 text-xs font-semibold text-[#F5F5F3] transition hover:border-[#50515B] hover:bg-[#1C1D20] sm:inline-flex"
+                className="hidden min-h-[38px] items-center rounded-full px-3 py-1.5 text-xs font-semibold text-[#B6B7BE] transition hover:text-[#F5F5F3] sm:inline-flex sm:text-sm"
               >
                 Sign in
               </Link>
-              <a
-                href="/upload"
-                data-testid="header-upload-cta"
+              <Link
+                href="/login?mode=signup"
+                prefetch={false}
+                data-testid="header-signup-link"
                 className="inline-flex min-h-[38px] items-center rounded-full bg-[#F5F5F3] px-3.5 py-1.5 text-xs font-semibold text-[#111113] transition hover:bg-white sm:px-4"
               >
-                Upload a clip
-              </a>
+                Create account
+              </Link>
             </>
           )}
 
@@ -125,7 +127,7 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
         </div>
       </div>
 
-      {/* Mobile collapsible menu */}
+      {/* Mobile collapsible menu — puts Sign in at the very top for signed-out visitors */}
       {menuOpen && (
         <div
           id="mobile-nav-drawer"
@@ -136,10 +138,22 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
             aria-label="Mobile navigation"
             className="flex flex-col gap-1"
           >
+            {!userEmail && (
+              <Link
+                ref={firstItemRef}
+                href="/login?mode=signin"
+                prefetch={false}
+                data-testid="mobile-signin-link"
+                onClick={() => setMenuOpen(false)}
+                className="mb-1 rounded-xl border border-[#50515B] bg-[#141416] px-3 py-2.5 text-center text-sm font-semibold text-[#F5F5F3] transition hover:bg-[#1C1D20]"
+              >
+                Sign in
+              </Link>
+            )}
             {NAV_LINKS.map((item, idx) => (
               <a
                 key={item.href}
-                ref={idx === 0 ? firstLinkRef : undefined}
+                ref={userEmail && idx === 0 ? firstItemRef : undefined}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
                 className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#F5F5F3] transition hover:bg-[#1C1D20]"
@@ -147,16 +161,6 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
                 {item.label}
               </a>
             ))}
-            {!userEmail && (
-              <Link
-                href="/login?mode=signin"
-                prefetch={false}
-                onClick={() => setMenuOpen(false)}
-                className="mt-1 rounded-xl border border-[#2B2C31] bg-[#141416] px-3 py-2.5 text-center text-sm font-semibold text-[#F5F5F3] transition hover:border-[#50515B] hover:bg-[#1C1D20]"
-              >
-                Sign in
-              </Link>
-            )}
           </nav>
         </div>
       )}
