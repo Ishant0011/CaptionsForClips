@@ -365,6 +365,9 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
   const [failedThumbIds, setFailedThumbIds] = useState<Record<string, boolean>>(
     {}
   );
+  const [loadedThumbIds, setLoadedThumbIds] = useState<Record<string, boolean>>(
+    {}
+  );
   const [newlyReadyIds, setNewlyReadyIds] = useState<Record<string, boolean>>(
     {}
   );
@@ -493,7 +496,22 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
       }
       const data = await res.json();
       if (seq === pollSeqRef.current && Array.isArray(data.projects)) {
-        setProjects(data.projects as ProjectWithMedia[]);
+        const incoming = data.projects as ProjectWithMedia[];
+        setProjects((prev) => {
+          const prevThumbById = new Map(
+            prev.map((p) => [p.id, p.thumbnail_url] as const)
+          );
+          return incoming.map((row) => {
+            const existingUrl = prevThumbById.get(row.id);
+            if (!manual && existingUrl && row.thumbnail_url && !failedThumbIds[row.id]) {
+              return { ...row, thumbnail_url: existingUrl };
+            }
+            return row;
+          });
+        });
+        if (manual) {
+          setFailedThumbIds({});
+        }
         setFetchError(null);
       }
     } catch {
@@ -503,7 +521,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
     } finally {
       if (manual) setRetryingFetch(false);
     }
-  }, []);
+  }, [failedThumbIds]);
 
   // Visibility-aware authenticated polling only when jobs are active
   useEffect(() => {
@@ -1299,19 +1317,39 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                       </span>
                     </div>
                   ) : project.thumbnail_url && !failedThumbIds[project.id] ? (
-                    <video
-                      src={project.thumbnail_url}
-                      muted
-                      playsInline
-                      preload="metadata"
-                      onError={() =>
-                        setFailedThumbIds((p) => ({
-                          ...p,
-                          [project.id]: true,
-                        }))
-                      }
-                      className="h-full w-full object-cover object-[50%_20%]"
-                    />
+                    <>
+                      {!loadedThumbIds[project.id] && (
+                        <div
+                          aria-hidden="true"
+                          className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[#101113]"
+                        >
+                          <Film className="h-6 w-6 text-[#50515B]" />
+                          <span className="text-[11px] text-[#93959F]">
+                            Loading preview...
+                          </span>
+                        </div>
+                      )}
+                      <video
+                        src={`${project.thumbnail_url}#t=0.1`}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        onLoadedData={() =>
+                          setLoadedThumbIds((p) =>
+                            p[project.id] ? p : { ...p, [project.id]: true }
+                          )
+                        }
+                        onError={() =>
+                          setFailedThumbIds((p) => ({
+                            ...p,
+                            [project.id]: true,
+                          }))
+                        }
+                        className={`h-full w-full object-cover object-[50%_20%] transition-opacity duration-200 motion-reduce:transition-none ${
+                          loadedThumbIds[project.id] ? "opacity-100" : "opacity-0"
+                        }`}
+                      />
+                    </>
                   ) : (
                     <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#101113]">
                       <Film className="h-7 w-7 text-[#50515B]" />

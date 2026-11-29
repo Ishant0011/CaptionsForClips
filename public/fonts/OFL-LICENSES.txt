@@ -1,30 +1,112 @@
 ClipCaptions Bundled Caption Fonts — SIL Open Font License (OFL 1.1)
 
-All caption fonts bundled in this directory are redistributable open-source
+All caption fonts bundled in public/fonts/ are redistributable open-source
 fonts licensed under the SIL Open Font License, Version 1.1
-(https://openfontlicense.org), sourced from https://github.com/google/fonts:
+(https://openfontlicense.org), sourced from Google Fonts:
 
-1. Poppins Bold (Poppins-Bold.ttf)
-   Copyright (c) 2020 Indian Type Foundry — SIL OFL 1.1
-2. Bebas Neue Regular (BebasNeue-Regular.ttf)
-   Copyright (c) 2010–2018 Ryoichi Tsunekawa (Dharma Type) — SIL OFL 1.1
-3. Space Mono Bold (SpaceMono-Bold.ttf)
-   Copyright (c) 2016 Colophon Foundry — SIL OFL 1.1
-4. DM Serif Display Regular (DMSerifDisplay-Regular.ttf)
-   Copyright (c) 2014–2019 Colophon Foundry / DeepMind — SIL OFL 1.1
-5. Montserrat Bold (Montserrat-Bold.ttf)
-   Copyright (c) 2011–2021 The Montserrat Project Authors — SIL OFL 1.1
-6. Noto Sans Devanagari Bold (NotoSansDevanagari-Bold.ttf)
-   Copyright (c) 2012–2023 Google LLC — SIL OFL 1.1
-
-- Inter-Bold.ttf: Inter (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/inter
-- Oswald-Bold.ttf: Oswald (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/oswald
-- ArchivoBlack-Regular.ttf: Archivo Black (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/archivoblack
-- PlayfairDisplay-Bold.ttf: Playfair Display (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/playfairdisplay
-- BarlowCondensed-Bold.ttf: Barlow Condensed (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/barlowcondensed
-- DMSans-Bold.ttf: DM Sans (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/dmsans
-- Outfit-Bold.ttf: Outfit (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/outfit
-- InstrumentSerif-Regular.ttf: Instrument Serif (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/instrumentserif
-- Hind-Bold.ttf: Hind (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/hind
-- Mukta-Bold.ttf: Mukta (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/mukta
-- TiroDevanagariHindi-Regular.ttf: Tiro Devanagari Hindi (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/tirodevanagarihindi
+1. Poppins (Poppins-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Poppins
+2. Montserrat (Montserrat-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Montserrat
+3. Bebas Neue (BebasNeue-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Bebas+Neue
+4. Noto Sans Devanagari (NotoSansDevanagari-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Noto+Sans+Devanagari
+5. Barlow Condensed (BarlowCondensed-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Barlow+Condensed
+6. DM Sans (DMSans-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/DM+Sans
+7. Outfit (Outfit-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Outfit
+8. Instrument Serif (InstrumentSerif-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Instrument+Serif
+9. Hind (Hind-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Hind
+10. Mukta (Mukta-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Mukta
+11. Tiro Devanagari Hindi (TiroDevanagariHindi-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Tiro+Devanagari+Hindi
+12. Inter (Inter-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Inter
+13. Oswald (Oswald-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Oswald
+14. Archivo Black (ArchivoBlack-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Archivo+Black
+15. Playfair Display (PlayfairDisplay-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Playfair+Display
+16. Space Mono (SpaceMono-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Space+Mono
+17. DM Serif (DMSerifDisplay-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/DM+Serif+Display
+18. Baloo 2 (Baloo2-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Baloo+2
+19. Rozha One (RozhaOne-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Rozha+One
+20. Yatra One (YatraOne-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Yatra+One
+21. Kalam (Kalam-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Kalam
+22. Khand (Khand-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Khand
+23. Teko (Teko-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Teko
+24. Rajdhani (Rajdhani-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Rajdhani
+25. Karma (Karma-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Karma
+26. Martel (Martel-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Martel
+27. Sarala (Sarala-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Sarala
+28. Gotu (Gotu-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Gotu
+29. Yantramanav (Yantramanav-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Yantramanav
+30. Plus Jakarta Sans (PlusJakartaSans-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Plus+Jakarta+Sans
+31. Manrope (Manrope-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Manrope
+32. Space Grotesk (SpaceGrotesk-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Space+Grotesk
+33. Syne (Syne-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Syne
+34. Sora (Sora-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Sora
+35. Urbanist (Urbanist-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Urbanist
+36. Rubik (Rubik-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Rubik
+37. Work Sans (WorkSans-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Work+Sans
+38. Nunito (Nunito-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Nunito
+39. Raleway (Raleway-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Raleway
+40. Lato (Lato-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Lato
+41. Open Sans (OpenSans-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Open+Sans
+42. Roboto (Roboto-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Roboto
+43. Source Sans 3 (SourceSans3-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Source+Sans+3
+44. Figtree (Figtree-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Figtree
+45. Lexend (Lexend-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Lexend
+46. Mulish (Mulish-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Mulish
+47. Quicksand (Quicksand-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Quicksand
+48. Karla (Karla-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Karla
+49. Cabin (Cabin-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Cabin
+50. Barlow (Barlow-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Barlow
+51. Heebo (Heebo-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Heebo
+52. Kanit (Kanit-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Kanit
+53. Prompt (Prompt-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Prompt
+54. Josefin Sans (JosefinSans-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Josefin+Sans
+55. Exo 2 (Exo2-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Exo+2
+56. Titillium Web (TitilliumWeb-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Titillium+Web
+57. Fira Sans (FiraSans-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Fira+Sans
+58. Albert Sans (AlbertSans-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Albert+Sans
+59. Bricolage Grotesque (BricolageGrotesque-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Bricolage+Grotesque
+60. Onest (Onest-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Onest
+61. Geist (Geist-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Geist
+62. Red Hat Display (RedHatDisplay-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Red+Hat+Display
+63. Epilogue (Epilogue-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Epilogue
+64. Anton (Anton-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Anton
+65. Archivo Narrow (ArchivoNarrow-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Archivo+Narrow
+66. Fjalla One (FjallaOne-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Fjalla+One
+67. Righteous (Righteous-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Righteous
+68. Staatliches (Staatliches-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Staatliches
+69. Bangers (Bangers-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Bangers
+70. Bungee (Bungee-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Bungee
+71. Russo One (RussoOne-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Russo+One
+72. Black Ops One (BlackOpsOne-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Black+Ops+One
+73. Alfa Slab One (AlfaSlabOne-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Alfa+Slab+One
+74. Passion One (PassionOne-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Passion+One
+75. Lilita One (LilitaOne-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Lilita+One
+76. Rubik Mono One (RubikMonoOne-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Rubik+Mono+One
+77. League Gothic (LeagueGothic-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/League+Gothic
+78. Big Shoulders Display (BigShouldersDisplay-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Big+Shoulders+Display
+79. Saira Condensed (SairaCondensed-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Saira+Condensed
+80. Pathway Gothic One (PathwayGothicOne-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Pathway+Gothic+One
+81. Antonio (Antonio-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Antonio
+82. Chivo (Chivo-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Chivo
+83. Dela Gothic One (DelaGothicOne-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Dela+Gothic+One
+84. Lora (Lora-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Lora
+85. Merriweather (Merriweather-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Merriweather
+86. Libre Baskerville (LibreBaskerville-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Libre+Baskerville
+87. Cormorant Garamond (CormorantGaramond-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Cormorant+Garamond
+88. Crimson Pro (CrimsonPro-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Crimson+Pro
+89. Fraunces (Fraunces-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Fraunces
+90. Newsreader (Newsreader-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Newsreader
+91. Bodoni Moda (BodoniModa-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Bodoni+Moda
+92. Cinzel (Cinzel-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Cinzel
+93. Abril Fatface (AbrilFatface-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Abril+Fatface
+94. Bitter (Bitter-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Bitter
+95. Spectral (Spectral-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Spectral
+96. EB Garamond (EBGaramond-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/EB+Garamond
+97. Vollkorn (Vollkorn-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Vollkorn
+98. Prata (Prata-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Prata
+99. JetBrains Mono (JetBrainsMono-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/JetBrains+Mono
+100. Fira Code (FiraCode-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Fira+Code
+101. IBM Plex Mono (IBMPlexMono-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/IBM+Plex+Mono
+102. Roboto Mono (RobotoMono-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Roboto+Mono
+103. Source Code Pro (SourceCodePro-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Source+Code+Pro
+104. Inconsolata (Inconsolata-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Inconsolata
+105. Ubuntu Mono (UbuntuMono-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Ubuntu+Mono
+106. Azeret Mono (AzeretMono-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Azeret+Mono

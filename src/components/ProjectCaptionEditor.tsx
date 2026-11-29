@@ -196,8 +196,10 @@ export function ProjectCaptionEditor({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [previewExpanded, setPreviewExpanded] = useState(false);
   const [appearanceCollapsed, setAppearanceCollapsed] = useState(false);
+  const [desktopTimelineDockOpen, setDesktopTimelineDockOpen] = useState(false);
   const [replaceOpen, setReplaceOpen] = useState(false);
   const [replaceQuery, setReplaceQuery] = useState("");
+  const [replaceScope, setReplaceScope] = useState<"all" | "selected">("all");
 
   // Explicit per-cue disclosures in Transcript (Edit words & exact Timing)
   const [expandedWordCueIds, setExpandedWordCueIds] = useState<
@@ -1041,7 +1043,7 @@ export function ProjectCaptionEditor({
     setEditingWord(null);
   }, [editingWord, recordUndoSnapshot, scheduleAutosave, suspendFollowPlayback]);
 
-  // Unicode-safe literal Find & Replace preview (handles repeated words, punctuation, and Hindi Devanagari)
+  // Unicode-safe literal Find & Replace preview (supports All cues or Selected cue scope)
   const replacePreview = useMemo(() => {
     const needle = searchQuery;
     if (!needle) return { affectedCues: 0, totalMatches: 0, sampleAfter: "" };
@@ -1049,7 +1051,9 @@ export function ProjectCaptionEditor({
     let totalMatches = 0;
     let sampleAfter = "";
     const lowerNeedle = needle.toLocaleLowerCase();
-    for (const cue of cues) {
+    const scopedCues =
+      replaceScope === "selected" && selectedCue ? [selectedCue] : cues;
+    for (const cue of scopedCues) {
       const lowerText = cue.text.toLocaleLowerCase();
       let idx = 0;
       let count = 0;
@@ -1063,7 +1067,6 @@ export function ProjectCaptionEditor({
         affectedCues++;
         totalMatches += count;
         if (!sampleAfter) {
-          // Case-preserving Unicode-safe literal replacement preview
           let out = "";
           let pos = 0;
           while (true) {
@@ -1080,7 +1083,7 @@ export function ProjectCaptionEditor({
       }
     }
     return { affectedCues, totalMatches, sampleAfter };
-  }, [cues, searchQuery, replaceQuery]);
+  }, [cues, replaceScope, selectedCue, searchQuery, replaceQuery]);
 
   const handleReplaceAll = useCallback(() => {
     const needle = searchQuery;
@@ -1092,6 +1095,9 @@ export function ProjectCaptionEditor({
     const lowerNeedle = needle.toLocaleLowerCase();
     let changedCues = 0;
     const nextCues = latestCuesRef.current.map((cue) => {
+      if (replaceScope === "selected" && selectedCue && cue.id !== selectedCue.id) {
+        return cue;
+      }
       const lowerText = cue.text.toLocaleLowerCase();
       if (!lowerText.includes(lowerNeedle)) return cue;
       let out = "";
@@ -1139,8 +1145,10 @@ export function ProjectCaptionEditor({
     replacePreview.affectedCues,
     replacePreview.totalMatches,
     replaceQuery,
+    replaceScope,
     scheduleAutosave,
     searchQuery,
+    selectedCue,
     suspendFollowPlayback,
   ]);
 
@@ -1766,7 +1774,7 @@ export function ProjectCaptionEditor({
       </header>
 
       {/* Main Workspace */}
-      <main className="mx-auto w-full max-w-[1520px] px-3 py-2.5 sm:px-5 lg:px-6 lg:py-3.5">
+      <main className="mx-auto w-full max-w-[1680px] px-3 py-2.5 sm:px-5 lg:px-6 lg:py-3.5">
         {actionNotice && (
           <div
             role="status"
@@ -1980,6 +1988,7 @@ export function ProjectCaptionEditor({
                     preload="auto"
                     muted={isMuted}
                     onLoadedMetadata={handleLoadedMetadata}
+                    onLoadedData={() => setIsMediaReady(true)}
                     onCanPlay={() => setIsMediaReady(true)}
                     onTimeUpdate={handleTimeUpdate}
                     onSeeked={handleTimeUpdate}
@@ -2038,13 +2047,13 @@ export function ProjectCaptionEditor({
                   </div>
                 )}
 
-                {!isMediaReady && !mediaError && !posterUrl && (
+                {mediaKind === "video" && !isMediaReady && !mediaError && !posterUrl && (
                   <div
                     role="status"
                     data-testid="editor-media-loading"
-                    className="pointer-events-none absolute left-2.5 top-2.5 z-20 inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-page/85 px-2.5 py-0.5 text-[10px] font-medium text-ink-secondary backdrop-blur-md"
+                    className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-page/90 text-xs font-medium text-ink-secondary backdrop-blur-sm"
                   >
-                    <Loader2 className="h-3 w-3 animate-spin text-accent" />
+                    <Loader2 className="h-5 w-5 animate-spin text-accent" />
                     <span>Loading preview...</span>
                   </div>
                 )}
@@ -2074,7 +2083,8 @@ export function ProjectCaptionEditor({
 
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-page/85 via-page/30 to-transparent" />
 
-                {showCaptionsOverlay && (
+                {showCaptionsOverlay &&
+                  (mediaKind === "audio" || isMediaReady || Boolean(posterUrl)) && (
                   <EditorCaptionOverlay
                     activeCue={activeCue}
                     activeWord={activeWord}
@@ -2439,11 +2449,22 @@ export function ProjectCaptionEditor({
                       ref={openTimelineBtnRef}
                       type="button"
                       data-testid="open-timeline-btn"
-                      onClick={openTimelineView}
-                      className="hidden items-center gap-1 rounded-lg border border-ink/15 bg-page px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:border-ink/30 lg:inline-flex"
+                      aria-expanded={desktopTimelineDockOpen}
+                      onClick={() => setDesktopTimelineDockOpen((v) => !v)}
+                      className={`hidden items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition lg:inline-flex ${
+                        desktopTimelineDockOpen
+                          ? "border-accent bg-accent text-page"
+                          : "border-ink/15 bg-page text-ink hover:border-ink/30"
+                      }`}
                     >
-                      <Clock className="h-3 w-3 text-ink-secondary" />
-                      <span>Timeline</span>
+                      <Clock
+                        className={`h-3 w-3 ${
+                          desktopTimelineDockOpen
+                            ? "text-page"
+                            : "text-ink-secondary"
+                        }`}
+                      />
+                      <span>{desktopTimelineDockOpen ? "Hide timeline" : "Timeline"}</span>
                     </button>
                   </div>
                 </div>
@@ -2590,24 +2611,59 @@ export function ProjectCaptionEditor({
                       </button>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-ink-secondary">
-                      <span data-testid="replace-preview-count">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <div
+                        role="group"
+                        aria-label="Replace scope"
+                        className="inline-flex rounded-lg border border-ink/10 bg-panel p-0.5 text-[10px]"
+                      >
+                        <button
+                          type="button"
+                          data-testid="replace-scope-all"
+                          aria-pressed={replaceScope === "all"}
+                          onClick={() => setReplaceScope("all")}
+                          className={`rounded-md px-2 py-0.5 font-semibold transition ${
+                            replaceScope === "all"
+                              ? "bg-accent text-page"
+                              : "text-ink-secondary hover:text-ink"
+                          }`}
+                        >
+                          All cues
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="replace-scope-selected"
+                          aria-pressed={replaceScope === "selected"}
+                          onClick={() => setReplaceScope("selected")}
+                          className={`rounded-md px-2 py-0.5 font-semibold transition ${
+                            replaceScope === "selected"
+                              ? "bg-accent text-page"
+                              : "text-ink-secondary hover:text-ink"
+                          }`}
+                        >
+                          Selected cue
+                        </button>
+                      </div>
+                      <span
+                        data-testid="replace-preview-count"
+                        className="text-[11px] text-ink-secondary"
+                      >
                         {!searchQuery
-                          ? "Enter text in Search above to preview replacements."
+                          ? "Enter text in Search above to preview."
                           : replacePreview.affectedCues === 0
-                            ? "0 cues match."
+                            ? "0 matches."
                             : `${replacePreview.totalMatches} match${replacePreview.totalMatches === 1 ? "" : "es"} in ${replacePreview.affectedCues} cue${replacePreview.affectedCues === 1 ? "" : "s"}`}
                       </span>
-                      {replacePreview.sampleAfter && (
-                        <span
-                          data-testid="replace-preview-sample"
-                          className="max-w-full truncate font-mono text-[10px] text-ink-muted"
-                          title={replacePreview.sampleAfter}
-                        >
-                          Preview: {replacePreview.sampleAfter}
-                        </span>
-                      )}
                     </div>
+                    {replacePreview.sampleAfter && (
+                      <p
+                        data-testid="replace-preview-sample"
+                        className="truncate font-mono text-[10px] text-ink-muted"
+                        title={replacePreview.sampleAfter}
+                      >
+                        Preview: {replacePreview.sampleAfter}
+                      </p>
+                    )}
                   </div>
                 )}
 
@@ -3191,13 +3247,17 @@ export function ProjectCaptionEditor({
           )}
 
           {/* =================================================================
-              CHILD 4: FOCUSED FULL-WIDTH TIMELINE + NUMERIC TIMING INSPECTOR
+              CHILD 4: FOCUSED FULL-WIDTH TIMELINE (Mobile) OR COLLAPSIBLE BOTTOM DOCK (Desktop)
              ================================================================= */}
-          {viewMode === "timeline" && (
+          {(viewMode === "timeline" || desktopTimelineDockOpen) && (
             <section
-              aria-label="Focused caption timeline"
+              aria-label="Caption timeline dock"
               data-testid="focused-timeline-view"
-              className="cc-panel-enter order-2 flex min-w-0 flex-col gap-2.5"
+              className={`cc-panel-enter order-5 flex min-w-0 flex-col gap-2.5 ${
+                viewMode === "editor"
+                  ? "hidden lg:col-span-full lg:flex"
+                  : "order-2"
+              }`}
             >
               <EditorTimeline
                 cues={cues}

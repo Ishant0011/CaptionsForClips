@@ -24,24 +24,7 @@ export class RenderError extends Error {
 export type CaptionPresetId = "clean" | "boxed" | "word-highlight";
 export type CaptionFontSize = "sm" | "md" | "lg";
 export type CaptionAccentId = "violet" | "mint";
-export type CaptionFontId =
-  | "poppins"
-  | "montserrat"
-  | "bebas-neue"
-  | "noto-devanagari"
-  | "inter"
-  | "oswald"
-  | "archivo-black"
-  | "playfair-display"
-  | "space-mono"
-  | "dm-serif"
-  | "barlow-condensed"
-  | "dm-sans"
-  | "outfit"
-  | "instrument-serif"
-  | "hind"
-  | "mukta"
-  | "tiro-devanagari-hindi";
+export type CaptionFontId = string;
 export type CaptionCasing = "original" | "uppercase" | "lowercase";
 export type CaptionShadowStrength = "none" | "soft" | "strong";
 export type CaptionEmphasisMode =
@@ -154,25 +137,42 @@ const DEFAULT_STYLE: CaptionStyleConfig = {
   shadowStrength: "soft",
 };
 
-const FONT_ASS_MAP: Record<CaptionFontId, string> = {
-  poppins: "Poppins",
-  montserrat: "Montserrat",
-  "bebas-neue": "Bebas Neue",
-  "noto-devanagari": "Noto Sans Devanagari",
-  inter: "Inter",
-  oswald: "Oswald",
-  "archivo-black": "Archivo Black",
-  "playfair-display": "Playfair Display",
-  "space-mono": "Space Mono",
-  "dm-serif": "DM Serif Display",
-  "barlow-condensed": "Barlow Condensed",
-  "dm-sans": "DM Sans",
-  outfit: "Outfit",
-  "instrument-serif": "Instrument Serif",
-  hind: "Hind",
-  mukta: "Mukta",
-  "tiro-devanagari-hindi": "Tiro Devanagari Hindi",
-};
+function loadFontAssMap(): Record<string, string> {
+  const fallback: Record<string, string> = {
+    poppins: "Poppins",
+    montserrat: "Montserrat",
+    "bebas-neue": "Bebas Neue",
+    "noto-devanagari": "Noto Sans Devanagari",
+    "space-mono": "Space Mono",
+    "dm-serif": "DM Serif Display",
+  };
+  const candidates = [
+    path.resolve(__dirname, "..", "..", "src", "lib", "font-catalog.json"),
+    path.resolve(process.cwd(), "src", "lib", "font-catalog.json"),
+    path.resolve(process.cwd(), "..", "src", "lib", "font-catalog.json"),
+  ];
+  for (const p of candidates) {
+    try {
+      if (!fs.existsSync(p)) continue;
+      const entries = JSON.parse(fs.readFileSync(p, "utf8")) as Array<{
+        id?: string;
+        assFamily?: string;
+      }>;
+      const map: Record<string, string> = { ...fallback };
+      for (const e of entries) {
+        if (typeof e.id === "string" && typeof e.assFamily === "string") {
+          map[e.id] = e.assFamily;
+        }
+      }
+      return map;
+    } catch {
+      // try next candidate
+    }
+  }
+  return fallback;
+}
+
+const FONT_ASS_MAP: Record<string, string> = loadFontAssMap();
 
 const ACCENT_PALETTE: Record<
   CaptionAccentId,

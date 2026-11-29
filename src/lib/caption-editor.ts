@@ -1,4 +1,5 @@
 import type { CaptionPresetId } from "@/lib/captions";
+import fontCatalogData from "@/lib/font-catalog.json";
 import type {
   NormalizedCaptionCue,
   NormalizedCaptionWord,
@@ -6,24 +7,13 @@ import type {
 
 export type CaptionFontSize = "sm" | "md" | "lg";
 export type CaptionAccentId = "violet" | "mint";
-export type CaptionFontId =
-  | "poppins"
-  | "montserrat"
-  | "bebas-neue"
-  | "noto-devanagari"
-  | "inter"
-  | "oswald"
-  | "archivo-black"
-  | "playfair-display"
-  | "space-mono"
-  | "dm-serif"
-  | "barlow-condensed"
-  | "dm-sans"
-  | "outfit"
-  | "instrument-serif"
-  | "hind"
-  | "mukta"
-  | "tiro-devanagari-hindi";
+export type CaptionFontCategory =
+  | "Sans"
+  | "Display"
+  | "Serif"
+  | "Mono"
+  | "Devanagari";
+export type CaptionFontId = string;
 export type CaptionCasing = "original" | "uppercase" | "lowercase";
 export type CaptionShadowStrength = "none" | "soft" | "strong";
 export type CaptionEmphasisMode =
@@ -46,152 +36,28 @@ export interface CaptionFontDescriptor {
   cssFamily: string;
   assFamily: string;
   file: string;
-  category: string;
-  supportsDevanagari?: boolean;
+  weight: number;
+  category: CaptionFontCategory;
+  styleTag: string;
+  supportsDevanagari: boolean;
+  license: string;
+  source: string;
 }
 
-export const CAPTION_FONTS: Record<CaptionFontId, CaptionFontDescriptor> = {
-  poppins: {
-    id: "poppins",
-    label: "Poppins",
-    cssFamily: '"Poppins", "Plus Jakarta Sans", sans-serif',
-    assFamily: "Poppins",
-    file: "Poppins-Bold.ttf",
-    category: "Geometric Sans",
-  },
-  montserrat: {
-    id: "montserrat",
-    label: "Montserrat",
-    cssFamily: '"Montserrat", "Plus Jakarta Sans", sans-serif',
-    assFamily: "Montserrat",
-    file: "Montserrat-Bold.ttf",
-    category: "Bold Sans",
-  },
-  "bebas-neue": {
-    id: "bebas-neue",
-    label: "Bebas Neue",
-    cssFamily: '"Bebas Neue", Impact, sans-serif',
-    assFamily: "Bebas Neue",
-    file: "BebasNeue-Regular.ttf",
-    category: "Condensed Display",
-  },
-  "space-mono": {
-    id: "space-mono",
-    label: "Space Mono",
-    cssFamily: '"Space Mono", ui-monospace, monospace',
-    assFamily: "Space Mono",
-    file: "SpaceMono-Bold.ttf",
-    category: "Tech Mono",
-  },
-  "dm-serif": {
-    id: "dm-serif",
-    label: "DM Serif",
-    cssFamily: '"DM Serif Display", Georgia, serif',
-    assFamily: "DM Serif Display",
-    file: "DMSerifDisplay-Regular.ttf",
-    category: "Editorial Serif",
-  },
-  "noto-devanagari": {
-    id: "noto-devanagari",
-    label: "Noto Sans Devanagari",
-    cssFamily: '"Noto Sans Devanagari", "Poppins", sans-serif',
-    assFamily: "Noto Sans Devanagari",
-    file: "NotoSansDevanagari-Bold.ttf",
-    category: "Devanagari + Latin",
-    supportsDevanagari: true,
-  },
-  inter: {
-    id: "inter",
-    label: "Inter",
-    cssFamily: '"Inter", "Plus Jakarta Sans", sans-serif',
-    assFamily: "Inter",
-    file: "Inter-Bold.ttf",
-    category: "Clean UI Sans",
-  },
-  oswald: {
-    id: "oswald",
-    label: "Oswald",
-    cssFamily: '"Oswald", "Bebas Neue", sans-serif',
-    assFamily: "Oswald",
-    file: "Oswald-Bold.ttf",
-    category: "Tall Condensed",
-  },
-  "archivo-black": {
-    id: "archivo-black",
-    label: "Archivo Black",
-    cssFamily: '"Archivo Black", Impact, sans-serif',
-    assFamily: "Archivo Black",
-    file: "ArchivoBlack-Regular.ttf",
-    category: "Heavy Impact",
-  },
-  "playfair-display": {
-    id: "playfair-display",
-    label: "Playfair Display",
-    cssFamily: '"Playfair Display", Georgia, serif',
-    assFamily: "Playfair Display",
-    file: "PlayfairDisplay-Bold.ttf",
-    category: "Luxury Serif",
-  },
-  "barlow-condensed": {
-    id: "barlow-condensed",
-    label: "Barlow Condensed",
-    cssFamily: '"Barlow Condensed", "Oswald", sans-serif',
-    assFamily: "Barlow Condensed",
-    file: "BarlowCondensed-Bold.ttf",
-    category: "Condensed Sans",
-  },
-  "dm-sans": {
-    id: "dm-sans",
-    label: "DM Sans",
-    cssFamily: '"DM Sans", "Inter", sans-serif',
-    assFamily: "DM Sans",
-    file: "DMSans-Bold.ttf",
-    category: "Modern Sans",
-  },
-  outfit: {
-    id: "outfit",
-    label: "Outfit",
-    cssFamily: '"Outfit", "Poppins", sans-serif',
-    assFamily: "Outfit",
-    file: "Outfit-Bold.ttf",
-    category: "Geometric Display",
-  },
-  "instrument-serif": {
-    id: "instrument-serif",
-    label: "Instrument Serif",
-    cssFamily: '"Instrument Serif", Georgia, serif',
-    assFamily: "Instrument Serif",
-    file: "InstrumentSerif-Regular.ttf",
-    category: "Editorial Serif",
-  },
-  hind: {
-    id: "hind",
-    label: "Hind",
-    cssFamily: '"Hind", "Noto Sans Devanagari", sans-serif',
-    assFamily: "Hind",
-    file: "Hind-Bold.ttf",
-    category: "Devanagari + Latin",
-    supportsDevanagari: true,
-  },
-  mukta: {
-    id: "mukta",
-    label: "Mukta",
-    cssFamily: '"Mukta", "Noto Sans Devanagari", sans-serif',
-    assFamily: "Mukta",
-    file: "Mukta-Bold.ttf",
-    category: "Devanagari + Latin",
-    supportsDevanagari: true,
-  },
-  "tiro-devanagari-hindi": {
-    id: "tiro-devanagari-hindi",
-    label: "Tiro Devanagari Hindi",
-    cssFamily: '"Tiro Devanagari Hindi", "Noto Sans Devanagari", serif',
-    assFamily: "Tiro Devanagari Hindi",
-    file: "TiroDevanagariHindi-Regular.ttf",
-    category: "Devanagari Serif",
-    supportsDevanagari: true,
-  },
-};
+export const FONT_LIBRARY_CATEGORIES = [
+  "All",
+  "Sans",
+  "Display",
+  "Serif",
+  "Mono",
+  "Devanagari",
+] as const;
+
+export const CAPTION_FONT_LIST: CaptionFontDescriptor[] =
+  fontCatalogData as CaptionFontDescriptor[];
+
+export const CAPTION_FONTS: Record<string, CaptionFontDescriptor> =
+  Object.fromEntries(CAPTION_FONT_LIST.map((f) => [f.id, f]));
 
 export const QUICK_PICK_FONT_IDS: readonly CaptionFontId[] = [
   "poppins",
@@ -199,26 +65,6 @@ export const QUICK_PICK_FONT_IDS: readonly CaptionFontId[] = [
   "bebas-neue",
   "noto-devanagari",
 ] as const;
-
-export const CAPTION_FONT_LIST: CaptionFontDescriptor[] = [
-  CAPTION_FONTS.poppins,
-  CAPTION_FONTS.montserrat,
-  CAPTION_FONTS["bebas-neue"],
-  CAPTION_FONTS["noto-devanagari"],
-  CAPTION_FONTS["barlow-condensed"],
-  CAPTION_FONTS["dm-sans"],
-  CAPTION_FONTS.outfit,
-  CAPTION_FONTS["instrument-serif"],
-  CAPTION_FONTS.hind,
-  CAPTION_FONTS.mukta,
-  CAPTION_FONTS["tiro-devanagari-hindi"],
-  CAPTION_FONTS.inter,
-  CAPTION_FONTS.oswald,
-  CAPTION_FONTS["archivo-black"],
-  CAPTION_FONTS["playfair-display"],
-  CAPTION_FONTS["space-mono"],
-  CAPTION_FONTS["dm-serif"],
-];
 
 export interface CaptionStyleConfig {
   preset: CaptionPresetId;

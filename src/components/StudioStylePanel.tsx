@@ -15,6 +15,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   Trash2,
+  Type,
   X,
 } from "lucide-react";
 import {
@@ -22,6 +23,7 @@ import {
   CAPTION_FONTS,
   CAPTION_FONT_LIST,
   CAPTION_TEMPLATE_CATEGORIES,
+  FONT_LIBRARY_CATEGORIES,
   MAX_VERTICAL_POSITION,
   MIN_VERTICAL_POSITION,
   QUICK_PICK_FONT_IDS,
@@ -31,6 +33,7 @@ import {
   normalizeCaptionStyle,
   type CaptionCasing,
   type CaptionEmphasisMode,
+  type CaptionFontDescriptor,
   type CaptionFontSize,
   type CaptionLetterSpacing,
   type CaptionShadowStrength,
@@ -38,8 +41,14 @@ import {
   type CaptionTemplateCategory,
   type SavedCaptionPresetRow,
 } from "@/lib/caption-editor";
+import {
+  getFontLoadStatus,
+  loadCaptionFont,
+  preloadCaptionFonts,
+  subscribeFontLoads,
+} from "@/lib/font-loader";
 
-export type StylePanelSubtab = "presets" | "style";
+export type StylePanelSubtab = "presets" | "font" | "style";
 
 interface StudioStylePanelProps {
   style: CaptionStyleConfig;
@@ -253,6 +262,97 @@ function LivePresetSwatch({ style }: { style: Partial<CaptionStyleConfig> }) {
   );
 }
 
+/**
+ * Fixed-height (52px) lazy-loading specimen row.
+ * Calls loadCaptionFont() only when scrolled into view so opening the 106-font
+ * library never bulk-downloads the entire catalog or causes layout shift.
+ */
+function LazyFontSpecimenRow({
+  font,
+  selected,
+  previewText,
+  onSelect,
+}: {
+  font: CaptionFontDescriptor;
+  selected: boolean;
+  previewText: string;
+  onSelect: () => void;
+}) {
+  const rowRef = useRef<HTMLButtonElement | null>(null);
+  const [status, setStatus] = useState(() => getFontLoadStatus(font.id));
+
+  useEffect(() => {
+    return subscribeFontLoads(() => {
+      setStatus(getFontLoadStatus(font.id));
+    });
+  }, [font.id]);
+
+  useEffect(() => {
+    const el = rowRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      void loadCaptionFont(font.id);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          void loadCaptionFont(font.id);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "120px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [font.id]);
+
+  return (
+    <button
+      ref={rowRef}
+      type="button"
+      role="option"
+      aria-selected={selected}
+      data-testid={`style-font-option-${font.id}`}
+      onClick={onSelect}
+      className={`flex h-[52px] w-full items-center justify-between gap-2 rounded-xl border px-3 text-left transition ${
+        selected
+          ? "border-accent bg-accent-soft text-accent-hover"
+          : "border-transparent bg-page/75 text-ink hover:border-ink/15 hover:bg-inset"
+      }`}
+    >
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1.5">
+          <span
+            style={{ fontFamily: font.cssFamily }}
+            className="truncate text-[13px] font-bold leading-tight"
+          >
+            {font.label}
+          </span>
+          {font.supportsDevanagari && (
+            <span className="shrink-0 rounded bg-accent-soft px-1.5 py-0.5 text-[9px] font-semibold text-accent-hover">
+              Devanagari
+            </span>
+          )}
+          {status === "error" && (
+            <span className="shrink-0 rounded bg-rose-500/15 px-1.5 py-0.5 text-[9px] font-medium text-rose-200">
+              Fallback
+            </span>
+          )}
+        </span>
+        <span
+          style={{ fontFamily: font.cssFamily }}
+          className="mt-0.5 block truncate text-[10px] leading-tight text-ink-muted"
+        >
+          {font.supportsDevanagari
+            ? `${font.styleTag} · नमस्ते · Aa`
+            : previewText || font.styleTag}
+        </span>
+      </span>
+      {selected && <Check className="h-3.5 w-3.5 shrink-0 text-accent" />}
+    </button>
+  );
+}
+
 export function StudioStylePanel({
   style,
   onUpdateStyle,
@@ -287,43 +387,43 @@ export function StudioStylePanel({
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState("");
   const [busyPresetId, setBusyPresetId] = useState<string | null>(null);
-  const [fontDropdownOpen, setFontDropdownOpen] = useState(false);
   const [fontSearch, setFontSearch] = useState("");
-  const fontDropdownRef = useRef<HTMLDivElement | null>(null);
+  const [fontCategory, setFontCategory] =
+    useState<(typeof FONT_LIBRARY_CATEGORIES)[number]>("All");
+  const [visibleFontLimit, setVisibleFontLimit] = useState(16);
 
+  // Preload only the active font + 4 quick-pick fonts (never bulk-download all 106)
   useEffect(() => {
-    if (!fontDropdownOpen) return;
-    const onPointerDown = (event: MouseEvent) => {
-      if (
-        fontDropdownRef.current &&
-        !fontDropdownRef.current.contains(event.target as Node)
-      ) {
-        setFontDropdownOpen(false);
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setFontDropdownOpen(false);
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [fontDropdownOpen]);
+    preloadCaptionFonts([layout.fontFamily, ...QUICK_PICK_FONT_IDS]);
+  }, [layout.fontFamily]);
 
   const filteredFonts = useMemo(() => {
     const q = fontSearch.trim().toLowerCase();
-    if (!q) return CAPTION_FONT_LIST;
-    return CAPTION_FONT_LIST.filter(
-      (f) =>
+    return CAPTION_FONT_LIST.filter((f) => {
+      if (fontCategory === "Devanagari" && !f.supportsDevanagari) return false;
+      if (
+        fontCategory !== "All" &&
+        fontCategory !== "Devanagari" &&
+        f.category !== fontCategory
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return (
         f.label.toLowerCase().includes(q) ||
+        f.styleTag.toLowerCase().includes(q) ||
         f.category.toLowerCase().includes(q) ||
         f.id.toLowerCase().includes(q) ||
         (f.supportsDevanagari &&
           ("devanagari".includes(q) || "hindi".includes(q) || q.includes("देव")))
-    );
-  }, [fontSearch]);
+      );
+    });
+  }, [fontSearch, fontCategory]);
+
+  // Reset pagination window when search/category changes
+  useEffect(() => {
+    setVisibleFontLimit(16);
+  }, [fontSearch, fontCategory]);
 
   const liveCaptionSnippet = useMemo(() => {
     const cleaned = sampleCaptionText.replace(/\s+/g, " ").trim();
@@ -331,12 +431,13 @@ export function StudioStylePanel({
     return cleaned.length > 28 ? `${cleaned.slice(0, 27)}…` : cleaned;
   }, [sampleCaptionText]);
 
-  const activeFontDesc = CAPTION_FONTS[layout.fontFamily];
-  const isCustomLibraryFont = !QUICK_PICK_FONT_IDS.includes(layout.fontFamily);
+  const activeFontDesc =
+    CAPTION_FONTS[layout.fontFamily] ?? CAPTION_FONTS.poppins;
 
   const presetInputRef = useRef<HTMLInputElement | null>(null);
   const subtabRefs = useRef<Record<StylePanelSubtab, HTMLButtonElement | null>>({
     presets: null,
+    font: null,
     style: null,
   });
 
@@ -354,7 +455,10 @@ export function StudioStylePanel({
   ) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    const next: StylePanelSubtab = current === "presets" ? "style" : "presets";
+    const order: StylePanelSubtab[] = ["presets", "font", "style"];
+    const idx = order.indexOf(current);
+    const next =
+      order[(idx + (event.key === "ArrowRight" ? 1 : -1) + order.length) % order.length];
     setActiveSubtab(next);
     subtabRefs.current[next]?.focus();
   };
@@ -525,8 +629,8 @@ export function StudioStylePanel({
 
       <div
         role="tablist"
-        aria-label="Styling sections"
-        className="grid grid-cols-2 gap-1 rounded-xl border border-ink/10 bg-page p-1"
+        aria-label="Inspector sections"
+        className="grid grid-cols-3 gap-1 rounded-xl border border-ink/10 bg-page p-1"
       >
         <button
           ref={(el) => {
@@ -541,7 +645,7 @@ export function StudioStylePanel({
           tabIndex={activeSubtab === "presets" ? 0 : -1}
           onClick={() => setActiveSubtab("presets")}
           onKeyDown={(e) => handleSubtabKeyDown(e, "presets")}
-          className={`flex min-h-[34px] items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+          className={`flex min-h-[34px] items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition ${
             activeSubtab === "presets"
               ? "bg-accent text-page"
               : "text-ink-secondary hover:bg-panel hover:text-ink"
@@ -549,15 +653,29 @@ export function StudioStylePanel({
         >
           <Sparkles className="h-3.5 w-3.5 shrink-0" />
           <span>Presets</span>
-          <span
-            className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
-              activeSubtab === "presets"
-                ? "bg-page/20 text-page"
-                : "bg-elevated text-ink-muted"
-            }`}
-          >
-            {BUILTIN_STYLE_TEMPLATES.length}
-          </span>
+        </button>
+
+        <button
+          ref={(el) => {
+            subtabRefs.current.font = el;
+          }}
+          id="style-tab-font"
+          type="button"
+          role="tab"
+          data-testid="style-subtab-font"
+          aria-selected={activeSubtab === "font"}
+          aria-controls="style-tabpanel-font"
+          tabIndex={activeSubtab === "font" ? 0 : -1}
+          onClick={() => setActiveSubtab("font")}
+          onKeyDown={(e) => handleSubtabKeyDown(e, "font")}
+          className={`flex min-h-[34px] items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition ${
+            activeSubtab === "font"
+              ? "bg-accent text-page"
+              : "text-ink-secondary hover:bg-panel hover:text-ink"
+          }`}
+        >
+          <Type className="h-3.5 w-3.5 shrink-0" />
+          <span>Font</span>
         </button>
 
         <button
@@ -573,14 +691,14 @@ export function StudioStylePanel({
           tabIndex={activeSubtab === "style" ? 0 : -1}
           onClick={() => setActiveSubtab("style")}
           onKeyDown={(e) => handleSubtabKeyDown(e, "style")}
-          className={`flex min-h-[34px] items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+          className={`flex min-h-[34px] items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition ${
             activeSubtab === "style"
               ? "bg-accent text-page"
               : "text-ink-secondary hover:bg-panel hover:text-ink"
           }`}
         >
           <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
-          <span>Style</span>
+          <span>Appearance</span>
         </button>
       </div>
 
@@ -796,44 +914,64 @@ export function StudioStylePanel({
         )}
       </div>
 
-      {/* TAB 2: STYLE (Everyday Controls First + Advanced Disclosure) */}
+      {/* TAB 2: FONT (4 Quick Picks + Searchable Lazy-Loaded 106-Font Library) */}
       <div
-        id="style-tabpanel-style"
+        id="style-tabpanel-font"
         role="tabpanel"
-        aria-labelledby="style-tab-style"
-        data-testid="style-panel-controls"
+        aria-labelledby="style-tab-font"
+        data-testid="style-panel-font"
         className={
-          activeSubtab === "style" ? "cc-panel-enter mt-3.5 space-y-4" : "hidden"
+          activeSubtab === "font" ? "cc-panel-enter mt-3 space-y-3" : "hidden"
         }
       >
-        {/* 1. Font Family: 4 Quick-Pick Live Cards + Single Searchable Full-Library Dropdown */}
-        <div>
+        {/* Active Font Summary */}
+        <div className="rounded-xl border border-accent/35 bg-accent-soft/45 px-3 py-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              Font
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+              Active font
             </span>
+            <span className="font-mono text-[10px] text-ink-secondary">
+              {CAPTION_FONT_LIST.length} families
+            </span>
+          </div>
+          <div className="mt-1 flex items-center justify-between gap-2">
             <span
               data-testid="style-active-font-badge"
               style={{ fontFamily: activeFontDesc.cssFamily }}
-              className={`truncate rounded-md px-1.5 py-0.5 text-[11px] font-bold ${
-                isCustomLibraryFont
-                  ? "border border-accent/55 bg-accent-soft text-accent-hover"
-                  : "text-ink-secondary"
-              }`}
+              className="truncate text-sm font-bold text-ink"
             >
               {activeFontDesc.label}
             </span>
+            {activeFontDesc.supportsDevanagari && (
+              <span className="shrink-0 rounded bg-accent-soft px-1.5 py-0.5 text-[9px] font-semibold text-accent-hover">
+                Devanagari
+              </span>
+            )}
           </div>
+          <p
+            style={{ fontFamily: activeFontDesc.cssFamily }}
+            className="mt-0.5 truncate text-[11px] text-ink-secondary"
+          >
+            {activeFontDesc.supportsDevanagari
+              ? "हर शब्द साफ़ · ClipCaptions"
+              : liveCaptionSnippet || "Great short-form clips hook viewers."}
+          </p>
+        </div>
 
-          {/* 4 Quick-Pick Live-Preview Cards */}
+        {/* 4 Quick-Pick Live-Preview Cards */}
+        <div>
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+            Quick picks
+          </span>
           <div
             role="group"
             aria-label="Quick-pick caption fonts"
             data-testid="style-font-quick-picks"
-            className="mt-2 grid grid-cols-2 gap-1.5"
+            className="mt-1.5 grid grid-cols-2 gap-1.5"
           >
             {QUICK_PICK_FONT_IDS.map((fontId) => {
               const font = CAPTION_FONTS[fontId];
+              if (!font) return null;
               const selected = layout.fontFamily === font.id;
               return (
                 <button
@@ -866,133 +1004,137 @@ export function StudioStylePanel({
               );
             })}
           </div>
+        </div>
 
-          {/* Single Accessible, Searchable Full-Library Dropdown (All 10 Bundled Fonts) */}
-          <div ref={fontDropdownRef} className="relative mt-2">
-            <button
-              type="button"
-              data-testid="style-font-dropdown-trigger"
-              aria-haspopup="listbox"
-              aria-expanded={fontDropdownOpen}
-              onClick={() => setFontDropdownOpen((open) => !open)}
-              className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs transition ${
-                isCustomLibraryFont || fontDropdownOpen
-                  ? "border-accent bg-accent-soft/60 text-ink"
-                  : "border-ink/12 bg-page text-ink-secondary hover:border-ink/25 hover:text-ink"
-              }`}
-            >
-              <span className="min-w-0 truncate">
-                <span className="text-[10px] uppercase tracking-wider text-ink-muted">
-                  All {CAPTION_FONT_LIST.length} fonts:{" "}
-                </span>
-                <span
-                  style={{ fontFamily: activeFontDesc.cssFamily }}
-                  className="font-bold text-ink"
-                >
-                  {activeFontDesc.label}
-                </span>
-              </span>
-              <ChevronDown
-                className={`h-3.5 w-3.5 shrink-0 text-ink-muted transition-transform ${
-                  fontDropdownOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            {fontDropdownOpen && (
-              <div
-                data-testid="style-font-dropdown-menu"
-                className="cc-panel-enter absolute left-0 right-0 z-30 mt-1.5 overflow-hidden rounded-xl border border-ink/15 bg-elevated shadow-[0_18px_48px_rgba(0,0,0,0.65)]"
+        {/* Full Searchable Font Library (106 self-hosted SIL OFL families) */}
+        <div className="space-y-2 border-t border-ink/10 pt-3">
+          <div className="flex items-center gap-2 rounded-xl border border-ink/12 bg-page px-2.5 py-1.5 focus-within:border-accent">
+            <Search className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+            <input
+              type="text"
+              data-testid="style-font-search-input"
+              value={fontSearch}
+              onChange={(e) => setFontSearch(e.target.value)}
+              placeholder={`Search ${CAPTION_FONT_LIST.length} fonts or "Devanagari"...`}
+              aria-label="Search caption fonts"
+              className="min-w-0 flex-1 bg-transparent text-xs text-ink placeholder:text-ink-muted focus:outline-none"
+            />
+            {fontSearch && (
+              <button
+                type="button"
+                onClick={() => setFontSearch("")}
+                aria-label="Clear font search"
+                className="text-ink-muted hover:text-ink"
               >
-                <div className="flex items-center gap-2 border-b border-ink/10 bg-page/80 px-2.5 py-2">
-                  <Search className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
-                  <input
-                    type="text"
-                    autoFocus
-                    data-testid="style-font-search-input"
-                    value={fontSearch}
-                    onChange={(e) => setFontSearch(e.target.value)}
-                    placeholder={`Search all ${CAPTION_FONT_LIST.length} fonts or "Devanagari"...`}
-                    aria-label="Search caption fonts"
-                    className="min-w-0 flex-1 bg-transparent text-xs text-ink placeholder:text-ink-muted focus:outline-none"
-                  />
-                  {fontSearch && (
-                    <button
-                      type="button"
-                      onClick={() => setFontSearch("")}
-                      aria-label="Clear font search"
-                      className="text-ink-muted hover:text-ink"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  )}
-                </div>
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </div>
 
-                <div
-                  role="listbox"
-                  aria-label="All supported caption fonts"
-                  className="studio-scroll max-h-56 overflow-y-auto p-1.5"
+          <div
+            role="group"
+            aria-label="Filter fonts by category"
+            className="flex flex-wrap gap-1"
+          >
+            {FONT_LIBRARY_CATEGORIES.map((cat) => {
+              const active = fontCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  data-testid={`font-cat-${cat.toLowerCase()}`}
+                  aria-pressed={active}
+                  onClick={() => setFontCategory(cat)}
+                  className={`rounded-lg px-2 py-1 text-[10px] font-semibold transition ${
+                    active
+                      ? "bg-accent text-page"
+                      : "bg-page text-ink-secondary hover:bg-inset hover:text-ink"
+                  }`}
                 >
-                  {filteredFonts.length === 0 ? (
-                    <p className="px-2.5 py-3 text-center text-xs text-ink-muted">
-                      No matching fonts
-                    </p>
-                  ) : (
-                    filteredFonts.map((font) => {
-                      const selected = layout.fontFamily === font.id;
-                      return (
-                        <button
-                          key={font.id}
-                          type="button"
-                          role="option"
-                          aria-selected={selected}
-                          data-testid={`style-font-option-${font.id}`}
-                          onClick={() => {
-                            onUpdateStyle({ fontFamily: font.id });
-                            setFontDropdownOpen(false);
-                            setFontSearch("");
-                          }}
-                          className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition ${
-                            selected
-                              ? "bg-accent-soft text-accent-hover"
-                              : "text-ink hover:bg-panel"
-                          }`}
-                        >
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-center gap-1.5">
-                              <span
-                                style={{ fontFamily: font.cssFamily }}
-                                className="truncate text-sm font-bold"
-                              >
-                                {font.label}
-                              </span>
-                              {font.supportsDevanagari && (
-                                <span className="shrink-0 rounded bg-accent-soft px-1.5 py-0.5 text-[9px] font-semibold text-accent-hover">
-                                  Devanagari
-                                </span>
-                              )}
-                            </span>
-                            <span
-                              style={{ fontFamily: font.cssFamily }}
-                              className="mt-0.5 block truncate text-[10px] text-ink-muted"
-                            >
-                              {font.supportsDevanagari
-                                ? `${font.category} · नमस्ते`
-                                : liveCaptionSnippet || font.category}
-                            </span>
-                          </span>
-                          {selected && (
-                            <Check className="h-3.5 w-3.5 shrink-0 text-accent" />
-                          )}
-                        </button>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center justify-between text-[10px] text-ink-muted">
+            <span data-testid="font-library-match-count">
+              Showing {Math.min(visibleFontLimit, filteredFonts.length)} of{" "}
+              {filteredFonts.length} families
+            </span>
+          </div>
+
+          <div
+            role="listbox"
+            aria-label="All supported caption fonts"
+            data-testid="style-font-library-list"
+            className="studio-scroll max-h-[300px] space-y-1 overflow-y-auto pr-1"
+          >
+            {filteredFonts.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-ink/12 bg-page px-3 py-6 text-center text-xs text-ink-muted">
+                No matching fonts
+              </p>
+            ) : (
+              <>
+                {filteredFonts.slice(0, visibleFontLimit).map((font) => (
+                  <LazyFontSpecimenRow
+                    key={font.id}
+                    font={font}
+                    selected={layout.fontFamily === font.id}
+                    previewText={liveCaptionSnippet}
+                    onSelect={() => {
+                      void loadCaptionFont(font.id);
+                      onUpdateStyle({ fontFamily: font.id });
+                    }}
+                  />
+                ))}
+                {filteredFonts.length > visibleFontLimit && (
+                  <button
+                    type="button"
+                    data-testid="font-library-show-more"
+                    onClick={() => setVisibleFontLimit((n) => n + 20)}
+                    className="mt-1.5 w-full rounded-xl border border-ink/12 bg-page py-2 text-xs font-semibold text-ink-secondary transition hover:border-ink/25 hover:text-ink"
+                  >
+                    Show more ({filteredFonts.length - visibleFontLimit} remaining)
+                  </button>
+                )}
+              </>
             )}
           </div>
         </div>
+      </div>
+
+      {/* TAB 3: APPEARANCE (Frequent Controls First + Advanced Disclosure) */}
+      <div
+        id="style-tabpanel-style"
+        role="tabpanel"
+        aria-labelledby="style-tab-style"
+        data-testid="style-panel-controls"
+        className={
+          activeSubtab === "style" ? "cc-panel-enter mt-3.5 space-y-4" : "hidden"
+        }
+      >
+        {/* Quick jump to active font */}
+        <button
+          type="button"
+          onClick={() => setActiveSubtab("font")}
+          className="flex w-full items-center justify-between gap-2 rounded-xl border border-ink/12 bg-page px-3 py-2 text-left text-xs transition hover:border-ink/25"
+        >
+          <span className="min-w-0 truncate">
+            <span className="text-[10px] uppercase tracking-wider text-ink-muted">
+              Font:{" "}
+            </span>
+            <span
+              style={{ fontFamily: activeFontDesc.cssFamily }}
+              className="font-bold text-ink"
+            >
+              {activeFontDesc.label}
+            </span>
+          </span>
+          <span className="shrink-0 text-[11px] font-semibold text-accent">
+            Browse {CAPTION_FONT_LIST.length}
+          </span>
+        </button>
 
         {/* 2. Font Size + Alignment */}
         {showSizeAndPosition && (
