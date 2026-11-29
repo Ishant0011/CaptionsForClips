@@ -10,6 +10,7 @@ import {
   AudioLines,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Download,
   Film,
@@ -18,11 +19,13 @@ import {
   List,
   Loader2,
   MoreHorizontal,
+  PanelRightOpen,
   Pencil,
   Play,
   Plus,
   RefreshCw,
   Search,
+  SlidersHorizontal,
   Star,
   VolumeX,
   X,
@@ -352,6 +355,11 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
 
   // Interactive states
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [filtersMenuOpen, setFiltersMenuOpen] = useState(false);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
+    initialProjects[0]?.id ?? null
+  );
+  const [detailPanelOpen, setDetailPanelOpen] = useState(true);
   const [detailsProjectId, setDetailsProjectId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftTitle, setDraftTitle] = useState("");
@@ -575,17 +583,48 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
     };
   }, [openMenuId]);
 
-  const stopAndCloseDetails = useCallback(() => {
+  // Close open filters popover on Escape or outside click
+  useEffect(() => {
+    if (!filtersMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setFiltersMenuOpen(false);
+      }
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("[data-filters-popover-root]")) return;
+      setFiltersMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [filtersMenuOpen]);
+
+  const stopPreviewPlayback = useCallback(() => {
     if (previewMediaRef.current && !previewMediaRef.current.paused) {
       previewMediaRef.current.pause();
     }
     setClipPreview(null);
+  }, []);
+
+  const closeDesktopDetailPanel = useCallback(() => {
+    stopPreviewPlayback();
+    setDetailPanelOpen(false);
+  }, [stopPreviewPlayback]);
+
+  const stopAndCloseDetails = useCallback(() => {
+    stopPreviewPlayback();
     setDetailsProjectId(null);
     detailsTriggerRef.current?.focus();
     window.requestAnimationFrame(() => {
       detailsTriggerRef.current?.focus();
     });
-  }, []);
+  }, [stopPreviewPlayback]);
 
   // Escape closes Details modal and stops preview audio cleanly
   useEffect(() => {
@@ -806,23 +845,83 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
     []
   );
 
+  const selectProject = useCallback(
+    (
+      project: ProjectWithMedia,
+      triggerEl?: HTMLElement | null,
+      options?: { openMobileSheet?: boolean; autoPreview?: boolean }
+    ) => {
+      if (selectedProjectId !== project.id) {
+        stopPreviewPlayback();
+      }
+      setSelectedProjectId(project.id);
+      setOpenMenuId(null);
+
+      const isDesktop =
+        typeof window !== "undefined" && window.innerWidth >= 1024;
+      if (isDesktop && !options?.openMobileSheet) {
+        setDetailPanelOpen(true);
+        if (options?.autoPreview) {
+          void loadSignedPreview(project);
+        }
+      } else {
+        detailsTriggerRef.current =
+          triggerEl ?? cardFocusRefs.current[project.id] ?? null;
+        setDetailsProjectId(project.id);
+        if (options?.autoPreview) {
+          void loadSignedPreview(project);
+        }
+      }
+    },
+    [selectedProjectId, stopPreviewPlayback, loadSignedPreview]
+  );
+
   const openDetailsFor = useCallback(
     (
       project: ProjectWithMedia,
       triggerEl: HTMLElement | null,
       autoPreview: boolean
     ) => {
-      detailsTriggerRef.current = triggerEl;
-      setOpenMenuId(null);
-      setDetailsProjectId(project.id);
-      if (autoPreview) {
-        void loadSignedPreview(project);
-      } else {
-        setClipPreview(null);
-      }
+      selectProject(project, triggerEl, { autoPreview });
     },
-    [loadSignedPreview]
+    [selectProject]
   );
+
+  // Keep selectedProjectId valid against filteredProjects; prefer continueProject on first load
+  const hasInitializedSelectionRef = useRef(false);
+  useEffect(() => {
+    if (!prefsReady) return;
+    if (!hasInitializedSelectionRef.current) {
+      hasInitializedSelectionRef.current = true;
+      if (
+        continueProject &&
+        filteredProjects.some((p) => p.id === continueProject.id)
+      ) {
+        setSelectedProjectId(continueProject.id);
+        return;
+      }
+    }
+    if (filteredProjects.length === 0) {
+      if (selectedProjectId !== null) {
+        stopPreviewPlayback();
+        setSelectedProjectId(null);
+      }
+      return;
+    }
+    const stillVisible = filteredProjects.some(
+      (p) => p.id === selectedProjectId
+    );
+    if (!stillVisible) {
+      stopPreviewPlayback();
+      setSelectedProjectId(filteredProjects[0].id);
+    }
+  }, [
+    prefsReady,
+    continueProject,
+    filteredProjects,
+    selectedProjectId,
+    stopPreviewPlayback,
+  ]);
 
   async function saveRename(projectId: string) {
     const trimmed = draftTitle.trim();
@@ -895,10 +994,19 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
     }
   }
 
+  const selectedProject = useMemo(
+    () =>
+      filteredProjects.find((p) => p.id === selectedProjectId) ?? null,
+    [filteredProjects, selectedProjectId]
+  );
+
   const detailsProject = useMemo(
     () => projects.find((p) => p.id === detailsProjectId) ?? null,
     [projects, detailsProjectId]
   );
+
+  const activeSecondaryFilterCount =
+    (statusFilter === "starred" ? 1 : 0) + (mediaFilter !== "all" ? 1 : 0);
 
   // Empty account state
   if (projects.length === 0) {
@@ -1000,13 +1108,13 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
             {projects.length}
           </span>
 
-          {/* Wide-screen compact inline Continue editing pill (replaces tall featured card) */}
+          {/* Wide-screen compact inline Resume last project pill */}
           {continueProject && (
             <button
               type="button"
               data-testid="projects-continue-row"
               onClick={() => navigateToEditor(continueProject.id)}
-              className="ml-2 hidden max-w-[340px] items-center gap-2 rounded-full border border-[#2B2C31] bg-[#141416] py-1 pl-1.5 pr-3 text-left transition hover:border-[#DDF76A]/55 hover:bg-[#1C1D20] lg:inline-flex"
+              className="ml-2 hidden max-w-[360px] items-center gap-2 rounded-full border border-[#2B2C31] bg-[#141416] py-1 pl-1.5 pr-3 text-left transition hover:border-[#DDF76A]/55 hover:bg-[#1C1D20] lg:inline-flex"
             >
               <span className="relative h-6 w-10 shrink-0 overflow-hidden rounded-full bg-[#070709]">
                 {isAudioProject(continueProject) ? (
@@ -1029,7 +1137,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                 )}
               </span>
               <span className="min-w-0 truncate text-xs font-medium text-[#B6B7BE]">
-                <span className="font-semibold text-[#DDF76A]">Continue:</span>{" "}
+                <span className="font-semibold text-[#DDF76A]">Resume last project:</span>{" "}
                 <span className="text-[#F5F5F3]">{continueProject.title}</span>
               </span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#DDF76A]" />
@@ -1047,7 +1155,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
         </Link>
       </div>
 
-      {/* Slim Phone-only Continue editing row (hidden when searching/filtering) */}
+      {/* Slim Phone-only Resume last project row (hidden when searching/filtering) */}
       {continueProject && (
         <button
           type="button"
@@ -1056,7 +1164,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
           className="mb-3 flex w-full items-center justify-between gap-2 rounded-xl border border-[#2B2C31] bg-[#141416] px-3 py-2 text-left transition hover:border-[#DDF76A]/55 lg:hidden"
         >
           <span className="min-w-0 truncate text-xs text-[#B6B7BE]">
-            <span className="font-semibold text-[#DDF76A]">Continue:</span>{" "}
+            <span className="font-semibold text-[#DDF76A]">Resume last project:</span>{" "}
             <span className="font-medium text-[#F5F5F3]">
               {continueProject.title}
             </span>
@@ -1065,12 +1173,12 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
         </button>
       )}
 
-      {/* 2. COMPACT UNIFIED SEARCH, SORT, VIEW & STATUS TOOLBAR */}
+      {/* 2. COMPACT UNIFIED SEARCH, FILTERS, SORT, VIEW & STATUS TOOLBAR */}
       <div
         data-testid="projects-controls"
         className="mb-4 space-y-2 rounded-2xl border border-[#2B2C31] bg-[#141416] p-2.5 sm:p-3"
       >
-        {/* Top toolbar row: Search + Media type + Sort + Grid/List */}
+        {/* Top toolbar row: Search + Filters popover + Sort + Grid/List + Inspector toggle */}
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#2B2C31] bg-[#101113] px-3 py-1.5 focus-within:border-[#DDF76A]">
             <Search className="h-4 w-4 shrink-0 text-[#93959F]" />
@@ -1097,23 +1205,92 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Media type filter */}
-            <label className="sr-only" htmlFor="projects-media-filter">
-              Filter by media type
-            </label>
-            <select
-              id="projects-media-filter"
-              data-testid="projects-media-filter"
-              value={mediaFilter}
-              onChange={(e) =>
-                setMediaFilter(e.target.value as ProjectsMediaFilter)
-              }
-              className="min-h-[40px] rounded-xl border border-[#2B2C31] bg-[#101113] px-3 py-1.5 text-xs font-medium text-[#F5F5F3] focus:border-[#DDF76A] focus:outline-none"
-            >
-              <option value="all">All media</option>
-              <option value="video">Video only</option>
-              <option value="audio">Audio only</option>
-            </select>
+            {/* Labeled Filters popover (Starred + Media type) */}
+            <div data-filters-popover-root className="relative">
+              <button
+                type="button"
+                data-testid="projects-filters-popover-btn"
+                aria-expanded={filtersMenuOpen}
+                onClick={() => setFiltersMenuOpen((v) => !v)}
+                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+                  activeSecondaryFilterCount > 0 || filtersMenuOpen
+                    ? "border-[#DDF76A]/60 bg-[#DDF76A]/10 text-[#DDF76A]"
+                    : "border-[#2B2C31] bg-[#101113] text-[#F5F5F3] hover:border-[#50515B]"
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span>Filters</span>
+                {activeSecondaryFilterCount > 0 && (
+                  <span className="rounded-full bg-[#DDF76A] px-1.5 py-0.2 font-mono text-[10px] font-bold text-[#111113]">
+                    {activeSecondaryFilterCount}
+                  </span>
+                )}
+              </button>
+
+              {filtersMenuOpen && (
+                <div
+                  data-testid="projects-filters-popover"
+                  className="absolute left-0 top-full z-30 mt-1.5 w-60 rounded-2xl border border-[#2B2C31] bg-[#1C1D20] p-3 shadow-2xl lg:left-auto lg:right-0"
+                >
+                  <div className="space-y-3">
+                    <div>
+                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#93959F]">
+                        Saved
+                      </p>
+                      <button
+                        type="button"
+                        data-testid="projects-filter-starred"
+                        aria-pressed={statusFilter === "starred"}
+                        onClick={() =>
+                          setStatusFilter((curr) =>
+                            curr === "starred" ? "all" : "starred"
+                          )
+                        }
+                        className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-xs font-medium transition ${
+                          statusFilter === "starred"
+                            ? "border-[#DDF76A]/60 bg-[#DDF76A]/12 text-[#DDF76A]"
+                            : "border-[#2B2C31] bg-[#141416] text-[#F5F5F3] hover:border-[#50515B]"
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <Star
+                            className={`h-3.5 w-3.5 ${
+                              statusFilter === "starred" ? "fill-current" : ""
+                            }`}
+                          />
+                          <span>Starred only</span>
+                        </span>
+                        <span className="font-mono text-[11px]">
+                          {statusCounts.starred}
+                        </span>
+                      </button>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="projects-media-filter"
+                        className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#93959F]"
+                      >
+                        Media type
+                      </label>
+                      <select
+                        id="projects-media-filter"
+                        data-testid="projects-media-filter"
+                        value={mediaFilter}
+                        onChange={(e) =>
+                          setMediaFilter(e.target.value as ProjectsMediaFilter)
+                        }
+                        className="min-h-[38px] w-full rounded-xl border border-[#2B2C31] bg-[#141416] px-2.5 py-1.5 text-xs font-medium text-[#F5F5F3] focus:border-[#DDF76A] focus:outline-none"
+                      >
+                        <option value="all">All media</option>
+                        <option value="video">Video only</option>
+                        <option value="audio">Audio only</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Sort order */}
             <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#2B2C31] bg-[#101113] px-2.5">
@@ -1172,6 +1349,19 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                 <List className="h-4 w-4" />
               </button>
             </div>
+
+            {/* Reopen desktop detail panel when collapsed */}
+            {!detailPanelOpen && selectedProject && (
+              <button
+                type="button"
+                data-testid="projects-detail-reopen"
+                onClick={() => setDetailPanelOpen(true)}
+                className="hidden min-h-[40px] items-center gap-1.5 rounded-xl border border-[#2B2C31] bg-[#101113] px-3 py-1.5 text-xs font-medium text-[#B6B7BE] transition hover:border-[#50515B] hover:text-[#F5F5F3] lg:inline-flex"
+              >
+                <PanelRightOpen className="h-3.5 w-3.5 text-[#DDF76A]" />
+                <span>Details</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -1188,7 +1378,6 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                 { id: "ready", label: "Ready" },
                 { id: "processing", label: "Processing" },
                 { id: "attention", label: "Needs attention" },
-                { id: "starred", label: "Starred" },
               ] as const
             ).map((chip) => {
               const active = statusFilter === chip.id;
@@ -1206,11 +1395,6 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                       : "border border-[#2B2C31] bg-[#1C1D20] text-[#B6B7BE] hover:border-[#50515B] hover:text-[#F5F5F3]"
                   }`}
                 >
-                  {chip.id === "starred" && (
-                    <Star
-                      className={`h-3 w-3 ${active ? "fill-current" : ""}`}
-                    />
-                  )}
                   <span>{chip.label}</span>
                   <span
                     className={`font-mono text-[11px] ${
@@ -1256,7 +1440,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
         </div>
       </div>
 
-      {/* Zero filtered / starred matches */}
+      {/* 3. MASTER-DETAIL MEDIA LIBRARY (2/3 Browsing + 1/3 Selected-Project Panel on wide desktop) */}
       {filteredProjects.length === 0 ? (
         <div
           data-testid="projects-no-matches"
@@ -1292,11 +1476,20 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
             Show all projects
           </button>
         </div>
-      ) : viewMode === "grid" ? (
-        /* 5A. GRID VIEW (3 cols wide desktop, 2 cols tablet, 1 col phone) */
+      ) : (
+        <div
+          data-testid="projects-master-detail"
+          data-detail-open={detailPanelOpen && selectedProject ? "true" : "false"}
+          className="lg:flex lg:items-start lg:gap-5"
+        >
+          <div className="min-w-0 flex-1">
+            {viewMode === "grid" ? (
+        /* 5A. GRID VIEW (2 cols beside detail panel, expands to 3 cols when panel is closed) */
         <div
           data-testid="projects-grid"
-          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${
+            detailPanelOpen && selectedProject ? "lg:grid-cols-2" : "lg:grid-cols-3 lg:gap-5"
+          }`}
         >
           {filteredProjects.map((project) => {
             const state = getProjectState(project);
@@ -1306,6 +1499,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
             const isStarred = starredSet.has(project.id);
             const isEditing = editingId === project.id;
             const isNewlyReady = Boolean(newlyReadyIds[project.id]);
+            const isSelected = selectedProjectId === project.id;
             const isOpening = openingEditorId === project.id;
             const isStarting = startingId === project.id;
 
@@ -1315,13 +1509,36 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                 ref={(el) => {
                   cardFocusRefs.current[project.id] = el;
                 }}
-                tabIndex={-1}
+                tabIndex={0}
                 data-testid={`project-card-${project.id}`}
                 data-project-state={state.kind}
-                className={`group relative flex flex-col rounded-2xl border bg-[#141416] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DDF76A] ${
-                  isNewlyReady
-                    ? "border-[#DDF76A]/70 shadow-[0_0_0_1px_rgba(221,247,106,0.3)]"
-                    : "border-[#2B2C31] hover:border-[#50515B]"
+                data-selected={isSelected ? "true" : "false"}
+                onClick={(e) => {
+                  if (isEditing) return;
+                  const target = e.target as HTMLElement | null;
+                  if (
+                    target?.closest(
+                      "button, a, input, select, form, [data-card-menu-root]"
+                    )
+                  ) {
+                    return;
+                  }
+                  selectProject(project, e.currentTarget);
+                }}
+                onKeyDown={(e) => {
+                  if (isEditing) return;
+                  if (e.target !== e.currentTarget) return;
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    selectProject(project, e.currentTarget);
+                  }
+                }}
+                className={`group relative flex cursor-pointer flex-col rounded-2xl border bg-[#141416] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DDF76A] ${
+                  isSelected
+                    ? "border-[#DDF76A]/80 ring-1 ring-[#DDF76A]/35 shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
+                    : isNewlyReady
+                      ? "border-[#DDF76A]/55 shadow-[0_0_0_1px_rgba(221,247,106,0.2)]"
+                      : "border-[#2B2C31] hover:border-[#50515B]"
                 }`}
               >
                 {/* Reserved 16:9 Media Thumbnail Frame */}
@@ -1690,6 +1907,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
             const readyMp4 = getLatestReadyMp4(project);
             const isStarred = starredSet.has(project.id);
             const isEditing = editingId === project.id;
+            const isSelected = selectedProjectId === project.id;
             const isOpening = openingEditorId === project.id;
             const isStarting = startingId === project.id;
 
@@ -1699,9 +1917,34 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                 ref={(el) => {
                   cardFocusRefs.current[project.id] = el;
                 }}
-                tabIndex={-1}
+                tabIndex={0}
                 data-testid={`project-row-${project.id}`}
-                className="flex flex-col gap-3 p-4 transition hover:bg-[#1C1D20]/60 sm:flex-row sm:items-center sm:justify-between"
+                data-selected={isSelected ? "true" : "false"}
+                onClick={(e) => {
+                  if (isEditing) return;
+                  const target = e.target as HTMLElement | null;
+                  if (
+                    target?.closest(
+                      "button, a, input, select, form, [data-card-menu-root]"
+                    )
+                  ) {
+                    return;
+                  }
+                  selectProject(project, e.currentTarget);
+                }}
+                onKeyDown={(e) => {
+                  if (isEditing) return;
+                  if (e.target !== e.currentTarget) return;
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    selectProject(project, e.currentTarget);
+                  }
+                }}
+                className={`flex cursor-pointer flex-col gap-3 p-4 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#DDF76A] sm:flex-row sm:items-center sm:justify-between ${
+                  isSelected
+                    ? "bg-[#1C1D20] shadow-[inset_3px_0_0_#DDF76A]"
+                    : "hover:bg-[#1C1D20]/60"
+                }`}
               >
                 <div className="flex min-w-0 flex-1 items-center gap-3.5">
                   <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-xl border border-[#2B2C31] bg-[#070709]">
@@ -1936,6 +2179,359 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
             );
           })}
         </div>
+            )}
+          </div>
+
+          {/* 5C. DESKTOP SELECTED-PROJECT PANEL (~1/3 width, sticky, collapsible) */}
+          {detailPanelOpen && selectedProject && (() => {
+            const pState = getProjectState(selectedProject);
+            const primaryAsset = selectedProject.media_assets?.[0] ?? null;
+            const pAudio = isAudioProject(selectedProject);
+            const pDur = formatDurationMs(getProjectDurationMs(selectedProject));
+            const dims =
+              selectedProject.preview_width && selectedProject.preview_height
+                ? `${selectedProject.preview_width}×${selectedProject.preview_height}`
+                : primaryAsset?.width && primaryAsset?.height
+                  ? `${primaryAsset.width}×${primaryAsset.height}`
+                  : null;
+            const isPortrait = Boolean(
+              (selectedProject.preview_width &&
+                selectedProject.preview_height &&
+                selectedProject.preview_height > selectedProject.preview_width) ||
+                (primaryAsset?.width &&
+                  primaryAsset?.height &&
+                  primaryAsset.height > primaryAsset.width)
+            );
+            const readyMp4 = getLatestReadyMp4(selectedProject);
+            const mp4MatchesCurrent = Boolean(
+              readyMp4 &&
+                selectedProject.active_revision_id &&
+                readyMp4.revision_id === selectedProject.active_revision_id
+            );
+            const isOpening = openingEditorId === selectedProject.id;
+            const isStarting = startingId === selectedProject.id;
+
+            return (
+              <aside
+                aria-label="Selected project details"
+                data-testid="projects-detail-panel"
+                data-selected-project-id={selectedProject.id}
+                className="hidden lg:sticky lg:top-20 lg:flex lg:w-[360px] lg:shrink-0 lg:flex-col xl:w-[396px]"
+              >
+                <div className="overflow-hidden rounded-2xl border border-[#2B2C31] bg-[#141416] shadow-[0_18px_48px_rgba(0,0,0,0.45)]">
+                  {/* Panel Header */}
+                  <div className="flex items-start justify-between gap-2.5 border-b border-[#2B2C31] px-4 py-3.5">
+                    <div className="min-w-0">
+                      <h2
+                        data-testid="detail-panel-title"
+                        className="truncate text-sm font-bold text-[#F5F5F3]"
+                      >
+                        {selectedProject.title}
+                      </h2>
+                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#93959F]">
+                        <span
+                          className={`font-semibold ${
+                            pState.kind === "ready"
+                              ? "text-[#DDF76A]"
+                              : pState.kind === "failed"
+                                ? "text-[#F87171]"
+                                : pState.kind === "processing"
+                                  ? "text-[#FBBF24]"
+                                  : "text-[#B6B7BE]"
+                          }`}
+                        >
+                          {pState.label}
+                        </span>
+                        {pDur && (
+                          <>
+                            <span>·</span>
+                            <span className="font-mono">{pDur}</span>
+                          </>
+                        )}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      data-testid="projects-detail-close"
+                      aria-label="Close selected project panel"
+                      onClick={closeDesktopDetailPanel}
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#2B2C31] bg-[#1C1D20] text-[#B6B7BE] transition hover:border-[#50515B] hover:text-[#F5F5F3]"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  {/* Generous Natural-Aspect Preview Area (explicit Play — NO autoplay) */}
+                  <div className="p-4 pb-0">
+                    <div className="relative overflow-hidden rounded-xl border border-[#2B2C31] bg-[#070709]">
+                      {clipPreview?.projectId === selectedProject.id ? (
+                        clipPreview.loading ? (
+                          <div className="flex aspect-video items-center justify-center gap-2 text-xs text-[#B6B7BE]">
+                            <Loader2 className="h-4 w-4 animate-spin text-[#DDF76A]" />
+                            <span>Loading authorized preview...</span>
+                          </div>
+                        ) : clipPreview.error ? (
+                          <div
+                            data-testid="detail-panel-preview-error"
+                            className="flex aspect-video flex-col items-center justify-center gap-2.5 p-4 text-center"
+                          >
+                            <AlertCircle className="h-5 w-5 text-[#F87171]" />
+                            <p className="text-xs text-[#F5F5F3]">
+                              {clipPreview.error}
+                            </p>
+                            <button
+                              type="button"
+                              data-testid="detail-panel-preview-retry"
+                              onClick={() => void loadSignedPreview(selectedProject)}
+                              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-[#F5F5F3] px-3 py-1 text-xs font-semibold text-[#111113]"
+                            >
+                              <RefreshCw className="h-3.5 w-3.5" />
+                              <span>Retry</span>
+                            </button>
+                          </div>
+                        ) : clipPreview.url ? (
+                          pAudio ? (
+                            <div className="flex flex-col items-center gap-3 p-5">
+                              <AudioLines className="h-8 w-8 text-[#DDF76A]" />
+                              <audio
+                                ref={(el) => {
+                                  previewMediaRef.current = el;
+                                }}
+                                data-testid="detail-panel-preview-media"
+                                src={clipPreview.url}
+                                controls
+                                autoPlay
+                                onError={() =>
+                                  setClipPreview((prev) =>
+                                    prev
+                                      ? {
+                                          ...prev,
+                                          error:
+                                            "Preview link expired or failed to play.",
+                                        }
+                                      : prev
+                                  )
+                                }
+                                className="w-full"
+                              />
+                            </div>
+                          ) : (
+                            <video
+                              ref={(el) => {
+                                previewMediaRef.current = el;
+                              }}
+                              data-testid="detail-panel-preview-media"
+                              src={clipPreview.url}
+                              controls
+                              autoPlay
+                              playsInline
+                              onError={() =>
+                                setClipPreview((prev) =>
+                                  prev
+                                    ? {
+                                        ...prev,
+                                        error:
+                                          "Preview link expired or failed to play.",
+                                      }
+                                    : prev
+                                )
+                              }
+                              className={`w-full object-contain bg-[#070709] ${
+                                isPortrait ? "max-h-[300px]" : "aspect-video"
+                              }`}
+                            />
+                          )
+                        ) : null
+                      ) : (
+                        <div
+                          className={`relative flex w-full items-center justify-center bg-[#070709] ${
+                            pAudio
+                              ? "aspect-video"
+                              : isPortrait
+                                ? "h-[248px]"
+                                : "aspect-video"
+                          }`}
+                        >
+                          {pAudio ? (
+                            <div className="flex flex-col items-center gap-2">
+                              <AudioLines className="h-9 w-9 text-[#DDF76A]" />
+                              <span className="text-xs text-[#93959F]">
+                                Audio clip
+                              </span>
+                            </div>
+                          ) : selectedProject.thumbnail_url &&
+                            !failedThumbIds[selectedProject.id] ? (
+                            <video
+                              key={selectedProject.id}
+                              src={`${selectedProject.thumbnail_url}#t=0.1`}
+                              muted
+                              playsInline
+                              preload="metadata"
+                              className="h-full w-full object-contain"
+                            />
+                          ) : (
+                            <Film className="h-8 w-8 text-[#50515B]" />
+                          )}
+
+                          {primaryAsset && (
+                            <button
+                              type="button"
+                              data-testid="detail-play-preview-btn"
+                              onClick={() => void loadSignedPreview(selectedProject)}
+                              className="absolute inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#070709]/85 px-4 py-2 text-xs font-semibold text-[#F5F5F3] shadow-lg backdrop-blur-md transition hover:border-[#DDF76A]/70 hover:bg-[#111113]"
+                            >
+                              <Play className="h-3.5 w-3.5 fill-current text-[#DDF76A]" />
+                              <span>Play preview</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Body: Status detail, Obvious Next Action, Ready MP4, Collapsible Technical Details */}
+                  <div className="space-y-3.5 p-4">
+                    {pState.detail && (
+                      <p className="text-xs leading-relaxed text-[#B6B7BE]">
+                        {pState.detail}
+                      </p>
+                    )}
+
+                    {/* Obvious Next Action */}
+                    {pState.editable ? (
+                      <button
+                        type="button"
+                        data-testid="detail-panel-open-editor"
+                        disabled={isOpening}
+                        onClick={() => navigateToEditor(selectedProject.id)}
+                        className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full bg-[#F5F5F3] px-4 py-2 text-xs font-semibold text-[#111113] transition hover:bg-white disabled:opacity-65"
+                      >
+                        {isOpening ? (
+                          <>
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            <span>Opening editor...</span>
+                          </>
+                        ) : (
+                          <span>Open editor</span>
+                        )}
+                      </button>
+                    ) : pState.canStartOrRetry && pState.actionLabel ? (
+                      <button
+                        type="button"
+                        data-testid="detail-panel-process-btn"
+                        disabled={isStarting}
+                        onClick={() => void startOrRetryProcessing(selectedProject.id)}
+                        className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full border border-[#50515B] bg-[#1C1D20] px-4 py-2 text-xs font-semibold text-[#F5F5F3] transition hover:bg-[#2B2C31] disabled:opacity-60"
+                      >
+                        {isStarting ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#DDF76A]" />
+                        ) : (
+                          <RefreshCw className="h-3.5 w-3.5 text-[#DDF76A]" />
+                        )}
+                        <span>{isStarting ? "Starting..." : pState.actionLabel}</span>
+                      </button>
+                    ) : (
+                      <div className="flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-[#2B2C31] bg-[#101113] px-4 py-2 text-xs font-medium text-[#93959F]">
+                        {pState.kind === "processing" && (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FBBF24]" />
+                        )}
+                        <span>{pState.label}</span>
+                      </div>
+                    )}
+
+                    {/* Newest Ready MP4 (only when confirmed ready; earlier revisions clearly labeled) */}
+                    {readyMp4 && (
+                      <div className="flex items-center justify-between gap-2.5 rounded-xl border border-[#4ADE80]/30 bg-[#4ADE80]/8 p-3">
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-[#F5F5F3]">
+                            MP4 ready
+                            {readyMp4.output_width && readyMp4.output_height
+                              ? ` · ${readyMp4.output_width}×${readyMp4.output_height}`
+                              : ""}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-[#B6B7BE]">
+                            {mp4MatchesCurrent
+                              ? "Latest saved edit"
+                              : "Earlier revision"}
+                          </p>
+                        </div>
+                        <a
+                          href={`/api/exports/${readyMp4.id}/download`}
+                          data-testid="detail-panel-download-mp4"
+                          className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full bg-[#F5F5F3] px-3 py-1 text-xs font-semibold text-[#111113] hover:bg-white"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          <span>Download</span>
+                        </a>
+                      </div>
+                    )}
+
+                    {/* Collapsible Technical Details */}
+                    <details
+                      data-testid="detail-panel-tech-details"
+                      className="group rounded-xl border border-[#2B2C31] bg-[#101113]"
+                    >
+                      <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-xs font-semibold text-[#B6B7BE] hover:text-[#F5F5F3]">
+                        <span>Technical details</span>
+                        <ChevronDown className="h-3.5 w-3.5 transition group-open:rotate-180" />
+                      </summary>
+                      <dl className="grid grid-cols-2 gap-2.5 border-t border-[#2B2C31] px-3 py-3 text-[11px]">
+                        <div>
+                          <dt className="text-[#93959F]">Media type</dt>
+                          <dd className="mt-0.5 font-medium text-[#F5F5F3]">
+                            {pAudio ? "Audio" : "Video"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-[#93959F]">Duration</dt>
+                          <dd className="mt-0.5 font-mono text-[#F5F5F3]">
+                            {pDur ?? "Unavailable"}
+                          </dd>
+                        </div>
+                        {dims && (
+                          <div>
+                            <dt className="text-[#93959F]">Dimensions</dt>
+                            <dd className="mt-0.5 font-mono text-[#F5F5F3]">
+                              {dims}
+                            </dd>
+                          </div>
+                        )}
+                        {primaryAsset?.verified_size_bytes && (
+                          <div>
+                            <dt className="text-[#93959F]">File size</dt>
+                            <dd className="mt-0.5 font-mono text-[#F5F5F3]">
+                              {formatBytes(primaryAsset.verified_size_bytes)}
+                            </dd>
+                          </div>
+                        )}
+                        {primaryAsset?.original_filename && (
+                          <div className="col-span-2">
+                            <dt className="text-[#93959F]">Original file</dt>
+                            <dd className="mt-0.5 break-all font-mono text-[10px] text-[#F5F5F3]">
+                              {primaryAsset.original_filename}
+                            </dd>
+                          </div>
+                        )}
+                        <div>
+                          <dt className="text-[#93959F]">Edited</dt>
+                          <dd className="mt-0.5 text-[#F5F5F3]">
+                            {formatRelativeDate(getLastEditedIso(selectedProject))}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-[#93959F]">Created</dt>
+                          <dd className="mt-0.5 text-[#F5F5F3]">
+                            {formatRelativeDate(selectedProject.created_at)}
+                          </dd>
+                        </div>
+                      </dl>
+                    </details>
+                  </div>
+                </div>
+              </aside>
+            );
+          })()}
+        </div>
       )}
 
       {/* 6. ACCESSIBLE PROJECT DETAILS & AUTHORIZED CLIP PREVIEW DIALOG */}
@@ -2090,57 +2686,66 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                   )}
                 </div>
 
-                {/* Real Verified Metadata Grid */}
-                <dl className="grid grid-cols-2 gap-3 rounded-2xl border border-[#2B2C31] bg-[#101113] p-4 text-xs">
-                  <div>
-                    <dt className="text-[#93959F]">Media type</dt>
-                    <dd className="mt-0.5 font-semibold text-[#F5F5F3]">
-                      {dAudio ? "Audio" : "Video"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[#93959F]">Duration</dt>
-                    <dd className="mt-0.5 font-semibold text-[#F5F5F3]">
-                      {dDur ?? "Unavailable"}
-                    </dd>
-                  </div>
-                  {primaryAsset?.original_filename && (
-                    <div className="col-span-2">
-                      <dt className="text-[#93959F]">Original filename</dt>
-                      <dd className="mt-0.5 break-all font-mono text-[11px] text-[#F5F5F3]">
-                        {primaryAsset.original_filename}
-                      </dd>
-                    </div>
-                  )}
-                  {dims && (
+                {/* Collapsible Technical Details (mobile sheet) */}
+                <details
+                  data-testid="mobile-sheet-tech-details"
+                  className="group rounded-2xl border border-[#2B2C31] bg-[#101113]"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-xs font-semibold text-[#B6B7BE] hover:text-[#F5F5F3]">
+                    <span>Technical details</span>
+                    <ChevronDown className="h-3.5 w-3.5 transition group-open:rotate-180" />
+                  </summary>
+                  <dl className="grid grid-cols-2 gap-3 border-t border-[#2B2C31] p-4 text-xs">
                     <div>
-                      <dt className="text-[#93959F]">Dimensions</dt>
+                      <dt className="text-[#93959F]">Media type</dt>
                       <dd className="mt-0.5 font-semibold text-[#F5F5F3]">
-                        {dims}
+                        {dAudio ? "Audio" : "Video"}
                       </dd>
                     </div>
-                  )}
-                  {primaryAsset?.verified_size_bytes && (
                     <div>
-                      <dt className="text-[#93959F]">File size</dt>
+                      <dt className="text-[#93959F]">Duration</dt>
                       <dd className="mt-0.5 font-semibold text-[#F5F5F3]">
-                        {formatBytes(primaryAsset.verified_size_bytes)}
+                        {dDur ?? "Unavailable"}
                       </dd>
                     </div>
-                  )}
-                  <div>
-                    <dt className="text-[#93959F]">Created</dt>
-                    <dd className="mt-0.5 text-[#F5F5F3]">
-                      {formatFullDate(detailsProject.created_at)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[#93959F]">Last edited</dt>
-                    <dd className="mt-0.5 text-[#F5F5F3]">
-                      {formatFullDate(getLastEditedIso(detailsProject))}
-                    </dd>
-                  </div>
-                </dl>
+                    {primaryAsset?.original_filename && (
+                      <div className="col-span-2">
+                        <dt className="text-[#93959F]">Original filename</dt>
+                        <dd className="mt-0.5 break-all font-mono text-[11px] text-[#F5F5F3]">
+                          {primaryAsset.original_filename}
+                        </dd>
+                      </div>
+                    )}
+                    {dims && (
+                      <div>
+                        <dt className="text-[#93959F]">Dimensions</dt>
+                        <dd className="mt-0.5 font-semibold text-[#F5F5F3]">
+                          {dims}
+                        </dd>
+                      </div>
+                    )}
+                    {primaryAsset?.verified_size_bytes && (
+                      <div>
+                        <dt className="text-[#93959F]">File size</dt>
+                        <dd className="mt-0.5 font-semibold text-[#F5F5F3]">
+                          {formatBytes(primaryAsset.verified_size_bytes)}
+                        </dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt className="text-[#93959F]">Created</dt>
+                      <dd className="mt-0.5 text-[#F5F5F3]">
+                        {formatFullDate(detailsProject.created_at)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[#93959F]">Last edited</dt>
+                      <dd className="mt-0.5 text-[#F5F5F3]">
+                        {formatFullDate(getLastEditedIso(detailsProject))}
+                      </dd>
+                    </div>
+                  </dl>
+                </details>
 
                 {/* Ready MP4 Export Availability (honest revision status + authorized download route) */}
                 {readyMp4 && (
