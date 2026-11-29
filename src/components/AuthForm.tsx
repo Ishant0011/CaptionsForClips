@@ -1,14 +1,16 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   AlertCircle,
   CheckCircle2,
+  ChevronDown,
+  Eye,
+  EyeOff,
   KeyRound,
   Loader2,
-  Lock,
   Mail,
   RefreshCw,
 } from "lucide-react";
@@ -25,6 +27,10 @@ interface AuthFormProps {
   enabledProviders: EnabledOAuthProviders;
 }
 
+type OAuthChoice = "google" | "apple" | "azure" | "discord";
+
+const RESEND_COOLDOWN_SEC = 45;
+
 export function AuthForm({
   nextPath,
   initialMode = "signin",
@@ -36,30 +42,54 @@ export function AuthForm({
   const [mode, setMode] = useState<AuthFormMode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
-  const [oauthLoading, setOauthLoading] = useState<"google" | "discord" | null>(
-    null
-  );
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [oauthLoading, setOauthLoading] = useState<OAuthChoice | null>(null);
+  const [showMoreSocial, setShowMoreSocial] = useState(false);
   const [error, setError] = useState<string | null>(initialError ?? null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [checkEmailFor, setCheckEmailFor] = useState<string | null>(null);
   const [showResendHelper, setShowResendHelper] = useState(false);
 
-  const hasSocialProviders = enabledProviders.google || enabledProviders.discord;
+  const hasPrimarySocial =
+    enabledProviders.google ||
+    enabledProviders.apple ||
+    enabledProviders.microsoft;
+  const hasSecondarySocial = enabledProviders.discord;
+  const hasAnySocial = hasPrimarySocial || hasSecondarySocial;
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
 
   function switchMode(nextMode: AuthFormMode) {
     setMode(nextMode);
     setError(null);
     setNotice(null);
+    setCheckEmailFor(null);
     if (nextMode !== "signin" && nextMode !== "signup") {
       setShowResendHelper(false);
     }
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("mode", nextMode);
+      if (nextPath && nextPath !== "/projects") {
+        url.searchParams.set("next", nextPath);
+      }
+      window.history.replaceState({}, "", url.toString());
+    }
   }
 
-  async function handleOAuth(provider: "google" | "discord") {
+  async function handleOAuth(provider: OAuthChoice) {
     if (!supabaseConfigured) {
       setError(
-        "Supabase environment variables are not configured. Copy .env.example to .env.local to sign in."
+        "Supabase environment variables are not configured on this server."
       );
       return;
     }
@@ -74,6 +104,7 @@ export function AuthForm({
         provider,
         options: {
           redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+          ...(provider === "azure" ? { scopes: "email" } : {}),
         },
       });
       if (oauthError) {
@@ -88,12 +119,14 @@ export function AuthForm({
     }
   }
 
-  async function handleResendConfirmation() {
-    const trimmed = email.trim();
+  async function handleResendConfirmation(targetEmail?: string) {
+    const trimmed = (targetEmail ?? email).trim();
     if (!trimmed || !trimmed.includes("@")) {
-      setError("Enter your email address above first to resend confirmation.");
+      setError("Enter your email address first to resend confirmation.");
       return;
     }
+    if (resendCooldown > 0) return;
+
     setResending(true);
     setError(null);
     setNotice(null);
@@ -111,6 +144,7 @@ export function AuthForm({
         setError(data.error || "Could not resend confirmation email.");
         return;
       }
+      setResendCooldown(RESEND_COOLDOWN_SEC);
       setNotice(
         data.message ||
           "If an unconfirmed account exists for that email, we sent a fresh confirmation link."
@@ -126,7 +160,7 @@ export function AuthForm({
     event.preventDefault();
     if (!supabaseConfigured) {
       setError(
-        "Supabase environment variables are not configured. Copy .env.example to .env.local to sign in."
+        "Supabase environment variables are not configured on this server."
       );
       return;
     }
@@ -170,9 +204,9 @@ export function AuthForm({
           setError(data.error || "Could not send sign-in link.");
           return;
         }
+        setResendCooldown(RESEND_COOLDOWN_SEC);
         setNotice(
-          data.message ||
-            "Check your inbox for a one-time sign-in link."
+          data.message || "Check your inbox for a one-time sign-in link."
         );
       } else if (mode === "forgot") {
         const res = await fetch("/api/auth/forgot-password", {
@@ -195,11 +229,12 @@ export function AuthForm({
             "If an account exists for that email, we sent a password reset link."
         );
       } else {
+        const trimmedEmail = email.trim();
         const res = await fetch("/api/auth/signup", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            email: email.trim(),
+            email: trimmedEmail,
             password,
             nextPath,
           }),
@@ -217,9 +252,8 @@ export function AuthForm({
           router.push(nextPath);
           router.refresh();
         } else {
-          setNotice(
-            "Account created. Check your inbox to confirm your email, then sign in."
-          );
+          setCheckEmailFor(trimmedEmail);
+          setResendCooldown(RESEND_COOLDOWN_SEC);
           setShowResendHelper(true);
         }
       }
@@ -229,6 +263,8 @@ export function AuthForm({
       setLoading(false);
     }
   }
+
+  const fromUpload = nextPath.startsWith("/upload");
 
   const heading =
     mode === "signup"
@@ -241,149 +277,231 @@ export function AuthForm({
 
   const subcopy =
     mode === "signup"
-      ? "Start uploading MP4, MOV, MP3, and WAV clips to your private workspace."
+      ? fromUpload
+        ? "An account is needed to upload a personal clip. You'll return straight to Upload after confirming."
+        : "Create a free account to upload clips, save projects, and export captioned MP4s."
       : mode === "magic"
-        ? "We will email you a one-time link — no password required."
+        ? "We'll send a one-time sign-in link. If you're new, following the link also creates your account."
         : mode === "forgot"
-          ? "Enter your account email and we will send a password reset link."
-          : nextPath.startsWith("/upload")
-            ? "You'll land directly on Upload right after signing in."
-            : "Access your private projects, caption revisions, and MP4 exports.";
+          ? "Enter your account email and we'll send a password reset link."
+          : fromUpload
+            ? "Sign in to upload your clip — you'll return directly to Upload."
+            : "Access your private projects, saved presets, and MP4 exports.";
+
+  // Dedicated "Check your email" confirmation view after signup
+  if (checkEmailFor) {
+    return (
+      <div
+        data-testid="auth-check-email"
+        className="w-full max-w-md rounded-[1.75rem] border border-[#2B2C31] bg-[#141416] p-6 shadow-2xl sm:p-8"
+      >
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#DDF76A]/35 bg-[#DDF76A]/12 text-[#DDF76A]">
+          <Mail className="h-5 w-5" />
+        </div>
+        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#F5F5F3]">
+          Check your email
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-[#B6B7BE]">
+          We sent a confirmation link to{" "}
+          <span className="font-semibold text-[#F5F5F3]">{checkEmailFor}</span>.
+          Open the link to finish creating your account and continue to{" "}
+          <span className="font-semibold text-[#F5F5F3]">
+            {fromUpload ? "Upload" : "Projects"}
+          </span>
+          .
+        </p>
+
+        {error && (
+          <div
+            role="alert"
+            className="mt-4 flex items-start gap-2 rounded-xl border border-[#F87171]/35 bg-[#F87171]/10 px-3.5 py-2.5 text-xs text-[#F5F5F3]"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#F87171]" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {notice && (
+          <div
+            role="status"
+            className="mt-4 flex items-start gap-2 rounded-xl border border-[#4ADE80]/35 bg-[#4ADE80]/10 px-3.5 py-2.5 text-xs text-[#F5F5F3]"
+          >
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#4ADE80]" />
+            <span>{notice}</span>
+          </div>
+        )}
+
+        <div className="mt-6 flex flex-col gap-2.5">
+          <button
+            type="button"
+            data-testid="auth-resend-confirmation"
+            disabled={resending || resendCooldown > 0}
+            onClick={() => void handleResendConfirmation(checkEmailFor)}
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#F5F5F3] px-5 py-2.5 text-sm font-semibold text-[#111113] transition hover:bg-white disabled:opacity-60"
+          >
+            {resending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCw className="h-4 w-4" />
+            )}
+            <span>
+              {resendCooldown > 0
+                ? `Resend confirmation (${resendCooldown}s)`
+                : "Resend confirmation email"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => switchMode("signin")}
+            className="inline-flex min-h-[42px] w-full items-center justify-center rounded-full border border-[#2B2C31] bg-[#1C1D20] px-4 py-2 text-xs font-semibold text-[#F5F5F3] hover:border-[#50515B]"
+          >
+            Back to Sign in
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
       data-testid="auth-form-card"
-      className="cc-panel-enter w-full max-w-md rounded-2xl border border-ink/12 bg-panel p-5 shadow-[0_24px_70px_rgba(0,0,0,0.6)] sm:p-7"
+      data-auth-mode={mode}
+      className="w-full max-w-md rounded-[1.75rem] border border-[#2B2C31] bg-[#141416] p-5 shadow-2xl sm:p-7"
     >
-      <div className="flex items-center gap-2 text-xs font-medium text-accent">
-        <Lock className="h-3.5 w-3.5" />
-        <span>
-          {nextPath.startsWith("/upload")
-            ? "Sign in to upload a clip"
-            : "Private Workspace Access"}
-        </span>
-      </div>
+      {/* Top mode switcher: Sign in | Create account */}
+      {(mode === "signin" || mode === "signup") && (
+        <div
+          role="tablist"
+          aria-label="Account access mode"
+          className="mb-5 grid grid-cols-2 rounded-full border border-[#2B2C31] bg-[#101113] p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "signin"}
+            data-testid="auth-tab-signin"
+            onClick={() => switchMode("signin")}
+            className={`min-h-[38px] rounded-full text-xs font-semibold transition sm:text-sm ${
+              mode === "signin"
+                ? "bg-[#DDF76A] text-[#111113]"
+                : "text-[#B6B7BE] hover:text-[#F5F5F3]"
+            }`}
+          >
+            Sign in
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "signup"}
+            data-testid="auth-tab-signup"
+            onClick={() => switchMode("signup")}
+            className={`min-h-[38px] rounded-full text-xs font-semibold transition sm:text-sm ${
+              mode === "signup"
+                ? "bg-[#DDF76A] text-[#111113]"
+                : "text-[#B6B7BE] hover:text-[#F5F5F3]"
+            }`}
+          >
+            Create account
+          </button>
+        </div>
+      )}
 
-      <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-ink">
+      <h1 className="text-2xl font-extrabold tracking-tight text-[#F5F5F3]">
         {heading}
       </h1>
-      <p className="mt-1.5 text-sm text-ink-secondary">{subcopy}</p>
+      <p className="mt-1.5 text-sm leading-relaxed text-[#B6B7BE]">{subcopy}</p>
 
-      {/* OAuth Providers (rendered only when explicitly enabled for this environment) */}
-      {hasSocialProviders && mode !== "forgot" && (
-        <div className="mt-5 space-y-2.5" data-testid="auth-social-providers">
+      {/* Gated OAuth Providers — shown ONLY when intentionally enabled via env flags */}
+      {hasAnySocial && (mode === "signin" || mode === "signup") && (
+        <div className="mt-5 space-y-2.5">
           {enabledProviders.google && (
             <button
               type="button"
-              data-testid="auth-google-btn"
-              disabled={loading || oauthLoading !== null}
+              data-testid="oauth-google-btn"
+              disabled={oauthLoading !== null || loading}
               onClick={() => void handleOAuth("google")}
-              className="cc-card-interactive inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-ink/18 bg-elevated px-4 py-2.5 text-sm font-semibold text-ink hover:border-accent/55 hover:bg-track disabled:opacity-60"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-full bg-[#F5F5F3] px-4 py-2.5 text-sm font-semibold text-[#111113] transition hover:bg-white disabled:opacity-60"
             >
-              {oauthLoading === "google" ? (
+              {oauthLoading === "google" && (
                 <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="#EA4335"
-                    d="M12 10.2v3.9h5.5c-.2 1.2-1.5 3.6-5.5 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.1 14.6 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"
-                  />
-                </svg>
               )}
               <span>Continue with Google</span>
             </button>
           )}
 
-          {enabledProviders.discord && (
+          {enabledProviders.apple && (
             <button
               type="button"
-              data-testid="auth-discord-btn"
-              disabled={loading || oauthLoading !== null}
-              onClick={() => void handleOAuth("discord")}
-              className="cc-card-interactive inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-ink/15 bg-inset px-4 py-2.5 text-sm font-medium text-ink hover:border-accent/55 hover:bg-elevated disabled:opacity-60"
+              data-testid="oauth-apple-btn"
+              disabled={oauthLoading !== null || loading}
+              onClick={() => void handleOAuth("apple")}
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-full border border-[#50515B] bg-[#1C1D20] px-4 py-2.5 text-sm font-semibold text-[#F5F5F3] transition hover:bg-[#2B2C31] disabled:opacity-60"
             >
-              {oauthLoading === "discord" ? (
+              {oauthLoading === "apple" && (
                 <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="#5865F2"
-                    d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.2a18.2 18.2 0 0 0-5.6 0L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.6 9-.2 13.5.2 17.9a20 20 0 0 0 6 3l1.3-2.1a13 13 0 0 1-2-.9l.5-.4a14.1 14.1 0 0 0 12 0l.5.4a13 13 0 0 1-2 .9l1.3 2.1a20 20 0 0 0 6-3c.5-5.1-.8-9.5-3.5-13.5zM8.5 15.2c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4zm7 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4z"
-                  />
-                </svg>
               )}
-              <span>Continue with Discord</span>
+              <span>Continue with Apple</span>
             </button>
           )}
 
-          <div className="relative flex items-center py-1">
-            <div className="flex-grow border-t border-ink/10" />
-            <span className="mx-3 text-[11px] text-ink-muted">
-              or continue with email
-            </span>
-            <div className="flex-grow border-t border-ink/10" />
+          {enabledProviders.microsoft && (
+            <button
+              type="button"
+              data-testid="oauth-microsoft-btn"
+              disabled={oauthLoading !== null || loading}
+              onClick={() => void handleOAuth("azure")}
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-full border border-[#50515B] bg-[#1C1D20] px-4 py-2.5 text-sm font-semibold text-[#F5F5F3] transition hover:bg-[#2B2C31] disabled:opacity-60"
+            >
+              {oauthLoading === "azure" && (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              )}
+              <span>Continue with Microsoft</span>
+            </button>
+          )}
+
+          {hasSecondarySocial && (
+            <div className="pt-0.5">
+              <button
+                type="button"
+                aria-expanded={showMoreSocial}
+                onClick={() => setShowMoreSocial((v) => !v)}
+                className="mx-auto inline-flex items-center gap-1 text-xs font-medium text-[#93959F] hover:text-[#F5F5F3]"
+              >
+                <span>More sign-in options</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform ${
+                    showMoreSocial ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              {showMoreSocial && enabledProviders.discord && (
+                <button
+                  type="button"
+                  data-testid="oauth-discord-btn"
+                  disabled={oauthLoading !== null || loading}
+                  onClick={() => void handleOAuth("discord")}
+                  className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-full border border-[#2B2C31] bg-[#101113] px-4 py-2.5 text-sm font-semibold text-[#F5F5F3] transition hover:border-[#50515B]"
+                >
+                  {oauthLoading === "discord" && (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  )}
+                  <span>Continue with Discord</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          <div className="relative py-1">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-[#2B2C31]" />
+            </div>
+            <div className="relative flex justify-center text-[11px] uppercase tracking-wider">
+              <span className="bg-[#141416] px-2.5 text-[#93959F]">
+                or with email
+              </span>
+            </div>
           </div>
-        </div>
-      )}
-
-      {/* Primary Email Method Switcher (easy to reach on desktop & mobile) */}
-      <div
-        role="tablist"
-        aria-label="Email authentication method"
-        className="mt-5 grid grid-cols-3 gap-1 rounded-xl border border-ink/10 bg-page p-1"
-      >
-        <button
-          type="button"
-          role="tab"
-          data-testid="auth-tab-signin"
-          aria-selected={mode === "signin"}
-          onClick={() => switchMode("signin")}
-          className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
-            mode === "signin"
-              ? "bg-accent-soft text-accent-hover ring-1 ring-accent/35"
-              : "text-ink-secondary hover:text-ink"
-          }`}
-        >
-          Password
-        </button>
-        <button
-          type="button"
-          role="tab"
-          data-testid="auth-tab-magic"
-          aria-selected={mode === "magic"}
-          onClick={() => switchMode("magic")}
-          className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
-            mode === "magic"
-              ? "bg-accent-soft text-accent-hover ring-1 ring-accent/35"
-              : "text-ink-secondary hover:text-ink"
-          }`}
-        >
-          Email link
-        </button>
-        <button
-          type="button"
-          role="tab"
-          data-testid="auth-tab-signup"
-          aria-selected={mode === "signup"}
-          onClick={() => switchMode("signup")}
-          className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
-            mode === "signup"
-              ? "bg-accent-soft text-accent-hover ring-1 ring-accent/35"
-              : "text-ink-secondary hover:text-ink"
-          }`}
-        >
-          Create
-        </button>
-      </div>
-
-      {!supabaseConfigured && (
-        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-200">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>
-            Supabase is not configured yet. Copy{" "}
-            <code className="font-mono">.env.example</code> to{" "}
-            <code className="font-mono">.env.local</code> to sign in.
-          </span>
         </div>
       )}
 
@@ -391,9 +509,9 @@ export function AuthForm({
         <div
           role="alert"
           data-testid="auth-error-banner"
-          className="cc-panel-enter mt-4 flex items-start gap-2.5 rounded-xl border border-rose-400/35 bg-rose-500/10 p-3 text-xs text-rose-200"
+          className="mt-4 flex items-start gap-2 rounded-xl border border-[#F87171]/35 bg-[#F87171]/10 px-3.5 py-2.5 text-xs text-[#F5F5F3]"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#F87171]" />
           <span>{error}</span>
         </div>
       )}
@@ -402,34 +520,31 @@ export function AuthForm({
         <div
           role="status"
           data-testid="auth-notice-banner"
-          className="cc-panel-enter mt-4 flex items-start gap-2.5 rounded-xl border border-accent/40 bg-accent-soft p-3 text-xs text-accent-hover"
+          className="mt-4 flex items-start gap-2 rounded-xl border border-[#4ADE80]/35 bg-[#4ADE80]/10 px-3.5 py-2.5 text-xs text-[#F5F5F3]"
         >
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#4ADE80]" />
           <span>{notice}</span>
         </div>
       )}
 
-      <form
-        key={mode}
-        onSubmit={handleSubmit}
-        className="cc-panel-enter mt-5 space-y-4"
-      >
+      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         <div>
           <label
             htmlFor="auth-email"
-            className="block text-xs font-medium text-ink-secondary"
+            className="block text-xs font-semibold text-[#B6B7BE]"
           >
             Email address
           </label>
           <input
             id="auth-email"
+            name="email"
             type="email"
-            required
             autoComplete="email"
+            required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@studio.dev"
-            className="mt-1.5 w-full rounded-xl border border-ink/12 bg-page px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+            placeholder="you@example.com"
+            className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#2B2C31] bg-[#101113] px-3.5 py-2.5 text-sm text-[#F5F5F3] placeholder:text-[#93959F] focus:border-[#DDF76A] focus:outline-none"
           />
         </div>
 
@@ -438,7 +553,7 @@ export function AuthForm({
             <div className="flex items-center justify-between gap-2">
               <label
                 htmlFor="auth-password"
-                className="block text-xs font-medium text-ink-secondary"
+                className="block text-xs font-semibold text-[#B6B7BE]"
               >
                 Password
               </label>
@@ -447,25 +562,54 @@ export function AuthForm({
                   type="button"
                   data-testid="auth-forgot-link"
                   onClick={() => switchMode("forgot")}
-                  className="text-xs font-medium text-accent hover:text-accent-hover hover:underline"
+                  className="text-xs font-medium text-[#DDF76A] hover:underline"
                 >
                   Forgot password?
                 </button>
               )}
             </div>
-            <input
-              id="auth-password"
-              type="password"
-              required
-              minLength={6}
-              autoComplete={
-                mode === "signin" ? "current-password" : "new-password"
-              }
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 6 characters"
-              className="mt-1.5 w-full rounded-xl border border-ink/12 bg-page px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
-            />
+
+            <div className="relative mt-1.5">
+              <input
+                id="auth-password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete={
+                  mode === "signup" ? "new-password" : "current-password"
+                }
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={
+                  mode === "signup"
+                    ? "At least 6 characters"
+                    : "Enter your password"
+                }
+                className="min-h-[44px] w-full rounded-xl border border-[#2B2C31] bg-[#101113] py-2.5 pl-3.5 pr-11 text-sm text-[#F5F5F3] placeholder:text-[#93959F] focus:border-[#DDF76A] focus:outline-none"
+              />
+              <button
+                type="button"
+                data-testid="auth-toggle-password"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#93959F] hover:text-[#F5F5F3]"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+
+            {mode === "signup" && (
+              <p className="mt-1.5 text-[11px] text-[#93959F]">
+                Use at least 6 characters. We&apos;ll send a confirmation link
+                to verify your email.
+              </p>
+            )}
           </div>
         )}
 
@@ -473,36 +617,59 @@ export function AuthForm({
           type="submit"
           data-testid="auth-submit-btn"
           disabled={loading || oauthLoading !== null}
-          className="cc-card-interactive inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-page hover:bg-accent-hover disabled:opacity-60"
+          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#F5F5F3] px-5 py-2.5 text-sm font-semibold text-[#111113] shadow-sm transition hover:bg-white disabled:opacity-60"
         >
-          {loading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : mode === "magic" ? (
-            <Mail className="h-4 w-4" />
-          ) : mode === "forgot" ? (
-            <KeyRound className="h-4 w-4" />
-          ) : null}
+          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>
-            {mode === "signin"
-              ? "Sign in"
-              : mode === "signup"
-                ? "Create account"
-                : mode === "magic"
-                  ? "Email me a sign-in link"
-                  : "Send password reset link"}
+            {mode === "signup"
+              ? "Create account"
+              : mode === "magic"
+                ? "Send sign-in link"
+                : mode === "forgot"
+                  ? "Send reset link"
+                  : "Sign in"}
           </span>
         </button>
 
-        {/* Secondary direct shortcut to passwordless link from Password tab */}
-        {mode === "signin" && (
+        {showResendHelper && (mode === "signin" || mode === "signup") && (
           <button
             type="button"
-            data-testid="auth-shortcut-magic-btn"
-            onClick={() => switchMode("magic")}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-ink/12 bg-inset px-4 py-2.5 text-xs font-semibold text-ink-secondary transition hover:border-ink/25 hover:text-ink"
+            data-testid="auth-resend-inline"
+            disabled={resending || resendCooldown > 0}
+            onClick={() => void handleResendConfirmation()}
+            className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-full border border-[#2B2C31] bg-[#1C1D20] px-4 py-1.5 text-xs font-medium text-[#B6B7BE] hover:text-[#F5F5F3] disabled:opacity-60"
           >
-            <Mail className="h-3.5 w-3.5 text-accent" />
-            <span>Email me a sign-in link instead</span>
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${resending ? "animate-spin" : ""}`}
+            />
+            <span>
+              {resendCooldown > 0
+                ? `Resend confirmation (${resendCooldown}s)`
+                : "Didn't get the confirmation email? Resend"}
+            </span>
+          </button>
+        )}
+      </form>
+
+      {/* Passwordless link option & reciprocal switches */}
+      <div className="mt-5 space-y-3 border-t border-[#2B2C31] pt-4 text-center">
+        {mode !== "magic" ? (
+          <button
+            type="button"
+            data-testid="auth-magic-link-btn"
+            onClick={() => switchMode("magic")}
+            className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full border border-[#2B2C31] bg-[#101113] px-4 py-2 text-xs font-semibold text-[#F5F5F3] transition hover:border-[#50515B]"
+          >
+            <KeyRound className="h-3.5 w-3.5 text-[#DDF76A]" />
+            <span>Email me a sign-in link</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => switchMode("signin")}
+            className="text-xs font-semibold text-[#DDF76A] hover:underline"
+          >
+            Back to password sign-in
           </button>
         )}
 
@@ -510,47 +677,21 @@ export function AuthForm({
           <button
             type="button"
             onClick={() => switchMode("signin")}
-            className="w-full text-center text-xs font-medium text-ink-secondary hover:text-ink"
+            className="block w-full text-xs font-semibold text-[#DDF76A] hover:underline"
           >
-            Back to password sign-in
+            Back to Sign in
           </button>
         )}
-      </form>
 
-      {/* Resend Confirmation Helper (shown on Create tab or after sign-in error) */}
-      {(showResendHelper || mode === "signup") && (
-        <div
-          data-testid="auth-resend-confirmation-box"
-          className="cc-panel-enter mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-ink/10 bg-inset px-3.5 py-2.5 text-xs"
-        >
-          <span className="text-ink-secondary">
-            Need a fresh confirmation email?
-          </span>
-          <button
-            type="button"
-            data-testid="auth-resend-confirmation-btn"
-            disabled={resending}
-            onClick={() => void handleResendConfirmation()}
-            className="inline-flex items-center gap-1 font-semibold text-accent hover:text-accent-hover disabled:opacity-60"
+        <p className="text-xs text-[#93959F]">
+          Want to try without an account?{" "}
+          <Link
+            href="/studio"
+            className="font-semibold text-[#F5F5F3] underline decoration-[#50515B] underline-offset-2 hover:text-[#DDF76A]"
           >
-            {resending ? (
-              <Loader2 className="h-3 w-3 animate-spin" />
-            ) : (
-              <RefreshCw className="h-3 w-3" />
-            )}
-            <span>Resend confirmation</span>
-          </button>
-        </div>
-      )}
-
-      <div className="mt-6 border-t border-ink/10 pt-4 text-center text-xs text-ink-muted">
-        Want to try the studio first?{" "}
-        <Link
-          href="/studio"
-          className="font-medium text-accent hover:text-accent-hover hover:underline"
-        >
-          Open the public sample
-        </Link>
+            Open sample studio
+          </Link>
+        </p>
       </div>
     </div>
   );

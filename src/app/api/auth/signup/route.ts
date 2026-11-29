@@ -69,13 +69,24 @@ export async function POST(request: Request) {
   });
 
   if (error) {
+    const isRateLimited =
+      error.status === 429 || /rate limit|too many/i.test(error.message);
     await recordAuditEvent({
       eventType: "auth.signup",
       outcome: "denied",
       targetResource: `email:${emailHash}`,
       request,
-      metadata: { reason: "signup_rejected" },
+      metadata: { reason: isRateLimited ? "provider_rate_limit" : "signup_rejected" },
     });
+    if (isRateLimited) {
+      return noStoreJson(
+        {
+          error:
+            "Too many confirmation emails were sent recently. Please wait a few minutes and try again.",
+        },
+        { status: 429 }
+      );
+    }
     return noStoreJson(
       { error: "Could not create account. Check your email or try signing in." },
       { status: 400 }

@@ -14,9 +14,9 @@ import { getVerifiedUser } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Sign in",
+  title: "Account access",
   description:
-    "Sign in or create an account to access your private ClipCaptions projects and uploads.",
+    "Sign in or create an account to upload clips, save private projects, and export captioned MP4s.",
   robots: PRIVATE_PAGE_ROBOTS,
 };
 
@@ -52,21 +52,16 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   }
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-page text-ink">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 h-[340px] w-[620px] -translate-x-1/2 rounded-full bg-accent/10 blur-[140px]"
-      />
-
-      <header className="relative z-10 border-b border-ink/10 bg-page/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+    <div className="relative min-h-screen overflow-x-clip bg-[#09090B] text-[#F5F5F3]">
+      <header className="relative z-10 border-b border-[#2B2C31] bg-[#070709]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <Link href="/" aria-label="ClipCaptions home">
-            <ClipCaptionsLockup markSize={30} />
+            <ClipCaptionsLockup markSize={28} />
           </Link>
 
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-ink/12 bg-panel px-3 py-1.5 text-xs font-medium text-ink-secondary transition hover:border-accent/50 hover:text-ink"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#2B2C31] bg-[#141416] px-3.5 py-1.5 text-xs font-semibold text-[#B6B7BE] transition hover:border-[#50515B] hover:text-[#F5F5F3]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Home</span>
@@ -74,7 +69,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto flex max-w-6xl justify-center px-4 py-10 sm:px-6 sm:py-16">
+      <main className="relative z-10 mx-auto flex max-w-[1200px] justify-center px-4 py-8 sm:px-6 sm:py-14">
         <AuthForm
           nextPath={nextPath}
           initialMode={initialMode}

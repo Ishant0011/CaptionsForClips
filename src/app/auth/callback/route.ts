@@ -12,8 +12,27 @@ const ALLOWED_OTP_TYPES = new Set<EmailOtpType>([
   "email",
 ]);
 
+function resolveCallbackOrigin(request: Request): string {
+  const reqUrl = new URL(request.url);
+  const rawHost = (request.headers.get("host") || "").split(",")[0].trim();
+  const forwardedHost = (request.headers.get("x-forwarded-host") || "")
+    .split(",")[0]
+    .trim();
+  const useRawLoopback =
+    rawHost.startsWith("127.0.0.1") && forwardedHost.startsWith("localhost");
+  const host = (useRawLoopback ? rawHost : forwardedHost || rawHost) || "";
+  if (!host) return reqUrl.origin;
+  const forwardedProto = request.headers.get("x-forwarded-proto");
+  const proto =
+    (forwardedProto
+      ? forwardedProto.split(",")[0].trim()
+      : reqUrl.protocol.replace(":", "")) || "http";
+  return `${proto}://${host}`;
+}
+
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
+  const origin = resolveCallbackOrigin(request);
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const rawType = searchParams.get("type");

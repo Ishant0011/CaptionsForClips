@@ -1,11 +1,15 @@
 export interface EnabledOAuthProviders {
   google: boolean;
+  apple: boolean;
+  microsoft: boolean;
   discord: boolean;
 }
 
 export function getEnabledOAuthProviders(): EnabledOAuthProviders {
   return {
     google: process.env.NEXT_PUBLIC_AUTH_GOOGLE_ENABLED === "true",
+    apple: process.env.NEXT_PUBLIC_AUTH_APPLE_ENABLED === "true",
+    microsoft: process.env.NEXT_PUBLIC_AUTH_MICROSOFT_ENABLED === "true",
     discord: process.env.NEXT_PUBLIC_AUTH_DISCORD_ENABLED === "true",
   };
 }
