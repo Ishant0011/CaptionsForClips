@@ -192,8 +192,8 @@ export function HomePlatformShowcase() {
           <video
             ref={videoRef}
             data-testid="platform-video"
-            src={SAMPLE_CLIP.src}
-            poster={SAMPLE_CLIP.poster}
+            src="/home/clip-street.mp4"
+            poster="/home/use-case-reels.jpg"
             muted={isMuted}
             playsInline
             loop

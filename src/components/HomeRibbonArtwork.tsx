@@ -48,8 +48,8 @@ export function HeroRibbonArtwork() {
           {/* One illuminated lime fold highlight along the upper crest of the left ribbon */}
           <linearGradient id="cc-ribbon-olive-crest" x1="120" y1="365" x2="490" y2="128" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#DDF76A" stopOpacity="0" />
-            <stop offset="32%" stopColor="#DDF76A" stopOpacity="0.42" />
-            <stop offset="62%" stopColor="#DDF76A" stopOpacity="0.52" />
+            <stop offset="28%" stopColor="#DDF76A" stopOpacity="0.58" />
+            <stop offset="60%" stopColor="#E7FB8C" stopOpacity="0.72" />
             <stop offset="100%" stopColor="#DDF76A" stopOpacity="0" />
           </linearGradient>
 
@@ -72,8 +72,8 @@ export function HeroRibbonArtwork() {
           {/* Subtle silver rim edge along the right graphite ribbon fold */}
           <linearGradient id="cc-ribbon-silver-edge" x1="670" y1="168" x2="1150" y2="375" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#E4E6EE" stopOpacity="0" />
-            <stop offset="30%" stopColor="#E4E6EE" stopOpacity="0.34" />
-            <stop offset="66%" stopColor="#D4D7E2" stopOpacity="0.22" />
+            <stop offset="30%" stopColor="#E4E6EE" stopOpacity="0.46" />
+            <stop offset="66%" stopColor="#D4D7E2" stopOpacity="0.30" />
             <stop offset="100%" stopColor="#E4E6EE" stopOpacity="0" />
           </linearGradient>
 
@@ -107,15 +107,15 @@ export function HeroRibbonArtwork() {
           <path
             d="M 70 384 C 142 332, 182 234, 244 170 C 308 104, 396 102, 520 132"
             stroke="url(#cc-ribbon-olive-crest)"
-            strokeWidth="1.5"
+            strokeWidth="2.2"
             strokeLinecap="round"
           />
           {/* One-shot luminous light sweep along the olive-lime fold crest on first load */}
           <path
             data-testid="hero-ribbon-light-sweep"
             d="M 70 384 C 142 332, 182 234, 244 170 C 308 104, 396 102, 520 132"
-            stroke="#E7FB8C"
-            strokeWidth="2.4"
+            stroke="#F2FF9E"
+            strokeWidth="3.2"
             strokeLinecap="round"
             className="cc-ribbon-sweep"
           />
@@ -300,19 +300,19 @@ export function ClosingRibbonArtwork() {
       <defs>
         <linearGradient id="cc-close-ribbon-olive" x1="700" y1="340" x2="1190" y2="30" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#09090B" stopOpacity="0" />
-          <stop offset="22%" stopColor="#35421B" stopOpacity="0.82" />
-          <stop offset="68%" stopColor="#455522" stopOpacity="0.88" />
+          <stop offset="22%" stopColor="#3B4A1E" stopOpacity="0.88" />
+          <stop offset="68%" stopColor="#4F6126" stopOpacity="0.92" />
           <stop offset="100%" stopColor="#09090B" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="cc-close-ribbon-crest" x1="720" y1="310" x2="1170" y2="48" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#DDF76A" stopOpacity="0" />
-          <stop offset="44%" stopColor="#DDF76A" stopOpacity="0.46" />
-          <stop offset="78%" stopColor="#DDF76A" stopOpacity="0.28" />
+          <stop offset="44%" stopColor="#E7FB8C" stopOpacity="0.62" />
+          <stop offset="78%" stopColor="#DDF76A" stopOpacity="0.38" />
           <stop offset="100%" stopColor="#DDF76A" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="cc-close-ribbon-graphite" x1="740" y1="40" x2="1195" y2="350" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#09090B" stopOpacity="0" />
-          <stop offset="35%" stopColor="#2E303A" stopOpacity="0.78" />
+          <stop offset="35%" stopColor="#353844" stopOpacity="0.85" />
           <stop offset="100%" stopColor="#09090B" stopOpacity="0" />
         </linearGradient>
       </defs>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Play, X } from "lucide-react";
+import { MotionReveal } from "@/components/MotionReveal";
 import { dispatchHomePauseOthers } from "@/lib/home-studio-handoff";
 
 interface StyleExampleItem {
@@ -216,12 +217,16 @@ export function HomeExamplesStrip() {
         <span className="absolute bottom-0 right-0 h-3.5 w-3.5 border-b border-r border-[#F5F5F3]/15" />
       </div>
 
-      {/* Editorial arrangement: 1 strong lead example + 2 supporting examples on desktop */}
+      {/* Editorial arrangement: 1 strong lead example + 2 supporting examples settling cleanly */}
       <div className="relative z-10 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-6">
-        <div>{renderCard(leadItem, true)}</div>
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1">
+        <MotionReveal variant="rise">{renderCard(leadItem, true)}</MotionReveal>
+        <MotionReveal
+          variant="slide-right"
+          delayMs={120}
+          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1"
+        >
           {supportingItems.map((item) => renderCard(item, false))}
-        </div>
+        </MotionReveal>
       </div>
 
       {openItem && (
