@@ -1,3 +1,4 @@
+import { publicUploadsEnabled } from "@/lib/launch-config";
 import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
 import { UploadWorkspace } from "@/components/UploadWorkspace";
@@ -36,7 +37,11 @@ export default async function UploadPage() {
           </p>
         </div>
 
-        <UploadWorkspace />
+        {process.env.NODE_ENV === "production" && !publicUploadsEnabled()
+          ? <p role="status" className="mx-auto max-w-2xl rounded-xl border border-ink/15 bg-panel p-4">
+              New uploads are paused while launch settings are being verified.
+            </p>
+          : <UploadWorkspace />}
       </main>
     </div>
   );

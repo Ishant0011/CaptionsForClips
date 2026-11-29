@@ -364,6 +364,9 @@ export default async function HomePage() {
               Help &amp; Trust
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-[#C5BBD0]">
+              <li><Link href="/privacy" className="hover:text-[#BBA0FF]">Privacy</Link></li>
+              <li><Link href="/terms" className="hover:text-[#BBA0FF]">Terms</Link></li>
+              <li><Link href="/copyright" className="hover:text-[#BBA0FF]">Copyright</Link></li>
               <li>
                 <a href="#faq-formats" className="hover:text-[#BBA0FF]">
                   File limits &amp; formats

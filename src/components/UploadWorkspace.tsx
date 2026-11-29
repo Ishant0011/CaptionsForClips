@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { UPLOAD_POLICY_VERSION } from "@/lib/launch-policy";
 import * as tus from "tus-js-client";
 import {
   AlertCircle,
@@ -45,6 +46,7 @@ export function UploadWorkspace() {
   const tusUploadRef = useRef<tus.Upload | null>(null);
   const initMetaRef = useRef<UploadInitResponse | null>(null);
 
+  const [eligibleAdult, setEligibleAdult] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [title, setTitle] = useState("");
@@ -226,7 +228,7 @@ export function UploadWorkspace() {
   );
 
   const startUpload = useCallback(async () => {
-    if (!selectedFile) return;
+    if (!selectedFile || !eligibleAdult) return;
 
     setError(null);
     setCompleted(null);
@@ -241,6 +243,8 @@ export function UploadWorkspace() {
           filename: selectedFile.name,
           mimeType: selectedFile.type,
           sizeBytes: selectedFile.size,
+          eligibleAdult,
+          policyVersion: UPLOAD_POLICY_VERSION,
         }),
       });
 
@@ -257,7 +261,7 @@ export function UploadWorkspace() {
       setError(err instanceof Error ? err.message : "Could not start upload.");
       setPhase("error");
     }
-  }, [createAndStartTus, selectedFile, title]);
+  }, [createAndStartTus, eligibleAdult, selectedFile, title]);
 
   const pauseUpload = useCallback(async () => {
     const upload = tusUploadRef.current;
@@ -438,6 +442,24 @@ export function UploadWorkspace() {
             className="mt-1.5 w-full rounded-xl border border-ink/12 bg-inset px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none disabled:opacity-60"
           />
         </div>
+
+        {phase !== "completed" && (
+          <div className="mt-5 rounded-xl border border-ink/12 bg-inset p-4 text-sm leading-relaxed text-ink-secondary">
+            <p>
+              Your file goes into private storage. To generate captions, the worker extracts audio
+              and may send it to Deepgram, depending on the server configuration.
+            </p>
+            <label className="mt-3 flex items-start gap-3">
+              <input type="checkbox" className="mt-1 size-4 shrink-0 accent-accent"
+                checked={eligibleAdult} onChange={(event) => setEligibleAdult(event.target.checked)} />
+              <span>
+                I am at least 18 and have permission to upload this file. I agree to the{" "}
+                <Link href="/terms" className="underline">Terms</Link> and have read the{" "}
+                <Link href="/privacy" className="underline">Privacy Policy</Link>.
+              </span>
+            </label>
+          </div>
+        )}
 
         {/* Clear 3-Stage Status Card: Uploading -> Processing -> Ready */}
         {(isTransferActive || phase === "completed") && (
@@ -709,7 +731,7 @@ export function UploadWorkspace() {
               {(phase === "idle" || phase === "initializing") && (
                 <button
                   type="button"
-                  disabled={!selectedFile || phase === "initializing"}
+                  disabled={!selectedFile || !eligibleAdult || phase === "initializing"}
                   onClick={() => void startUpload()}
                   className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-page transition hover:bg-accent-hover disabled:opacity-45"
                 >

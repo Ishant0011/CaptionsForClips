@@ -14,6 +14,7 @@ import {
   renderExportArtifact,
   type CaptionStyleConfig,
 } from "./render";
+import { processErasure } from "./erasure";
 import { transcribeAudio } from "./transcribe";
 import { redactWorkerText, sanitizeLogMeta } from "./security";
 
@@ -194,6 +195,8 @@ async function processIngestJob(
       config.maxPreviewBytes,
       abortController.signal
     );
+
+    if (!await renewLease("transcoding", "Uploading browser preview")) return;
 
     const previewObjectKey = `${job.userId}/${job.projectId}/preview-${job.mediaAssetId}.${preview.extension}`;
     const previewBuffer = fs.readFileSync(preview.outputPath);
@@ -538,6 +541,13 @@ async function main() {
   const config = loadWorkerConfig();
   const supabase = createClient(config.supabaseUrl, config.serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
+    global: {
+      fetch: (input, init) => {
+        const timeout = AbortSignal.timeout(5 * 60_000);
+        const signal = init?.signal ? AbortSignal.any([timeout, init.signal]) : timeout;
+        return fetch(input, { ...init, signal });
+      },
+    },
   });
 
   let stopping = false;
@@ -559,6 +569,14 @@ async function main() {
   });
 
   while (!stopping) {
+    try {
+      const handledDeletion = await processErasure(supabase);
+      if (handledDeletion && config.once) break;
+    } catch {
+      // A failed claim or cleanup never discards the durable request.
+      log("warn", "Deletion queue unavailable or cleanup failed; will retry.");
+    }
+
     // 1. Check for runnable ingest jobs first
     const { data: ingestData, error: ingestError } = await supabase.rpc(
       "claim_next_ingest_job",

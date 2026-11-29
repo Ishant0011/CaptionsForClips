@@ -116,6 +116,10 @@ export default function nextConfig(phase: string): NextConfig {
           headers: noStoreHeaders,
         },
         {
+          source: "/account/:path*",
+          headers: noStoreHeaders,
+        },
+        {
           source: "/admin/:path*",
           headers: noStoreHeaders,
         },

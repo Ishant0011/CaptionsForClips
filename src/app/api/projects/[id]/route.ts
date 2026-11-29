@@ -1,5 +1,7 @@
 import type { NextRequest } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { checkRateLimit, RATE_LIMIT_POLICIES } from "@/lib/security/rate-limit";
+import { createSupabaseServerClient, getVerifiedUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import {
   isUuid,
@@ -69,4 +71,28 @@ export async function PATCH(
   }
 
   return noStoreJson({ project: data });
+}
+
+export async function DELETE(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  if (!validateSameOrigin(request).ok) {
+    return noStoreJson({ error: "Cross-origin request rejected." }, { status: 403 });
+  }
+  const { id } = await context.params;
+  if (!isUuid(id)) return noStoreJson({ error: "Project not found." }, { status: 404 });
+  const user = await getVerifiedUser();
+  if (!user) return noStoreJson({ error: "Sign in to continue." }, { status: 401 });
+  try {
+    const rate = await checkRateLimit({ policy: RATE_LIMIT_POLICIES.privacyDeletion, subjectKey: user.id, request, actorUserId: user.id });
+    if (!rate.ok) return rate.response;
+    const admin = createSupabaseAdminClient();
+    const { data, error } = await admin.rpc("request_erasure", { p_user: user.id, p_project: id });
+    if (error) throw new Error();
+    if (data !== true) return noStoreJson({ error: "Project not found." }, { status: 404 });
+  } catch {
+    return noStoreJson({ error: "Unable to queue deletion. Please try again." }, { status: 503 });
+  }
+  return noStoreJson({ queued: true }, { status: 202 });
 }

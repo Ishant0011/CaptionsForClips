@@ -192,8 +192,8 @@ export function HomePlatformShowcase() {
           <video
             ref={videoRef}
             data-testid="platform-video"
-            src={SAMPLE_CLIP.src}
-            poster={SAMPLE_CLIP.poster}
+            src="/home/showcase/placement-feature.mp4"
+            poster="/home/showcase/placement-feature.webp"
             muted={isMuted}
             playsInline
             loop

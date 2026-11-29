@@ -20,6 +20,8 @@ export interface RateLimitResult {
 }
 
 export const RATE_LIMIT_POLICIES = {
+  privacyDeletion: { scope: "privacy_delete", limit: 20, windowSeconds: 600 },
+  copyrightReport: { scope: "privacy_copyright", limit: 5, windowSeconds: 3600 },
   authSignIn: { scope: "auth_signin", limit: 15, windowSeconds: 300 },
   authSignUp: { scope: "auth_signup", limit: 8, windowSeconds: 600 },
   authMagicLink: { scope: "auth_magic_link", limit: 6, windowSeconds: 600 },
@@ -53,7 +55,8 @@ export async function checkRateLimit(input: {
     // Fail closed on rate-limit backend failure for sensitive admin/auth scopes
     if (
       input.policy.scope.startsWith("admin_") ||
-      input.policy.scope.startsWith("auth_")
+      input.policy.scope.startsWith("auth_") ||
+      input.policy.scope.startsWith("privacy_")
     ) {
       return {
         ok: false,

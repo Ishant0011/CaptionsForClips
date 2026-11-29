@@ -114,7 +114,11 @@ export async function readBoundedJson<T>(
   }
 
   try {
-    return { ok: true, data: JSON.parse(raw) as T };
+    const data: unknown = JSON.parse(raw);
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      return { ok: false, status: 400, error: "Expected a JSON object." };
+    }
+    return { ok: true, data: data as T };
   } catch {
     return { ok: false, status: 400, error: "Invalid JSON payload." };
   }

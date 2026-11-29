@@ -21,7 +21,7 @@ export const metadata = {
 };
 
 interface LoginPageProps {
-  searchParams: Promise<{ next?: string; error?: string; mode?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; mode?: string; reauth?: string }>;
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
@@ -47,7 +47,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           : null;
 
   const user = await getVerifiedUser();
-  if (user) {
+  if (user && params.reauth !== "1") {
     redirect(nextPath);
   }
 

@@ -1,4 +1,6 @@
 import { randomUUID } from "crypto";
+import { publicUploadsEnabled } from "@/lib/launch-config";
+import { UPLOAD_POLICY_VERSION } from "@/lib/launch-policy";
 import type { NextRequest } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -42,6 +44,10 @@ export async function POST(request: NextRequest) {
     return noStoreJson({ error: "Authentication required." }, { status: 401 });
   }
 
+  if (process.env.NODE_ENV === "production" && !publicUploadsEnabled()) {
+    return noStoreJson({ error: "New uploads are paused while launch settings are being verified." }, { status: 503 });
+  }
+
   const rate = await checkRateLimit({
     policy: RATE_LIMIT_POLICIES.uploadInit,
     subjectKey: user.id,
@@ -55,11 +61,16 @@ export async function POST(request: NextRequest) {
     filename?: string;
     mimeType?: string;
     sizeBytes?: number;
+    eligibleAdult?: boolean;
+    policyVersion?: string;
   }>(request, 16 * 1024);
   if (!parsed.ok) {
     return noStoreJson({ error: parsed.error }, { status: parsed.status });
   }
   const body = parsed.data;
+  if (body.eligibleAdult !== true || body.policyVersion !== UPLOAD_POLICY_VERSION) {
+    return noStoreJson({ error: "Confirm you are 18 or older and accept the current upload terms." }, { status: 400 });
+  }
 
   const validation = validateUploadFile({
     filename: typeof body.filename === "string" ? body.filename : "",
@@ -84,6 +95,14 @@ export async function POST(request: NextRequest) {
       { error: "Upload service is temporarily unavailable." },
       { status: 503 }
     );
+  }
+
+  const { error: agreementError } = await admin.from("upload_acceptances").upsert({
+    user_id: user.id,
+    policy_version: UPLOAD_POLICY_VERSION,
+  }, { onConflict: "user_id,policy_version", ignoreDuplicates: true });
+  if (agreementError) {
+    return noStoreJson({ error: "Unable to record your upload agreement. Please retry." }, { status: 503 });
   }
 
   // 2. Server-assigned IDs and collision-free object key (strictly server-controlled)

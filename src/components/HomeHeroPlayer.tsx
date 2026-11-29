@@ -16,8 +16,8 @@ import { HOME_PAUSE_MEDIA_EVENT, dispatchHomePauseOthers } from "@/lib/home-stud
 type CaptionViewMode = "captioned" | "original";
 
 const HERO_MEDIA = {
-  src: "/home/showcase/premiere-creator.mp4",
-  poster: "/home/showcase/premiere-creator.webp",
+  src: "/home/showcase/hero-feature.mp4",
+  poster: "/home/showcase/hero-feature.webp",
   duration: 5.2,
 };
 

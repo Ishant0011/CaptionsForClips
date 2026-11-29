@@ -7,7 +7,7 @@ import { MotionReveal } from "@/components/MotionReveal";
 import { dispatchHomePauseOthers } from "@/lib/home-studio-handoff";
 
 const STYLE_EXAMPLES = [
-  { id: "stream", title: "Creator studio", subtitle: "Word-by-word emphasis", file: "studio-export", poster: "studio-gallery" },
+  { id: "stream", title: "Creator studio", subtitle: "Short-form display captions", file: "creator-gallery" },
   { id: "street", title: "Skate session", subtitle: "Bold, high-contrast type", file: "skate-session" },
   { id: "gaming", title: "Gaming creator", subtitle: "Punchy highlight captions", file: "gaming-creator" },
   { id: "esports", title: "Esports team", subtitle: "Fast-cut display captions", file: "gaming-team" },
@@ -76,7 +76,7 @@ export function HomeExamplesStrip() {
           className="relative aspect-[4/5] w-full overflow-hidden bg-[#0B0810]"
         >
           <Image
-            src={`/home/showcase/${"poster" in item ? item.poster : item.file}.webp`}
+            src={`/home/showcase/${item.file}.webp`}
             alt=""
             fill
             sizes={isLead ? "(min-width: 1024px) 420px, 90vw" : "(min-width: 1024px) 230px, (min-width: 360px) 45vw, 90vw"}
@@ -170,7 +170,7 @@ export function HomeExamplesStrip() {
                   ref={modalVideoRef}
                   data-testid="example-modal-video"
                   src={`/home/showcase/${openItem.file}.mp4`}
-                  poster={`/home/showcase/${"poster" in openItem ? openItem.poster : openItem.file}.webp`}
+                  poster={`/home/showcase/${openItem.file}.webp`}
                   controls
                   autoPlay
                   playsInline

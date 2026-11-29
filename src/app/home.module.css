@@ -516,3 +516,45 @@
   border-radius: 0.2em;
   text-shadow: none;
 }
+
+/* Low-contrast violet light connects sections without changing their geometry. */
+.section {
+  background-image:
+    radial-gradient(ellipse at 100% 0%, #7d3fad22, transparent 55%),
+    radial-gradient(ellipse at 0% 100%, #4226751c, transparent 66%);
+}
+
+.section:nth-child(even) {
+  background-image:
+    radial-gradient(ellipse at 0% 28%, #6b3ba721, transparent 64%),
+    radial-gradient(ellipse at 100% 100%, #40225622, transparent 54%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heroCopy h1 > :is(span, em) {
+    animation: premiereTitle 560ms cubic-bezier(.2,.75,.25,1) both;
+  }
+  .heroCopy h1 > :nth-child(2) { animation-delay: 75ms; }
+  .heroCopy h1 > :nth-child(3) { animation-delay: 150ms; }
+  .heroInner .player {
+    animation: premierePlayer 680ms cubic-bezier(.2,.75,.25,1) both;
+  }
+  .heroBackdrop {
+    animation: premiereLight 850ms ease-out both;
+  }
+}
+
+@keyframes premiereTitle {
+  from { clip-path: inset(95% -12% -10%); transform: translateY(0.2em); }
+  to { clip-path: inset(-15% -12% -16%); transform: translateY(0); }
+}
+
+@keyframes premierePlayer {
+  from { opacity: 0.6; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes premiereLight {
+  from { opacity: 0.69; }
+  to { opacity: 1; }
+}

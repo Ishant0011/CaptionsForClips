@@ -360,6 +360,9 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
     initialProjects[0]?.id ?? null
   );
   const [detailPanelOpen, setDetailPanelOpen] = useState(true);
+  const [deleteConfirmed, setDeleteConfirmed] = useState(false);
+  const [deletePending, setDeletePending] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const [detailsProjectId, setDetailsProjectId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftTitle, setDraftTitle] = useState("");
@@ -620,6 +623,8 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
   const stopAndCloseDetails = useCallback(() => {
     stopPreviewPlayback();
     setDetailsProjectId(null);
+    setDeleteConfirmed(false);
+    setDeleteError("");
     detailsTriggerRef.current?.focus();
     window.requestAnimationFrame(() => {
       detailsTriggerRef.current?.focus();
@@ -2773,6 +2778,40 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                     </a>
                   </div>
                 )}
+
+                <details className="rounded-xl border border-rose-300/25 p-3 text-sm">
+                  <summary className="cursor-pointer font-semibold text-rose-200">Delete project</summary>
+                  <p className="mt-2">This removes the project, media, captions, and exports. Download anything you want to keep first.</p>
+                  <label className="my-3 flex items-center gap-2">
+                    <input type="checkbox" checked={deleteConfirmed}
+                      onChange={(event) => setDeleteConfirmed(event.target.checked)} />
+                    I want to permanently delete this project
+                  </label>
+                  <button
+                    type="button" disabled={!deleteConfirmed || deletePending}
+                    className="rounded-lg border border-rose-300 px-3 py-2 text-rose-200 disabled:opacity-50"
+                    onClick={async () => {
+                      if (!deleteConfirmed || deletePending) return;
+                      setDeletePending(true);
+                      setDeleteError("");
+                      try {
+                        const response = await fetch(`/api/projects/${detailsProject.id}`, { method: "DELETE" });
+                        if (!response.ok) {
+                          const data = await response.json();
+                          setDeleteError(data.error ?? "Could not request deletion.");
+                          return;
+                        }
+                        setProjects((items) => items.filter((item) => item.id !== detailsProject.id));
+                        stopAndCloseDetails();
+                      } catch {
+                        setDeleteError("Could not request deletion. Please retry.");
+                      } finally {
+                        setDeletePending(false);
+                      }
+                    }}
+                  >{deletePending ? "Requesting deletion…" : "Confirm deletion"}</button>
+                  {deleteError && <p role="alert" className="mt-2">{deleteError}</p>}
+                </details>
 
                 <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#2B2C31] pt-4">
                   {dState.editable && (

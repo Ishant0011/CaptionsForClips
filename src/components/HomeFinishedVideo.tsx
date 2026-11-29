@@ -37,8 +37,8 @@ export function HomeFinishedVideo({ isSignedIn }: HomeFinishedVideoProps) {
           <video
             ref={videoRef}
             data-testid="finished-export-video"
-            src="/home/showcase/studio-export.mp4"
-            poster="/home/showcase/studio-export.webp"
+            src="/home/showcase/finished-feature.mp4"
+            poster="/home/showcase/finished-feature.webp"
             controls
             playsInline
             preload="metadata"
@@ -81,7 +81,7 @@ export function HomeFinishedVideo({ isSignedIn }: HomeFinishedVideoProps) {
           )}
 
           <a
-            href="/home/showcase/studio-export.mp4"
+            href="/home/showcase/finished-feature.mp4"
             download="clipcaptions-example-720x1280.mp4"
             data-testid="finished-download-mp4"
             className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#605071] bg-[#21182D] px-5 py-2.5 text-sm font-semibold text-[#F7F3FC] transition hover:bg-[#342842] sm:text-base"
@@ -104,7 +104,7 @@ export function HomeFinishedVideo({ isSignedIn }: HomeFinishedVideoProps) {
           <span aria-hidden="true">·</span>
           <div>
             <dt className="sr-only">Duration</dt>
-            <dd>17.6 sec</dd>
+            <dd>9.7 sec</dd>
           </div>
 
         </dl>

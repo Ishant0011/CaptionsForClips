@@ -105,6 +105,10 @@ export function AccountMenu({
             </Link>
           </div>
 
+          <Link href="/account" role="menuitem" onClick={() => setOpen(false)}
+            className="block rounded-lg px-3 py-2 text-xs text-ink-secondary hover:bg-elevated">
+            Account settings
+          </Link>
           <div className="border-t border-ink/8 pt-1">
             <form action="/auth/signout" method="post">
               <button

@@ -60,6 +60,7 @@ export default async function AdminPage() {
         data-testid="admin-console-panel"
         className="mx-auto max-w-4xl space-y-6"
       >
+        <Link href="/admin/copyright" className="inline-flex rounded-xl border border-ink/12 bg-panel px-4 py-2 text-sm hover:border-accent/55">Copyright inbox</Link>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-4">
           <div className="flex items-center gap-2.5">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-accent/40 bg-accent-soft text-accent">

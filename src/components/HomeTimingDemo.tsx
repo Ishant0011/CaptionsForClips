@@ -9,7 +9,7 @@ import {
   normalizeCaptionStyle,
   type EditorCue,
 } from "@/lib/caption-editor";
-import { SAMPLE_CAPTIONS, SAMPLE_CLIP, formatTime } from "@/lib/captions";
+import { SAMPLE_CAPTIONS, formatTime } from "@/lib/captions";
 import {
   HOME_PAUSE_MEDIA_EVENT,
   dispatchHomePauseOthers,
@@ -186,8 +186,8 @@ export function HomeTimingDemo() {
           <video
             ref={videoRef}
             data-testid="timing-demo-video"
-            src={SAMPLE_CLIP.src}
-            poster={SAMPLE_CLIP.poster}
+            src="/home/showcase/timing-feature.mp4"
+            poster="/home/showcase/timing-feature.webp"
             muted={isMuted}
             playsInline
             preload="none"
