@@ -196,7 +196,18 @@ export function ProjectCaptionEditor({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [previewExpanded, setPreviewExpanded] = useState(false);
   const [appearanceCollapsed, setAppearanceCollapsed] = useState(false);
+  const [desktopTask, setDesktopTask] = useState<"captions" | "style" | "timing">(
+    "captions"
+  );
   const [desktopTimelineDockOpen, setDesktopTimelineDockOpen] = useState(false);
+
+  const selectDesktopTask = useCallback((next: "captions" | "style" | "timing") => {
+    setDesktopTask(next);
+    setAppearanceCollapsed(false);
+    if (next === "timing") {
+      setDesktopTimelineDockOpen(true);
+    }
+  }, []);
   const [replaceOpen, setReplaceOpen] = useState(false);
   const [replaceQuery, setReplaceQuery] = useState("");
   const [replaceScope, setReplaceScope] = useState<"all" | "selected">("all");
@@ -600,6 +611,12 @@ export function ProjectCaptionEditor({
   }, [followEnabled, followSuspended]);
 
   const openTimelineView = useCallback(() => {
+    if (typeof window !== "undefined" && window.innerWidth >= 1024) {
+      setDesktopTask("timing");
+      setAppearanceCollapsed(false);
+      setDesktopTimelineDockOpen(true);
+      return;
+    }
     setViewMode("timeline");
     requestAnimationFrame(() => {
       backToEditorBtnRef.current?.focus({ preventScroll: true });
@@ -1537,15 +1554,15 @@ export function ProjectCaptionEditor({
     }
     if (isLandscapeVideo) {
       return previewExpanded
-        ? "aspect-video w-full max-w-[360px] sm:max-w-[600px] lg:h-auto lg:max-h-full lg:w-full lg:max-w-[820px]"
-        : "aspect-video w-full max-w-[276px] sm:max-w-[540px] lg:h-auto lg:max-h-full lg:w-full lg:max-w-[740px]";
+        ? "aspect-video w-full max-w-[360px] sm:max-w-[600px] lg:h-auto lg:max-h-full lg:w-full lg:max-w-[960px]"
+        : "aspect-video w-full max-w-[276px] sm:max-w-[540px] lg:h-auto lg:max-h-full lg:w-full lg:max-w-[860px]";
     }
     if (desktopTimelineDockOpen) {
-      return "aspect-[9/16] w-[144px] sm:w-[220px] lg:h-[310px] lg:w-auto xl:h-[340px]";
+      return "aspect-[9/16] w-[144px] sm:w-[220px] lg:h-[300px] lg:w-auto xl:h-[330px]";
     }
     return previewExpanded
-      ? "aspect-[9/16] w-[232px] sm:w-[276px] lg:h-[calc(100vh-195px)] lg:max-h-[640px] lg:w-auto"
-      : "aspect-[9/16] w-[144px] sm:w-[244px] lg:h-[calc(100vh-195px)] lg:max-h-[620px] lg:w-auto";
+      ? "aspect-[9/16] w-[232px] sm:w-[276px] lg:h-[calc(100vh-190px)] lg:max-h-[680px] lg:w-auto"
+      : "aspect-[9/16] w-[144px] sm:w-[244px] lg:h-[calc(100vh-190px)] lg:max-h-[660px] lg:w-auto";
   }, [desktopTimelineDockOpen, isLandscapeVideo, previewExpanded, viewMode]);
 
   return (
@@ -1930,25 +1947,25 @@ export function ProjectCaptionEditor({
           </div>
         )}
 
-        {/* Persistent 3-Column Pro Workspace Grid (288px Transcript | Dominant Center | 308px Inspector) */}
+        {/* 2-AREA CANVAS-FIRST DESKTOP LAYOUT (~65% Canvas Left | ~35% Single Task Panel Right) */}
         <div
+          data-testid="editor-canvas-first-layout"
+          data-desktop-task={desktopTask}
           data-appearance-collapsed={appearanceCollapsed ? "true" : "false"}
           className={
             viewMode === "timeline"
               ? "flex flex-col gap-3"
               : appearanceCollapsed
-                ? "flex flex-col gap-2.5 sm:gap-3 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[296px_minmax(0,1fr)] lg:items-stretch lg:gap-3 xl:grid-cols-[316px_minmax(0,1fr)]"
-                : "flex flex-col gap-2.5 sm:gap-3 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[288px_minmax(0,1fr)_308px] lg:items-stretch lg:gap-3 xl:grid-cols-[308px_minmax(0,1fr)_324px]"
+                ? "flex flex-col gap-2.5 sm:gap-3 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-1 lg:items-stretch lg:gap-3"
+                : "flex flex-col gap-2.5 sm:gap-3 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_410px] lg:items-stretch lg:gap-3.5 xl:grid-cols-[minmax(0,1fr)_452px]"
           }
         >
           {/* =================================================================
-              CHILD 1: CENTER LIVE PREVIEW + PLAYBACK TRANSPORT
+              AREA 1 (LEFT ~65%): LARGE LIVE CANVAS + PLAYBACK TRANSPORT
              ================================================================= */}
           <section
             aria-label="Caption preview and playback"
-            className={`order-1 flex min-w-0 flex-col lg:min-h-0 ${
-              viewMode === "editor" ? "lg:order-2" : ""
-            }`}
+            className="order-1 flex min-w-0 flex-col lg:order-1 lg:min-h-0"
           >
             <div
               className={`relative flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-ink/10 bg-[#0B0B0E] px-2.5 transition-[padding] duration-200 ${
@@ -2261,13 +2278,13 @@ export function ProjectCaptionEditor({
                     onClick={() => setAppearanceCollapsed((v) => !v)}
                     title={
                       appearanceCollapsed
-                        ? "Show Appearance panel"
-                        : "Collapse Appearance panel"
+                        ? "Show task panel"
+                        : "Collapse task panel for larger preview"
                     }
                     aria-label={
                       appearanceCollapsed
-                        ? "Show Appearance panel"
-                        : "Collapse Appearance panel"
+                        ? "Show task panel"
+                        : "Collapse task panel"
                     }
                     className={`hidden h-8 shrink-0 items-center gap-1 rounded-xl border px-2 text-xs font-medium transition lg:inline-flex ${
                       appearanceCollapsed
@@ -2281,7 +2298,7 @@ export function ProjectCaptionEditor({
                       <PanelRightClose className="h-3.5 w-3.5" />
                     )}
                     <span className="hidden xl:inline">
-                      {appearanceCollapsed ? "Style" : "Hide"}
+                      {appearanceCollapsed ? "Show panel" : "Hide panel"}
                     </span>
                   </button>
                 )}
@@ -2401,18 +2418,75 @@ export function ProjectCaptionEditor({
           )}
 
           {/* =================================================================
-              CHILD 2: LEFT COLUMN — TRANSCRIPT (With Follow-Playback + Resume)
+              CHILD 2: SINGLE RIGHT TASK PANEL (Desktop) / ACTIVE TAB (Mobile)
+              Switches cleanly between Captions, Style, and Timing while the
+              left Canvas stays mounted and untouched.
              ================================================================= */}
           {viewMode === "editor" && (
-            <section
-              id="editor-panel-captions"
-              role="tabpanel"
-              aria-labelledby="editor-tab-captions"
-              data-testid="panel-captions"
-              className={`cc-panel-enter order-3 min-w-0 flex-col lg:order-1 lg:min-h-0 ${
-                mobileTab === "captions" ? "flex" : "hidden lg:flex"
+            <div
+              data-testid="desktop-task-panel"
+              data-desktop-task={desktopTask}
+              className={`order-3 min-w-0 flex-col gap-2 lg:order-2 lg:min-h-0 ${
+                appearanceCollapsed ? "flex lg:hidden" : "flex"
               }`}
             >
+              {/* Desktop 3-Task Switcher */}
+              <div
+                role="tablist"
+                aria-label="Editor task"
+                data-testid="desktop-task-tabs"
+                className="hidden shrink-0 grid-cols-3 gap-1 rounded-xl border border-ink/10 bg-[#111215] p-1 lg:grid"
+              >
+                {(
+                  [
+                    { id: "captions", label: "Captions", count: cues.length },
+                    { id: "style", label: "Style", count: null },
+                    { id: "timing", label: "Timing", count: null },
+                  ] as const
+                ).map((tab) => {
+                  const isActive = desktopTask === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      id={`desktop-tab-${tab.id}`}
+                      aria-selected={isActive}
+                      data-testid={`desktop-task-${tab.id}`}
+                      onClick={() => selectDesktopTask(tab.id)}
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                        isActive
+                          ? "bg-accent text-page shadow-[0_1px_8px_rgba(199,255,61,0.18)]"
+                          : "text-ink-secondary hover:bg-page/60 hover:text-ink"
+                      }`}
+                    >
+                      <span>{tab.label}</span>
+                      {tab.count !== null && (
+                        <span
+                          className={`rounded px-1 py-0.2 font-mono text-[10px] tabular-nums ${
+                            isActive
+                              ? "bg-page/15 text-page"
+                              : "bg-page text-ink-muted"
+                          }`}
+                        >
+                          {tab.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* TASK 1: CAPTIONS / TRANSCRIPT */}
+              <section
+                id="editor-panel-captions"
+                role="tabpanel"
+                aria-labelledby="editor-tab-captions"
+                data-testid="panel-captions"
+                className={`cc-panel-enter min-w-0 flex-1 flex-col lg:min-h-0 ${
+                  mobileTab === "captions" ? "flex" : "hidden"
+                } ${desktopTask === "captions" ? "lg:flex" : "lg:hidden"}`}
+              >
               <div className="flex flex-col rounded-2xl border border-ink/10 bg-[#111215] p-3 lg:h-full lg:min-h-0">
                 {/* Transcript Header: Title, Visible Follow Playback Toggle, and Timeline Action */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
@@ -2454,7 +2528,13 @@ export function ProjectCaptionEditor({
                       type="button"
                       data-testid="open-timeline-btn"
                       aria-expanded={desktopTimelineDockOpen}
-                      onClick={() => setDesktopTimelineDockOpen((v) => !v)}
+                      onClick={() => {
+                        if (desktopTimelineDockOpen) {
+                          setDesktopTimelineDockOpen(false);
+                        } else {
+                          selectDesktopTask("timing");
+                        }
+                      }}
                       className={`hidden items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition lg:inline-flex ${
                         desktopTimelineDockOpen
                           ? "border-accent bg-accent text-page"
@@ -3216,38 +3296,260 @@ export function ProjectCaptionEditor({
                     : "Select a cue to seek and edit inline. Changes autosave automatically."}
                 </p>
               </div>
-            </section>
-          )}
+              </section>
 
-          {/* =================================================================
-              CHILD 3: RIGHT COLUMN — COMPACT PRESETS GALLERY & STYLE
-             ================================================================= */}
-          {viewMode === "editor" && (
-            <aside
-              id="editor-panel-style"
-              role="tabpanel"
-              aria-labelledby="editor-tab-style"
-              data-testid="panel-style"
-              className={`cc-panel-enter studio-scroll order-4 min-w-0 flex-col lg:order-3 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5 ${
-                mobileTab === "style"
-                  ? "flex"
-                  : appearanceCollapsed
-                    ? "hidden"
-                    : "hidden lg:flex"
-              }`}
-            >
-              <StudioStylePanel
-                style={style}
-                onUpdateStyle={updateStyle}
-                subtitle={isSampleMode ? "Local preview" : "Live preview"}
-                showSafeArea={showSafeArea}
-                onToggleSafeArea={setShowSafeArea}
-                enablePersonalPresets={!isSampleMode}
-                personalPresets={personalPresets}
-                onPersonalPresetsChange={setPersonalPresets}
-                sampleCaptionText={selectedCue?.text || activeCue?.text || ""}
-              />
-            </aside>
+              {/* TASK 2: STYLE & PRESETS */}
+              <aside
+                id="editor-panel-style"
+                role="tabpanel"
+                aria-labelledby="editor-tab-style"
+                data-testid="panel-style"
+                className={`cc-panel-enter studio-scroll min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto lg:pr-0.5 ${
+                  mobileTab === "style" ? "flex" : "hidden"
+                } ${desktopTask === "style" ? "lg:flex" : "lg:hidden"}`}
+              >
+                <StudioStylePanel
+                  style={style}
+                  onUpdateStyle={updateStyle}
+                  subtitle={isSampleMode ? "Local preview" : "Live preview"}
+                  showSafeArea={showSafeArea}
+                  onToggleSafeArea={setShowSafeArea}
+                  enablePersonalPresets={!isSampleMode}
+                  personalPresets={personalPresets}
+                  onPersonalPresetsChange={setPersonalPresets}
+                  sampleCaptionText={selectedCue?.text || activeCue?.text || ""}
+                />
+              </aside>
+
+              {/* TASK 3: TIMING CONTROLS (Desktop — paired with bottom waveform dock) */}
+              <section
+                id="editor-panel-timing"
+                role="tabpanel"
+                aria-labelledby="desktop-tab-timing"
+                data-testid="panel-timing"
+                className={`cc-panel-enter studio-scroll hidden min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto ${
+                  desktopTask === "timing" ? "lg:flex" : "lg:hidden"
+                }`}
+              >
+                <div className="flex flex-col gap-3 rounded-2xl border border-ink/10 bg-[#111215] p-3.5 lg:h-full">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-sm font-semibold tracking-tight text-ink">
+                        Cue timing
+                      </h2>
+                      <p className="text-[11px] text-ink-muted">
+                        Fine-tune start, end, split, or drag on the waveform below.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      data-testid="timing-dock-toggle"
+                      onClick={() => setDesktopTimelineDockOpen((v) => !v)}
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                        desktopTimelineDockOpen
+                          ? "border-accent/50 bg-accent-soft text-accent-hover"
+                          : "border-ink/15 bg-page text-ink-secondary hover:text-ink"
+                      }`}
+                    >
+                      <Clock className="h-3 w-3" />
+                      <span>{desktopTimelineDockOpen ? "Waveform open" : "Show waveform"}</span>
+                    </button>
+                  </div>
+
+                  {selectedCue ? (
+                    <>
+                      <div className="flex items-center justify-between gap-2 rounded-xl border border-ink/10 bg-page px-3 py-2">
+                        <span className="font-mono text-xs font-semibold text-accent-hover">
+                          Cue #{Math.max(1, effectiveSelectedIndex + 1)} of {cues.length}
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const prev = cues[effectiveSelectedIndex - 1];
+                              if (prev) handleSelectTimelineCue(prev.id, prev.start_ms);
+                            }}
+                            disabled={effectiveSelectedIndex <= 0}
+                            className="rounded-md border border-ink/12 bg-panel px-2 py-0.5 text-[11px] font-medium text-ink-secondary transition hover:text-ink disabled:opacity-40"
+                          >
+                            Prev
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void playSelectedCue()}
+                            className="rounded-md border border-accent/40 bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-hover transition hover:bg-accent hover:text-page"
+                          >
+                            Replay line
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = cues[effectiveSelectedIndex + 1];
+                              if (next) handleSelectTimelineCue(next.id, next.start_ms);
+                            }}
+                            disabled={effectiveSelectedIndex >= cues.length - 1}
+                            className="rounded-md border border-ink/12 bg-panel px-2 py-0.5 text-[11px] font-medium text-ink-secondary transition hover:text-ink disabled:opacity-40"
+                          >
+                            Next
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="timing-pane-cue-text"
+                          className="block text-[11px] font-medium text-ink-secondary"
+                        >
+                          Selected line
+                        </label>
+                        <textarea
+                          id="timing-pane-cue-text"
+                          rows={2}
+                          value={selectedCue.text}
+                          onChange={(e) => updateCueText(selectedCue.id, e.target.value)}
+                          className="w-full resize-none rounded-xl border border-ink/12 bg-page px-3 py-2 text-xs leading-relaxed text-ink focus:border-accent focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="rounded-xl border border-ink/10 bg-page p-2.5">
+                          <div className="flex items-center justify-between text-[11px] text-ink-muted">
+                            <span>Start (sec)</span>
+                            <span className="font-mono text-[10px]">
+                              {formatMsClock(selectedCue.start_ms)}
+                            </span>
+                          </div>
+                          <div className="mt-1.5 flex items-center gap-1">
+                            <button
+                              type="button"
+                              aria-label="Nudge start 100ms earlier"
+                              onClick={() =>
+                                updateCueTiming(
+                                  selectedCue.id,
+                                  "start_ms",
+                                  (Math.max(0, selectedCue.start_ms - 100) / 1000).toFixed(2)
+                                )
+                              }
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-ink/12 bg-panel font-mono text-xs text-ink-secondary hover:text-ink"
+                            >
+                              −
+                            </button>
+                            <input
+                              type="number"
+                              step="0.05"
+                              min="0"
+                              max={(clipDurationMs / 1000).toFixed(2)}
+                              aria-label="Timing panel start seconds"
+                              value={(selectedCue.start_ms / 1000).toFixed(2)}
+                              onChange={(e) =>
+                                updateCueTiming(selectedCue.id, "start_ms", e.target.value)
+                              }
+                              className="min-w-0 flex-1 bg-transparent text-center font-mono text-xs tabular-nums text-ink focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              aria-label="Nudge start 100ms later"
+                              onClick={() =>
+                                updateCueTiming(
+                                  selectedCue.id,
+                                  "start_ms",
+                                  ((selectedCue.start_ms + 100) / 1000).toFixed(2)
+                                )
+                              }
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-ink/12 bg-panel font-mono text-xs text-ink-secondary hover:text-ink"
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="rounded-xl border border-ink/10 bg-page p-2.5">
+                          <div className="flex items-center justify-between text-[11px] text-ink-muted">
+                            <span>End (sec)</span>
+                            <span className="font-mono text-[10px]">
+                              {formatMsClock(selectedCue.end_ms)}
+                            </span>
+                          </div>
+                          <div className="mt-1.5 flex items-center gap-1">
+                            <button
+                              type="button"
+                              aria-label="Nudge end 100ms earlier"
+                              onClick={() =>
+                                updateCueTiming(
+                                  selectedCue.id,
+                                  "end_ms",
+                                  (Math.max(0, selectedCue.end_ms - 100) / 1000).toFixed(2)
+                                )
+                              }
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-ink/12 bg-panel font-mono text-xs text-ink-secondary hover:text-ink"
+                            >
+                              −
+                            </button>
+                            <input
+                              type="number"
+                              step="0.05"
+                              min="0"
+                              max={(clipDurationMs / 1000).toFixed(2)}
+                              aria-label="Timing panel end seconds"
+                              value={(selectedCue.end_ms / 1000).toFixed(2)}
+                              onChange={(e) =>
+                                updateCueTiming(selectedCue.id, "end_ms", e.target.value)
+                              }
+                              className="min-w-0 flex-1 bg-transparent text-center font-mono text-xs tabular-nums text-ink focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              aria-label="Nudge end 100ms later"
+                              onClick={() =>
+                                updateCueTiming(
+                                  selectedCue.id,
+                                  "end_ms",
+                                  ((selectedCue.end_ms + 100) / 1000).toFixed(2)
+                                )
+                              }
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-ink/12 bg-panel font-mono text-xs text-ink-secondary hover:text-ink"
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleSplitAtPlayhead}
+                          disabled={!canSplitAtPlayhead}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-ink/12 bg-page px-3 py-2 text-xs font-medium text-ink transition hover:border-ink/25 disabled:opacity-40"
+                        >
+                          Split at playhead
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleMergeSelectedWithNext}
+                          disabled={!canMergeSelected}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-ink/12 bg-page px-3 py-2 text-xs font-medium text-ink transition hover:border-ink/25 disabled:opacity-40"
+                        >
+                          Merge with next
+                        </button>
+                      </div>
+
+                      <p className="mt-auto text-[11px] text-ink-muted">
+                        Duration:{" "}
+                        <span className="font-mono text-ink-secondary">
+                          {((selectedCue.end_ms - selectedCue.start_ms) / 1000).toFixed(2)}s
+                        </span>{" "}
+                        · Drag cue edges on the waveform below for visual alignment.
+                      </p>
+                    </>
+                  ) : (
+                    <p className="rounded-xl border border-ink/10 bg-page p-3 text-xs text-ink-muted">
+                      Select a caption cue on the waveform or in Captions to adjust its timing.
+                    </p>
+                  )}
+                </div>
+              </section>
+            </div>
           )}
 
           {/* =================================================================
