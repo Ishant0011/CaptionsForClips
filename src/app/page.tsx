@@ -94,10 +94,10 @@ export default async function HomePage() {
         {/* 1. CENTERED CINEMATIC HERO + WIDE FILM COMPOSITION */}
         <section
           data-testid="home-open-hero"
-          className="relative bg-gradient-to-b from-[#070709] via-[#09090B] to-[#09090B] pb-8 pt-4 sm:pb-10 sm:pt-5 lg:pb-10 lg:pt-6"
+          className="relative overflow-x-clip bg-gradient-to-b from-[#070709] via-[#09090B] to-[#09090B] pb-8 pt-4 sm:pb-10 sm:pt-5 lg:pb-12 lg:pt-6"
         >
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-3xl text-center">
+            <div className="relative z-30 mx-auto max-w-3xl text-center">
               <h1 className="text-[2rem] font-extrabold leading-[1.04] tracking-[-0.035em] text-[#F5F5F3] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.02]">
                 Add captions that move with every word.
               </h1>
@@ -112,7 +112,7 @@ export default async function HomePage() {
               <HomeHeroActions isSignedIn={isSignedIn} />
             </div>
 
-            <div className="mt-4 sm:mt-5 lg:mt-6">
+            <div className="relative z-10 mt-4 sm:mt-5 lg:mt-6">
               <HomeHeroPlayer />
             </div>
           </div>
@@ -408,24 +408,40 @@ export default async function HomePage() {
           data-testid="home-final-cta"
           className="relative overflow-hidden border-t border-[#2B2C31] bg-[#09090B] py-12 lg:py-16"
         >
-          {/* Distinct recognizable captioned still softly framed around the centered text */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 mx-auto hidden max-w-[1200px] items-center justify-end px-6 opacity-60 lg:flex"
+          {/* Isolated decorative closing layer: quieter hero backlight + lit recognizable subject */}
+          <MotionReveal
+            variant="scale"
+            className="pointer-events-none absolute inset-0 overflow-hidden"
           >
-            <div className="relative h-[280px] w-[360px] overflow-hidden rounded-3xl border border-[#2B2C31] shadow-2xl">
-              <Image
-                src="/home/use-case-product.jpg"
-                alt=""
-                fill
-                sizes="360px"
-                className="object-cover brightness-105"
+            <div
+              aria-hidden="true"
+              data-testid="closing-decorative-layer"
+              className="pointer-events-none absolute inset-0"
+            >
+              {/* Quieter version of the hero lime-and-charcoal backlight behind the closing imagery */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(ellipse 56% 74% at 68% 52%, rgba(221, 247, 106, 0.11) 0%, rgba(44, 48, 40, 0.24) 40%, rgba(9, 9, 11, 0) 76%)",
+                }}
               />
+              <div className="mx-auto hidden h-full max-w-[1200px] items-center justify-end px-6 opacity-80 lg:flex">
+                <div className="relative h-[280px] w-[360px] overflow-hidden rounded-3xl border border-[#2B2C31] shadow-2xl">
+                  <Image
+                    src="/home/use-case-product.jpg"
+                    alt=""
+                    fill
+                    sizes="360px"
+                    className="object-cover object-[50%_20%] brightness-110"
+                  />
+                </div>
+              </div>
             </div>
-          </div>
+          </MotionReveal>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_52%_85%_at_50%_50%,rgba(9,9,11,0.96)_0%,rgba(9,9,11,0.78)_58%,rgba(7,7,9,0.28)_100%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_48%_88%_at_50%_50%,rgba(9,9,11,0.96)_0%,rgba(9,9,11,0.76)_56%,rgba(7,7,9,0.20)_100%)]"
           />
 
           <div className="relative z-10 mx-auto max-w-2xl px-4 text-center sm:px-6">

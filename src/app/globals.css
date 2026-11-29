@@ -373,6 +373,53 @@ details[open] > .cc-details-body {
   animation: cc-fade-up var(--motion-fast) var(--ease-cinema) both;
 }
 
+@keyframes cc-hero-backlight-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cc-hero-frame-in {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.cc-hero-backlight {
+  animation: cc-hero-backlight-in 760ms var(--ease-cinema) 70ms both;
+}
+
+.cc-hero-frame {
+  animation: cc-hero-frame-in 620ms var(--ease-cinema) 140ms both;
+}
+
+.cc-hero-rule-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 14%,
+    black 86%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 14%,
+    black 86%,
+    transparent 100%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -387,7 +434,9 @@ details[open] > .cc-details-body {
   .cc-hero-line-3,
   .cc-hero-sub,
   .cc-hero-actions,
-  .cc-hero-stage {
+  .cc-hero-stage,
+  .cc-hero-backlight,
+  .cc-hero-frame {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;

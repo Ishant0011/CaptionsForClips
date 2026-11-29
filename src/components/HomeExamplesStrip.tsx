@@ -11,6 +11,7 @@ interface StyleExampleItem {
   subtitle: string;
   assetKind: string;
   poster: string;
+  posterPosition?: string;
   videoSrc: string;
   sampleCaption: {
     variant: "lime-pill" | "bold-caps" | "editorial-bar";
@@ -23,16 +24,17 @@ interface StyleExampleItem {
 const STYLE_EXAMPLES: StyleExampleItem[] = [
   {
     id: "stream",
-    title: "Stream reaction",
-    subtitle: "Word-timed emphasis lands right on the payoff.",
+    title: "Podcast highlight",
+    subtitle: "Word-timed emphasis lands right on the punchline.",
     assetKind: "Animated style preview",
-    poster: "/home/use-case-product.jpg",
-    videoSrc: "/home/clip-product.mp4",
+    poster: "/home/use-case-podcast.jpg",
+    posterPosition: "object-[50%_22%]",
+    videoSrc: "/home/clip-podcast.mp4",
     sampleCaption: {
       variant: "lime-pill",
-      before: "NO WAY THAT",
-      active: "ACTUALLY",
-      after: "WORKED.",
+      before: "WAIT UNTIL YOU",
+      active: "HEAR",
+      after: "THIS PART.",
     },
   },
   {
@@ -41,6 +43,7 @@ const STYLE_EXAMPLES: StyleExampleItem[] = [
     subtitle: "High-contrast display type stays sharp over busy motion.",
     assetKind: "Animated style preview",
     poster: "/home/use-case-reels.jpg",
+    posterPosition: "object-[50%_20%]",
     videoSrc: "/home/clip-street.mp4",
     sampleCaption: {
       variant: "bold-caps",
@@ -55,6 +58,7 @@ const STYLE_EXAMPLES: StyleExampleItem[] = [
     subtitle: "Clear lower-third steps make sense with sound off.",
     assetKind: "Animated style preview",
     poster: "/home/use-case-tutorial.jpg",
+    posterPosition: "object-center",
     videoSrc: "/home/clip-tutorial.mp4",
     sampleCaption: {
       variant: "editorial-bar",
@@ -131,7 +135,7 @@ export function HomeExamplesStrip() {
             alt={item.title}
             fill
             sizes={isLead ? "(max-width: 1024px) 100vw, 60vw" : "(max-width: 1024px) 100vw, 38vw"}
-            className="object-cover brightness-105 transition duration-300 group-hover:scale-[1.03]"
+            className={`object-cover brightness-105 transition duration-300 group-hover:scale-[1.03] ${item.posterPosition ?? "object-center"}`}
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/85 via-[#070709]/10 to-transparent" />
 
@@ -200,9 +204,20 @@ export function HomeExamplesStrip() {
   };
 
   return (
-    <div data-testid="home-examples-strip" className="mt-7">
+    <div data-testid="home-examples-strip" className="relative mt-7">
+      {/* Quiet framing echo behind the examples grid — isolated decorative layer */}
+      <div
+        aria-hidden="true"
+        data-testid="examples-decorative-layer"
+        className="pointer-events-none absolute -inset-x-3 -inset-y-3 -z-10 hidden overflow-hidden lg:block"
+      >
+        <div className="cc-hero-rule-mask absolute inset-x-0 top-0 h-px bg-[#F5F5F3]/[0.08]" />
+        <span className="absolute left-0 top-0 h-3.5 w-3.5 border-l border-t border-[#DDF76A]/25" />
+        <span className="absolute bottom-0 right-0 h-3.5 w-3.5 border-b border-r border-[#F5F5F3]/15" />
+      </div>
+
       {/* Editorial arrangement: 1 strong lead example + 2 supporting examples on desktop */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-6">
+      <div className="relative z-10 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-6">
         <div>{renderCard(leadItem, true)}</div>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1">
           {supportingItems.map((item) => renderCard(item, false))}
