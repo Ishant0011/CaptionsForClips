@@ -34,7 +34,14 @@ export type CaptionFontId =
   | "archivo-black"
   | "playfair-display"
   | "space-mono"
-  | "dm-serif";
+  | "dm-serif"
+  | "barlow-condensed"
+  | "dm-sans"
+  | "outfit"
+  | "instrument-serif"
+  | "hind"
+  | "mukta"
+  | "tiro-devanagari-hindi";
 export type CaptionCasing = "original" | "uppercase" | "lowercase";
 export type CaptionShadowStrength = "none" | "soft" | "strong";
 export type CaptionEmphasisMode =
@@ -158,6 +165,13 @@ const FONT_ASS_MAP: Record<CaptionFontId, string> = {
   "playfair-display": "Playfair Display",
   "space-mono": "Space Mono",
   "dm-serif": "DM Serif Display",
+  "barlow-condensed": "Barlow Condensed",
+  "dm-sans": "DM Sans",
+  outfit: "Outfit",
+  "instrument-serif": "Instrument Serif",
+  hind: "Hind",
+  mukta: "Mukta",
+  "tiro-devanagari-hindi": "Tiro Devanagari Hindi",
 };
 
 const ACCENT_PALETTE: Record<

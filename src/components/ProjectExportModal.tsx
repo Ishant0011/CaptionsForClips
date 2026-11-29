@@ -39,6 +39,7 @@ interface ProjectExportModalProps {
   loadingList: boolean;
   onJobsUpdated: (nextJobs: ExportJobRow[]) => void;
   onRefreshJobs: () => Promise<void>;
+  initialTier?: ExportResolutionTier | null;
 }
 
 function StatusBadge({
@@ -142,6 +143,7 @@ export function ProjectExportModal({
   loadingList,
   onJobsUpdated,
   onRefreshJobs,
+  initialTier = null,
 }: ProjectExportModalProps) {
   const resolutionOptions = useMemo(
     () =>
@@ -191,8 +193,14 @@ export function ProjectExportModal({
   useEffect(() => {
     if (!open) return;
     setError(null);
+    if (
+      initialTier &&
+      resolutionOptions.some((o) => o.tier === initialTier && o.enabled)
+    ) {
+      setSelectedTier(initialTier);
+    }
     void onRefreshJobs();
-  }, [open, onRefreshJobs]);
+  }, [open, initialTier, resolutionOptions, onRefreshJobs]);
 
   // Tick every 2s while open and any job is queued so long-queue wait notice updates accurately
   const hasQueuedJob = useMemo(

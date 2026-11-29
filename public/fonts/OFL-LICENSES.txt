@@ -21,3 +21,10 @@ fonts licensed under the SIL Open Font License, Version 1.1
 - Oswald-Bold.ttf: Oswald (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/oswald
 - ArchivoBlack-Regular.ttf: Archivo Black (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/archivoblack
 - PlayfairDisplay-Bold.ttf: Playfair Display (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/playfairdisplay
+- BarlowCondensed-Bold.ttf: Barlow Condensed (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/barlowcondensed
+- DMSans-Bold.ttf: DM Sans (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/dmsans
+- Outfit-Bold.ttf: Outfit (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/outfit
+- InstrumentSerif-Regular.ttf: Instrument Serif (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/instrumentserif
+- Hind-Bold.ttf: Hind (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/hind
+- Mukta-Bold.ttf: Mukta (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/mukta
+- TiroDevanagariHindi-Regular.ttf: Tiro Devanagari Hindi (SIL Open Font License 1.1) — https://github.com/google/fonts/tree/main/ofl/tirodevanagarihindi

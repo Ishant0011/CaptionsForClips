@@ -81,6 +81,62 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/fonts/BarlowCondensed-Bold.ttf") format("truetype");
+  font-weight: 500 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/DMSans-Bold.ttf") format("truetype");
+  font-weight: 500 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Outfit";
+  src: url("/fonts/Outfit-Bold.ttf") format("truetype");
+  font-weight: 500 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/InstrumentSerif-Regular.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Hind";
+  src: url("/fonts/Hind-Bold.ttf") format("truetype");
+  font-weight: 500 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mukta";
+  src: url("/fonts/Mukta-Bold.ttf") format("truetype");
+  font-weight: 500 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Tiro Devanagari Hindi";
+  src: url("/fonts/TiroDevanagariHindi-Regular.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg-page: #09090b;
   --bg-deep: #070709;
@@ -417,8 +473,31 @@ details[open] > .cc-details-body {
   }
 }
 
+@keyframes cc-ribbon-sweep {
+  0% {
+    stroke-dashoffset: 620;
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  78% {
+    opacity: 0.72;
+  }
+  100% {
+    stroke-dashoffset: -240;
+    opacity: 0;
+  }
+}
+
 .cc-ribbon-enter {
   animation: cc-ribbon-settle 720ms var(--ease-cinema) 40ms both;
+}
+
+.cc-ribbon-sweep {
+  stroke-dasharray: 165 620;
+  stroke-dashoffset: 620;
+  animation: cc-ribbon-sweep 1100ms var(--ease-cinema) 220ms 1 both;
 }
 
 .cc-fragments-enter {
@@ -473,6 +552,11 @@ details[open] > .cc-details-body {
     transform: none !important;
     clip-path: none !important;
     transition: none !important;
+    animation: none !important;
+  }
+
+  .cc-ribbon-sweep {
+    opacity: 0 !important;
     animation: none !important;
   }
 

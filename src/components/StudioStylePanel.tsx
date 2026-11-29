@@ -52,6 +52,7 @@ interface StudioStylePanelProps {
   onPersonalPresetsChange?: (next: SavedCaptionPresetRow[]) => void;
   enablePersonalPresets?: boolean;
   defaultTab?: StylePanelSubtab;
+  sampleCaptionText?: string;
 }
 
 const FONT_SIZE_OPTIONS: Array<{ id: CaptionFontSize; label: string }> = [
@@ -123,7 +124,7 @@ function isMatchingStyle(
 
 function LivePresetSwatch({ style }: { style: Partial<CaptionStyleConfig> }) {
   const layout = computeCaptionLayout(style);
-  const isDevanagari = layout.fontFamily === "noto-devanagari";
+  const isDevanagari = Boolean(CAPTION_FONTS[layout.fontFamily]?.supportsDevanagari);
   const w1 = isDevanagari ? "हर" : applyCaptionCasing("Keep", layout.casing);
   const w2 = isDevanagari ? "शब्द" : applyCaptionCasing("your", layout.casing);
   const w3 = isDevanagari ? "साफ़" : applyCaptionCasing("style", layout.casing);
@@ -263,6 +264,7 @@ export function StudioStylePanel({
   onPersonalPresetsChange,
   enablePersonalPresets = false,
   defaultTab = "presets",
+  sampleCaptionText = "",
 }: StudioStylePanelProps) {
   const layout = computeCaptionLayout(style);
   const positionPercent =
@@ -317,9 +319,17 @@ export function StudioStylePanel({
       (f) =>
         f.label.toLowerCase().includes(q) ||
         f.category.toLowerCase().includes(q) ||
-        f.id.toLowerCase().includes(q)
+        f.id.toLowerCase().includes(q) ||
+        (f.supportsDevanagari &&
+          ("devanagari".includes(q) || "hindi".includes(q) || q.includes("देव")))
     );
   }, [fontSearch]);
+
+  const liveCaptionSnippet = useMemo(() => {
+    const cleaned = sampleCaptionText.replace(/\s+/g, " ").trim();
+    if (!cleaned) return "";
+    return cleaned.length > 28 ? `${cleaned.slice(0, 27)}…` : cleaned;
+  }, [sampleCaptionText]);
 
   const activeFontDesc = CAPTION_FONTS[layout.fontFamily];
   const isCustomLibraryFont = !QUICK_PICK_FONT_IDS.includes(layout.fontFamily);
@@ -848,9 +858,9 @@ export function StudioStylePanel({
                     style={{ fontFamily: font.cssFamily }}
                     className="mt-0.5 block truncate text-[10px] opacity-75"
                   >
-                    {font.id === "noto-devanagari"
+                    {font.supportsDevanagari
                       ? "नमस्ते · Aa Bb"
-                      : "Make words land"}
+                      : liveCaptionSnippet || "Make words land"}
                   </span>
                 </button>
               );
@@ -902,7 +912,7 @@ export function StudioStylePanel({
                     data-testid="style-font-search-input"
                     value={fontSearch}
                     onChange={(e) => setFontSearch(e.target.value)}
-                    placeholder="Search all 10 fonts..."
+                    placeholder={`Search all ${CAPTION_FONT_LIST.length} fonts or "Devanagari"...`}
                     aria-label="Search caption fonts"
                     className="min-w-0 flex-1 bg-transparent text-xs text-ink placeholder:text-ink-muted focus:outline-none"
                   />
@@ -949,14 +959,26 @@ export function StudioStylePanel({
                           }`}
                         >
                           <span className="min-w-0 flex-1">
+                            <span className="flex items-center gap-1.5">
+                              <span
+                                style={{ fontFamily: font.cssFamily }}
+                                className="truncate text-sm font-bold"
+                              >
+                                {font.label}
+                              </span>
+                              {font.supportsDevanagari && (
+                                <span className="shrink-0 rounded bg-accent-soft px-1.5 py-0.5 text-[9px] font-semibold text-accent-hover">
+                                  Devanagari
+                                </span>
+                              )}
+                            </span>
                             <span
                               style={{ fontFamily: font.cssFamily }}
-                              className="block truncate text-sm font-bold"
+                              className="mt-0.5 block truncate text-[10px] text-ink-muted"
                             >
-                              {font.label}
-                            </span>
-                            <span className="block truncate text-[10px] text-ink-muted">
-                              {font.category}
+                              {font.supportsDevanagari
+                                ? `${font.category} · नमस्ते`
+                                : liveCaptionSnippet || font.category}
                             </span>
                           </span>
                           {selected && (

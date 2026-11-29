@@ -23,11 +23,14 @@ import {
   LocateFixed,
   Maximize2,
   Minimize2,
+  PanelRightClose,
+  PanelRightOpen,
   Pause,
   Pencil,
   Play,
   Redo2,
   RefreshCw,
+  RotateCcw,
   Search,
   Sparkles,
   Undo2,
@@ -64,6 +67,7 @@ import type { GeminiCueUpdate } from "@/lib/gemini";
 import {
   formatResolutionTierLabel,
   type ExportJobRow,
+  type ExportResolutionTier,
 } from "@/lib/exports";
 import { consumeStudioHandoff } from "@/lib/home-studio-handoff";
 import { recordLastOpenedProject } from "@/lib/projects-prefs";
@@ -191,6 +195,9 @@ export function ProjectCaptionEditor({
   const [showCaptionsOverlay, setShowCaptionsOverlay] = useState(true);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [previewExpanded, setPreviewExpanded] = useState(false);
+  const [appearanceCollapsed, setAppearanceCollapsed] = useState(false);
+  const [replaceOpen, setReplaceOpen] = useState(false);
+  const [replaceQuery, setReplaceQuery] = useState("");
 
   // Explicit per-cue disclosures in Transcript (Edit words & exact Timing)
   const [expandedWordCueIds, setExpandedWordCueIds] = useState<
@@ -212,6 +219,8 @@ export function ProjectCaptionEditor({
     initialRevisionId
   );
   const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [exportModalInitialTier, setExportModalInitialTier] =
+    useState<ExportResolutionTier | null>(null);
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const [exportJobs, setExportJobs] = useState<ExportJobRow[]>([]);
   const [loadingExports, setLoadingExports] = useState(false);
@@ -1032,9 +1041,138 @@ export function ProjectCaptionEditor({
     setEditingWord(null);
   }, [editingWord, recordUndoSnapshot, scheduleAutosave, suspendFollowPlayback]);
 
-  // Keyboard shortcuts safely scoped around active typing
+  // Unicode-safe literal Find & Replace preview (handles repeated words, punctuation, and Hindi Devanagari)
+  const replacePreview = useMemo(() => {
+    const needle = searchQuery;
+    if (!needle) return { affectedCues: 0, totalMatches: 0, sampleAfter: "" };
+    let affectedCues = 0;
+    let totalMatches = 0;
+    let sampleAfter = "";
+    const lowerNeedle = needle.toLocaleLowerCase();
+    for (const cue of cues) {
+      const lowerText = cue.text.toLocaleLowerCase();
+      let idx = 0;
+      let count = 0;
+      while (lowerNeedle.length > 0) {
+        const found = lowerText.indexOf(lowerNeedle, idx);
+        if (found === -1) break;
+        count++;
+        idx = found + lowerNeedle.length;
+      }
+      if (count > 0) {
+        affectedCues++;
+        totalMatches += count;
+        if (!sampleAfter) {
+          // Case-preserving Unicode-safe literal replacement preview
+          let out = "";
+          let pos = 0;
+          while (true) {
+            const found = lowerText.indexOf(lowerNeedle, pos);
+            if (found === -1) {
+              out += cue.text.slice(pos);
+              break;
+            }
+            out += cue.text.slice(pos, found) + replaceQuery;
+            pos = found + needle.length;
+          }
+          sampleAfter = out;
+        }
+      }
+    }
+    return { affectedCues, totalMatches, sampleAfter };
+  }, [cues, searchQuery, replaceQuery]);
+
+  const handleReplaceAll = useCallback(() => {
+    const needle = searchQuery;
+    if (!needle || replacePreview.affectedCues === 0) return;
+    if (editingWord) {
+      commitInlineWordEdit();
+    }
+    suspendFollowPlayback();
+    const lowerNeedle = needle.toLocaleLowerCase();
+    let changedCues = 0;
+    const nextCues = latestCuesRef.current.map((cue) => {
+      const lowerText = cue.text.toLocaleLowerCase();
+      if (!lowerText.includes(lowerNeedle)) return cue;
+      let out = "";
+      let pos = 0;
+      while (true) {
+        const found = lowerText.indexOf(lowerNeedle, pos);
+        if (found === -1) {
+          out += cue.text.slice(pos);
+          break;
+        }
+        out += cue.text.slice(pos, found) + replaceQuery;
+        pos = found + needle.length;
+      }
+      if (out === cue.text) return cue;
+      changedCues++;
+      const reconciled = reconcileCueWords(
+        cue,
+        out,
+        cue.start_ms,
+        cue.end_ms
+      );
+      return {
+        ...cue,
+        text: out,
+        words: reconciled.words,
+        timing_mode: reconciled.timing_mode,
+      };
+    });
+    if (changedCues === 0) return;
+    recordUndoSnapshot({
+      cues: latestCuesRef.current,
+      style: latestStyleRef.current,
+    });
+    latestCuesRef.current = nextCues;
+    setCues(nextCues);
+    scheduleAutosave();
+    flashNotice(
+      `Replaced ${replacePreview.totalMatches} match${replacePreview.totalMatches === 1 ? "" : "es"} across ${changedCues} cue${changedCues === 1 ? "" : "s"}`
+    );
+  }, [
+    commitInlineWordEdit,
+    editingWord,
+    flashNotice,
+    recordUndoSnapshot,
+    replacePreview.affectedCues,
+    replacePreview.totalMatches,
+    replaceQuery,
+    scheduleAutosave,
+    searchQuery,
+    suspendFollowPlayback,
+  ]);
+
+  const selectAdjacentCue = useCallback(
+    (delta: -1 | 1) => {
+      if (editingWord) {
+        commitInlineWordEdit();
+      }
+      const list = latestCuesRef.current;
+      if (list.length === 0) return;
+      const curIdx = list.findIndex((c) => c.id === selectedCue?.id);
+      const baseIdx = curIdx >= 0 ? curIdx : 0;
+      const nextIdx = Math.max(0, Math.min(list.length - 1, baseIdx + delta));
+      const target = list[nextIdx];
+      if (!target) return;
+      setSelectedCueId(target.id);
+      seekToMs(target.start_ms, true);
+      scrollTranscriptPaneToCue(target.id);
+    },
+    [
+      commitInlineWordEdit,
+      editingWord,
+      scrollTranscriptPaneToCue,
+      seekToMs,
+      selectedCue?.id,
+    ]
+  );
+
+  // Keyboard shortcuts safely scoped around active typing and IME / Hindi composition
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       const target = event.target as HTMLElement | null;
       const isSearchField = target === searchInputRef.current;
       const isMod = event.ctrlKey || event.metaKey;
@@ -1565,7 +1703,13 @@ export function ProjectCaptionEditor({
                     type="button"
                     data-testid="header-export-status-pill"
                     data-export-status={latestBannerExportJob.status}
-                    onClick={() => setExportModalOpen(true)}
+                    onClick={() => {
+                      setExportModalInitialTier(
+                        (latestBannerExportJob.resolution_tier as ExportResolutionTier | null) ??
+                          null
+                      );
+                      setExportModalOpen(true);
+                    }}
                     className={`hidden items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition md:inline-flex ${
                       latestBannerExportJob.status === "ready"
                         ? "border-accent/45 bg-accent-soft text-accent-hover hover:bg-accent hover:text-page"
@@ -1604,7 +1748,10 @@ export function ProjectCaptionEditor({
                 <button
                   type="button"
                   data-testid="open-export-btn"
-                  onClick={() => setExportModalOpen(true)}
+                  onClick={() => {
+                    setExportModalInitialTier(null);
+                    setExportModalOpen(true);
+                  }}
                   className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-xs font-semibold text-page transition hover:bg-accent-hover sm:gap-1.5 sm:px-3.5 sm:py-1.5"
                 >
                   <Download className="h-3.5 w-3.5" />
@@ -1771,12 +1918,15 @@ export function ProjectCaptionEditor({
           </div>
         )}
 
-        {/* Persistent 3-Column Workspace Grid */}
+        {/* Persistent 3-Column Workspace Grid (or 2-Column when Appearance is collapsed on desktop) */}
         <div
+          data-appearance-collapsed={appearanceCollapsed ? "true" : "false"}
           className={
             viewMode === "timeline"
               ? "flex flex-col gap-3"
-              : "flex flex-col gap-2.5 sm:gap-3.5 lg:grid lg:grid-cols-[324px_minmax(0,1fr)_336px] lg:items-start lg:gap-4 xl:grid-cols-[352px_minmax(0,1fr)_364px] xl:gap-5"
+              : appearanceCollapsed
+                ? "flex flex-col gap-2.5 sm:gap-3.5 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-4 xl:grid-cols-[364px_minmax(0,1fr)] xl:gap-5"
+                : "flex flex-col gap-2.5 sm:gap-3.5 lg:grid lg:grid-cols-[324px_minmax(0,1fr)_336px] lg:items-start lg:gap-4 xl:grid-cols-[352px_minmax(0,1fr)_364px] xl:gap-5"
           }
         >
           {/* =================================================================
@@ -2063,6 +2213,65 @@ export function ProjectCaptionEditor({
                   <span className="hidden xl:inline">CC</span>
                 </button>
 
+                {/* Preview Safe Area Toggle */}
+                <button
+                  type="button"
+                  data-testid="toggle-safe-area-btn"
+                  aria-pressed={showSafeArea}
+                  onClick={() => setShowSafeArea((v) => !v)}
+                  title={
+                    showSafeArea
+                      ? "Hide safe area guides"
+                      : "Show safe area guides"
+                  }
+                  aria-label={
+                    showSafeArea
+                      ? "Hide safe area guides"
+                      : "Show safe area guides"
+                  }
+                  className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border px-2 text-xs font-medium transition ${
+                    showSafeArea
+                      ? "border-accent/50 bg-accent-soft text-accent-hover"
+                      : "border-ink/10 bg-page text-ink-secondary hover:border-ink/25 hover:text-ink"
+                  }`}
+                >
+                  <Frame className="h-3.5 w-3.5" />
+                  <span className="hidden 2xl:inline">Safe area</span>
+                </button>
+
+                {viewMode === "editor" && (
+                  <button
+                    type="button"
+                    data-testid="toggle-appearance-panel-btn"
+                    aria-expanded={!appearanceCollapsed}
+                    onClick={() => setAppearanceCollapsed((v) => !v)}
+                    title={
+                      appearanceCollapsed
+                        ? "Show Appearance panel"
+                        : "Collapse Appearance panel"
+                    }
+                    aria-label={
+                      appearanceCollapsed
+                        ? "Show Appearance panel"
+                        : "Collapse Appearance panel"
+                    }
+                    className={`hidden h-8 shrink-0 items-center gap-1 rounded-xl border px-2 text-xs font-medium transition lg:inline-flex ${
+                      appearanceCollapsed
+                        ? "border-accent/50 bg-accent-soft text-accent-hover"
+                        : "border-ink/10 bg-page text-ink-secondary hover:border-ink/25 hover:text-ink"
+                    }`}
+                  >
+                    {appearanceCollapsed ? (
+                      <PanelRightOpen className="h-3.5 w-3.5" />
+                    ) : (
+                      <PanelRightClose className="h-3.5 w-3.5" />
+                    )}
+                    <span className="hidden xl:inline">
+                      {appearanceCollapsed ? "Style" : "Hide"}
+                    </span>
+                  </button>
+                )}
+
                 {viewMode === "editor" && (
                   <button
                     type="button"
@@ -2326,7 +2535,143 @@ export function ProjectCaptionEditor({
                       </button>
                     </div>
                   )}
+
+                  <button
+                    type="button"
+                    data-testid="toggle-find-replace-btn"
+                    aria-expanded={replaceOpen}
+                    onClick={() => {
+                      setReplaceOpen((v) => !v);
+                      suspendFollowPlayback();
+                    }}
+                    title="Find and replace across cues"
+                    className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold transition ${
+                      replaceOpen
+                        ? "border-accent/55 bg-accent-soft text-accent-hover"
+                        : "border-ink/10 bg-panel text-ink-secondary hover:border-ink/25 hover:text-ink"
+                    }`}
+                  >
+                    Replace
+                  </button>
                 </div>
+
+                {/* Unicode-safe Find & Replace Drawer (single undoable action) */}
+                {replaceOpen && (
+                  <div
+                    data-testid="find-replace-drawer"
+                    className="mt-2 space-y-2 rounded-xl border border-ink/12 bg-page p-2.5"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        data-testid="replace-input"
+                        value={replaceQuery}
+                        onChange={(e) => setReplaceQuery(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                            e.preventDefault();
+                            handleReplaceAll();
+                          }
+                        }}
+                        placeholder="Replace with..."
+                        aria-label="Replacement text"
+                        className="min-w-0 flex-1 rounded-lg border border-ink/12 bg-panel px-2.5 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        data-testid="replace-all-btn"
+                        disabled={
+                          !searchQuery || replacePreview.affectedCues === 0
+                        }
+                        onClick={handleReplaceAll}
+                        className="shrink-0 rounded-lg bg-accent px-2.5 py-1.5 text-[11px] font-semibold text-page transition hover:bg-accent-hover disabled:opacity-40"
+                      >
+                        Replace all
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-ink-secondary">
+                      <span data-testid="replace-preview-count">
+                        {!searchQuery
+                          ? "Enter text in Search above to preview replacements."
+                          : replacePreview.affectedCues === 0
+                            ? "0 cues match."
+                            : `${replacePreview.totalMatches} match${replacePreview.totalMatches === 1 ? "" : "es"} in ${replacePreview.affectedCues} cue${replacePreview.affectedCues === 1 ? "" : "s"}`}
+                      </span>
+                      {replacePreview.sampleAfter && (
+                        <span
+                          data-testid="replace-preview-sample"
+                          className="max-w-full truncate font-mono text-[10px] text-ink-muted"
+                          title={replacePreview.sampleAfter}
+                        >
+                          Preview: {replacePreview.sampleAfter}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Compact Caption Review Bar: Prev, Replay line, Next, Undo */}
+                {cues.length > 0 && (
+                  <div
+                    data-testid="caption-review-bar"
+                    className="mt-2 flex items-center justify-between gap-1.5 rounded-xl border border-ink/10 bg-page/80 px-2 py-1.5"
+                  >
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        data-testid="review-prev-cue-btn"
+                        disabled={effectiveSelectedIndex <= 0}
+                        onClick={() => selectAdjacentCue(-1)}
+                        aria-label="Previous cue"
+                        title="Previous cue"
+                        className="inline-flex h-7 items-center gap-0.5 rounded-lg border border-ink/10 bg-panel px-2 text-[11px] font-medium text-ink-secondary transition hover:border-ink/25 hover:text-ink disabled:opacity-35"
+                      >
+                        <ChevronLeft className="h-3.5 w-3.5" />
+                        <span>Prev</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="review-replay-cue-btn"
+                        disabled={!selectedCue}
+                        onClick={() => void playSelectedCue()}
+                        aria-label="Replay selected line"
+                        title="Replay selected cue from start to end"
+                        className="inline-flex h-7 items-center gap-1 rounded-lg border border-accent/40 bg-accent-soft px-2.5 text-[11px] font-semibold text-accent-hover transition hover:bg-accent hover:text-page disabled:opacity-35"
+                      >
+                        <RotateCcw className="h-3 w-3" />
+                        <span>Replay line</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="review-next-cue-btn"
+                        disabled={
+                          effectiveSelectedIndex < 0 ||
+                          effectiveSelectedIndex >= cues.length - 1
+                        }
+                        onClick={() => selectAdjacentCue(1)}
+                        aria-label="Next cue"
+                        title="Next cue (keeps pending edits)"
+                        className="inline-flex h-7 items-center gap-0.5 rounded-lg border border-ink/10 bg-panel px-2 text-[11px] font-medium text-ink-secondary transition hover:border-ink/25 hover:text-ink disabled:opacity-35"
+                      >
+                        <span>Next</span>
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      data-testid="review-undo-btn"
+                      disabled={historyCounts.undo === 0}
+                      onClick={handleUndo}
+                      aria-label="Undo last edit"
+                      title="Undo (Ctrl+Z)"
+                      className="inline-flex h-7 items-center gap-1 rounded-lg border border-ink/10 bg-panel px-2 text-[11px] font-medium text-ink-secondary transition hover:border-ink/25 hover:text-ink disabled:opacity-35"
+                    >
+                      <Undo2 className="h-3 w-3" />
+                      <span className="hidden sm:inline">Undo</span>
+                    </button>
+                  </div>
+                )}
 
                 {/* Resume Following Action when suspended by manual scroll, search, or cue edit */}
                 {followEnabled && followSuspended && (
@@ -2824,7 +3169,11 @@ export function ProjectCaptionEditor({
               aria-labelledby="editor-tab-style"
               data-testid="panel-style"
               className={`cc-panel-enter studio-scroll order-4 min-w-0 flex-col lg:order-3 lg:max-h-[680px] lg:overflow-y-auto lg:pr-1 ${
-                mobileTab === "style" ? "flex" : "hidden lg:flex"
+                mobileTab === "style"
+                  ? "flex"
+                  : appearanceCollapsed
+                    ? "hidden"
+                    : "hidden lg:flex"
               }`}
             >
               <StudioStylePanel
@@ -2836,6 +3185,7 @@ export function ProjectCaptionEditor({
                 enablePersonalPresets={!isSampleMode}
                 personalPresets={personalPresets}
                 onPersonalPresetsChange={setPersonalPresets}
+                sampleCaptionText={selectedCue?.text || activeCue?.text || ""}
               />
             </aside>
           )}
@@ -2890,9 +3240,24 @@ export function ProjectCaptionEditor({
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-                      <label className="flex items-center justify-between gap-2 rounded-xl border border-ink/12 bg-page px-2.5 py-1.5 text-xs text-ink-muted focus-within:border-accent">
-                        <span className="font-medium">Start (s)</span>
+                    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+                      <div className="flex items-center gap-1 rounded-xl border border-ink/12 bg-page px-2 py-1 text-xs text-ink-muted focus-within:border-accent">
+                        <span className="font-medium">Start</span>
+                        <button
+                          type="button"
+                          data-testid="timeline-nudge-start-back"
+                          aria-label="Move cue start 100ms earlier"
+                          onClick={() =>
+                            updateCueTiming(
+                              selectedCue.id,
+                              "start_ms",
+                              ((Math.max(0, selectedCue.start_ms - 100)) / 1000).toFixed(2)
+                            )
+                          }
+                          className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-panel font-mono text-[11px] text-ink-secondary hover:text-ink"
+                        >
+                          −
+                        </button>
                         <input
                           type="number"
                           step="0.05"
@@ -2908,12 +3273,42 @@ export function ProjectCaptionEditor({
                               e.target.value
                             )
                           }
-                          className="w-16 bg-transparent text-right font-mono text-xs tabular-nums text-ink focus:outline-none"
+                          className="w-14 bg-transparent text-right font-mono text-xs tabular-nums text-ink focus:outline-none"
                         />
-                      </label>
+                        <button
+                          type="button"
+                          data-testid="timeline-nudge-start-fwd"
+                          aria-label="Move cue start 100ms later"
+                          onClick={() =>
+                            updateCueTiming(
+                              selectedCue.id,
+                              "start_ms",
+                              ((selectedCue.start_ms + 100) / 1000).toFixed(2)
+                            )
+                          }
+                          className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-panel font-mono text-[11px] text-ink-secondary hover:text-ink"
+                        >
+                          +
+                        </button>
+                      </div>
 
-                      <label className="flex items-center justify-between gap-2 rounded-xl border border-ink/12 bg-page px-2.5 py-1.5 text-xs text-ink-muted focus-within:border-accent">
-                        <span className="font-medium">End (s)</span>
+                      <div className="flex items-center gap-1 rounded-xl border border-ink/12 bg-page px-2 py-1 text-xs text-ink-muted focus-within:border-accent">
+                        <span className="font-medium">End</span>
+                        <button
+                          type="button"
+                          data-testid="timeline-nudge-end-back"
+                          aria-label="Move cue end 100ms earlier"
+                          onClick={() =>
+                            updateCueTiming(
+                              selectedCue.id,
+                              "end_ms",
+                              ((Math.max(0, selectedCue.end_ms - 100)) / 1000).toFixed(2)
+                            )
+                          }
+                          className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-panel font-mono text-[11px] text-ink-secondary hover:text-ink"
+                        >
+                          −
+                        </button>
                         <input
                           type="number"
                           step="0.05"
@@ -2929,9 +3324,24 @@ export function ProjectCaptionEditor({
                               e.target.value
                             )
                           }
-                          className="w-16 bg-transparent text-right font-mono text-xs tabular-nums text-ink focus:outline-none"
+                          className="w-14 bg-transparent text-right font-mono text-xs tabular-nums text-ink focus:outline-none"
                         />
-                      </label>
+                        <button
+                          type="button"
+                          data-testid="timeline-nudge-end-fwd"
+                          aria-label="Move cue end 100ms later"
+                          onClick={() =>
+                            updateCueTiming(
+                              selectedCue.id,
+                              "end_ms",
+                              ((Math.min(clipDurationMs, selectedCue.end_ms + 100)) / 1000).toFixed(2)
+                            )
+                          }
+                          className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-panel font-mono text-[11px] text-ink-secondary hover:text-ink"
+                        >
+                          +
+                        </button>
+                      </div>
 
                       <span className="hidden rounded-lg bg-inset px-2 py-1.5 font-mono text-[11px] tabular-nums text-ink-secondary sm:inline-block">
                         {(
@@ -2977,6 +3387,7 @@ export function ProjectCaptionEditor({
           loadingList={loadingExports}
           onJobsUpdated={setExportJobs}
           onRefreshJobs={fetchProjectExports}
+          initialTier={exportModalInitialTier}
         />
       )}
     </div>

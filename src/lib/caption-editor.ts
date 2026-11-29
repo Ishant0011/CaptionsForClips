@@ -16,7 +16,14 @@ export type CaptionFontId =
   | "archivo-black"
   | "playfair-display"
   | "space-mono"
-  | "dm-serif";
+  | "dm-serif"
+  | "barlow-condensed"
+  | "dm-sans"
+  | "outfit"
+  | "instrument-serif"
+  | "hind"
+  | "mukta"
+  | "tiro-devanagari-hindi";
 export type CaptionCasing = "original" | "uppercase" | "lowercase";
 export type CaptionShadowStrength = "none" | "soft" | "strong";
 export type CaptionEmphasisMode =
@@ -40,6 +47,7 @@ export interface CaptionFontDescriptor {
   assFamily: string;
   file: string;
   category: string;
+  supportsDevanagari?: boolean;
 }
 
 export const CAPTION_FONTS: Record<CaptionFontId, CaptionFontDescriptor> = {
@@ -90,6 +98,7 @@ export const CAPTION_FONTS: Record<CaptionFontId, CaptionFontDescriptor> = {
     assFamily: "Noto Sans Devanagari",
     file: "NotoSansDevanagari-Bold.ttf",
     category: "Devanagari + Latin",
+    supportsDevanagari: true,
   },
   inter: {
     id: "inter",
@@ -123,6 +132,65 @@ export const CAPTION_FONTS: Record<CaptionFontId, CaptionFontDescriptor> = {
     file: "PlayfairDisplay-Bold.ttf",
     category: "Luxury Serif",
   },
+  "barlow-condensed": {
+    id: "barlow-condensed",
+    label: "Barlow Condensed",
+    cssFamily: '"Barlow Condensed", "Oswald", sans-serif',
+    assFamily: "Barlow Condensed",
+    file: "BarlowCondensed-Bold.ttf",
+    category: "Condensed Sans",
+  },
+  "dm-sans": {
+    id: "dm-sans",
+    label: "DM Sans",
+    cssFamily: '"DM Sans", "Inter", sans-serif',
+    assFamily: "DM Sans",
+    file: "DMSans-Bold.ttf",
+    category: "Modern Sans",
+  },
+  outfit: {
+    id: "outfit",
+    label: "Outfit",
+    cssFamily: '"Outfit", "Poppins", sans-serif',
+    assFamily: "Outfit",
+    file: "Outfit-Bold.ttf",
+    category: "Geometric Display",
+  },
+  "instrument-serif": {
+    id: "instrument-serif",
+    label: "Instrument Serif",
+    cssFamily: '"Instrument Serif", Georgia, serif',
+    assFamily: "Instrument Serif",
+    file: "InstrumentSerif-Regular.ttf",
+    category: "Editorial Serif",
+  },
+  hind: {
+    id: "hind",
+    label: "Hind",
+    cssFamily: '"Hind", "Noto Sans Devanagari", sans-serif',
+    assFamily: "Hind",
+    file: "Hind-Bold.ttf",
+    category: "Devanagari + Latin",
+    supportsDevanagari: true,
+  },
+  mukta: {
+    id: "mukta",
+    label: "Mukta",
+    cssFamily: '"Mukta", "Noto Sans Devanagari", sans-serif',
+    assFamily: "Mukta",
+    file: "Mukta-Bold.ttf",
+    category: "Devanagari + Latin",
+    supportsDevanagari: true,
+  },
+  "tiro-devanagari-hindi": {
+    id: "tiro-devanagari-hindi",
+    label: "Tiro Devanagari Hindi",
+    cssFamily: '"Tiro Devanagari Hindi", "Noto Sans Devanagari", serif',
+    assFamily: "Tiro Devanagari Hindi",
+    file: "TiroDevanagariHindi-Regular.ttf",
+    category: "Devanagari Serif",
+    supportsDevanagari: true,
+  },
 };
 
 export const QUICK_PICK_FONT_IDS: readonly CaptionFontId[] = [
@@ -137,6 +205,13 @@ export const CAPTION_FONT_LIST: CaptionFontDescriptor[] = [
   CAPTION_FONTS.montserrat,
   CAPTION_FONTS["bebas-neue"],
   CAPTION_FONTS["noto-devanagari"],
+  CAPTION_FONTS["barlow-condensed"],
+  CAPTION_FONTS["dm-sans"],
+  CAPTION_FONTS.outfit,
+  CAPTION_FONTS["instrument-serif"],
+  CAPTION_FONTS.hind,
+  CAPTION_FONTS.mukta,
+  CAPTION_FONTS["tiro-devanagari-hindi"],
   CAPTION_FONTS.inter,
   CAPTION_FONTS.oswald,
   CAPTION_FONTS["archivo-black"],
