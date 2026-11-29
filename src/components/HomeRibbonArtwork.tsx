@@ -110,6 +110,15 @@ export function HeroRibbonArtwork() {
             strokeWidth="1.5"
             strokeLinecap="round"
           />
+          {/* One-shot luminous light sweep along the olive-lime fold crest on first load */}
+          <path
+            data-testid="hero-ribbon-light-sweep"
+            d="M 70 384 C 142 332, 182 234, 244 170 C 308 104, 396 102, 520 132"
+            stroke="#E7FB8C"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            className="cc-ribbon-sweep"
+          />
 
           {/* RIBBON 2 (RIGHT): Layered graphite folded ribbon emerging behind right frame and tapering outward */}
           <path

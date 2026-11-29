@@ -234,7 +234,7 @@ export function HomePlatformShowcase() {
               {/* Right-edge illustrative control stack */}
               <div
                 style={{ width: `${activeGuide.rightRailPct}%` }}
-                className="absolute bottom-[28%] right-2 flex flex-col items-center gap-2.5 rounded-xl border border-dashed border-[#F5F5F3]/35 bg-[#070709]/45 py-2.5"
+                className="absolute bottom-[28%] right-2 flex flex-col items-center gap-2.5 rounded-xl border border-dashed border-[#F5F5F3]/35 bg-[#070709]/45 py-2.5 transition-[width] duration-200 motion-reduce:transition-none"
               >
                 <span className="h-6 w-6 rounded-full border border-[#F5F5F3]/40 bg-[#F5F5F3]/15" />
                 <span className="h-6 w-6 rounded-full border border-[#F5F5F3]/40 bg-[#F5F5F3]/15" />
