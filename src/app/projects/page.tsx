@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Plus } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { ProjectsList } from "@/components/ProjectsList";
 import { PRIVATE_PAGE_ROBOTS } from "@/lib/site";
@@ -63,27 +61,7 @@ export default async function ProjectsPage() {
     <div className="min-h-screen overflow-x-clip bg-page text-ink">
       <AppHeader userEmail={user.email ?? "Signed in"} activeNav="projects" />
 
-      <main className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-              Projects
-            </h1>
-            <p className="mt-1 text-sm text-ink-secondary">
-              Resume editing, track processing, and open your captioned clips.
-            </p>
-          </div>
-
-          <Link
-            href="/upload"
-            data-testid="new-project-header-btn"
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#F5F5F3] px-5 py-2 text-sm font-semibold text-[#111113] shadow-sm transition hover:bg-white"
-          >
-            <Plus className="h-4 w-4" />
-            <span>New project</span>
-          </Link>
-        </div>
-
+      <main className="mx-auto max-w-[1280px] px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
         <ProjectsList initialProjects={projects} userId={user.id} />
       </main>
     </div>

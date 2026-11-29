@@ -990,72 +990,89 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
         </div>
       )}
 
-      {/* 3. COMPACT "CONTINUE EDITING" ROW (default view only, verified owner-scoped & editable) */}
-      {continueProject && (
-        <div
-          data-testid="projects-continue-row"
-          className="mb-5 flex flex-col items-start justify-between gap-3 rounded-2xl border border-[#2B2C31] bg-[#141416] p-3.5 sm:flex-row sm:items-center sm:px-4"
-        >
-          <div className="flex min-w-0 items-center gap-3.5">
-            <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-xl border border-[#2B2C31] bg-[#070709]">
-              {isAudioProject(continueProject) ? (
-                <div className="flex h-full w-full items-center justify-center">
-                  <AudioLines className="h-4 w-4 text-[#DDF76A]" />
-                </div>
-              ) : continueProject.thumbnail_url &&
-                !failedThumbIds[continueProject.id] ? (
-                <video
-                  src={continueProject.thumbnail_url}
-                  muted
-                  playsInline
-                  preload="metadata"
-                  onError={() =>
-                    setFailedThumbIds((p) => ({
-                      ...p,
-                      [continueProject.id]: true,
-                    }))
-                  }
-                  className="h-full w-full object-cover object-[50%_20%]"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center">
-                  <Film className="h-4 w-4 text-[#93959F]" />
-                </div>
-              )}
-            </div>
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#DDF76A]">
-                Continue editing
-              </p>
-              <p className="truncate text-sm font-bold text-[#F5F5F3]">
-                {continueProject.title}
-              </p>
-              <p className="text-xs text-[#93959F]">
-                Edited {formatRelativeDate(getLastEditedIso(continueProject))}
-              </p>
-            </div>
-          </div>
+      {/* 1. COMPACT SINGLE TITLE ROW: Projects + Inline Continue Chip (desktop) + New Project */}
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <h1 className="text-xl font-extrabold tracking-tight text-[#F5F5F3] sm:text-2xl">
+            Projects
+          </h1>
+          <span className="rounded-full border border-[#2B2C31] bg-[#141416] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#93959F]">
+            {projects.length}
+          </span>
 
-          <button
-            type="button"
-            data-testid="projects-continue-btn"
-            onClick={() => navigateToEditor(continueProject.id)}
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full bg-[#F5F5F3] px-4 py-2 text-xs font-semibold text-[#111113] transition hover:bg-white sm:text-sm"
-          >
-            <span>Continue editing</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
+          {/* Wide-screen compact inline Continue editing pill (replaces tall featured card) */}
+          {continueProject && (
+            <button
+              type="button"
+              data-testid="projects-continue-row"
+              onClick={() => navigateToEditor(continueProject.id)}
+              className="ml-2 hidden max-w-[340px] items-center gap-2 rounded-full border border-[#2B2C31] bg-[#141416] py-1 pl-1.5 pr-3 text-left transition hover:border-[#DDF76A]/55 hover:bg-[#1C1D20] lg:inline-flex"
+            >
+              <span className="relative h-6 w-10 shrink-0 overflow-hidden rounded-full bg-[#070709]">
+                {isAudioProject(continueProject) ? (
+                  <span className="flex h-full w-full items-center justify-center">
+                    <AudioLines className="h-3 w-3 text-[#DDF76A]" />
+                  </span>
+                ) : continueProject.thumbnail_url &&
+                  !failedThumbIds[continueProject.id] ? (
+                  <video
+                    src={`${continueProject.thumbnail_url}#t=0.1`}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="h-full w-full object-cover object-[50%_20%]"
+                  />
+                ) : (
+                  <span className="flex h-full w-full items-center justify-center">
+                    <Film className="h-3 w-3 text-[#93959F]" />
+                  </span>
+                )}
+              </span>
+              <span className="min-w-0 truncate text-xs font-medium text-[#B6B7BE]">
+                <span className="font-semibold text-[#DDF76A]">Continue:</span>{" "}
+                <span className="text-[#F5F5F3]">{continueProject.title}</span>
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#DDF76A]" />
+            </button>
+          )}
         </div>
+
+        <Link
+          href="/upload"
+          data-testid="new-project-header-btn"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#F5F5F3] px-4 py-1.5 text-xs font-semibold text-[#111113] shadow-sm transition hover:bg-white sm:min-h-[40px] sm:px-5 sm:text-sm"
+        >
+          <Plus className="h-4 w-4" />
+          <span>New project</span>
+        </Link>
+      </div>
+
+      {/* Slim Phone-only Continue editing row (hidden when searching/filtering) */}
+      {continueProject && (
+        <button
+          type="button"
+          data-testid="projects-continue-btn"
+          onClick={() => navigateToEditor(continueProject.id)}
+          className="mb-3 flex w-full items-center justify-between gap-2 rounded-xl border border-[#2B2C31] bg-[#141416] px-3 py-2 text-left transition hover:border-[#DDF76A]/55 lg:hidden"
+        >
+          <span className="min-w-0 truncate text-xs text-[#B6B7BE]">
+            <span className="font-semibold text-[#DDF76A]">Continue:</span>{" "}
+            <span className="font-medium text-[#F5F5F3]">
+              {continueProject.title}
+            </span>
+          </span>
+          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#DDF76A]" />
+        </button>
       )}
 
-      {/* 4. UNIFIED SEARCH, FILTERS, SORT & VIEW TOOLBAR */}
+      {/* 2. COMPACT UNIFIED SEARCH, SORT, VIEW & STATUS TOOLBAR */}
       <div
         data-testid="projects-controls"
-        className="mb-5 space-y-3 rounded-2xl border border-[#2B2C31] bg-[#141416] p-3.5"
+        className="mb-4 space-y-2 rounded-2xl border border-[#2B2C31] bg-[#141416] p-2.5 sm:p-3"
       >
         {/* Top toolbar row: Search + Media type + Sort + Grid/List */}
-        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
-          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#2B2C31] bg-[#101113] px-3 py-2 focus-within:border-[#DDF76A]">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#2B2C31] bg-[#101113] px-3 py-1.5 focus-within:border-[#DDF76A]">
             <Search className="h-4 w-4 shrink-0 text-[#93959F]" />
             <input
               type="text"
@@ -1159,11 +1176,11 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
         </div>
 
         {/* Bottom toolbar row: Status filters + In progress shortcut + Result count */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#2B2C31] pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#2B2C31] pt-2">
           <div
             role="group"
             aria-label="Filter projects by status"
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0"
           >
             {(
               [
