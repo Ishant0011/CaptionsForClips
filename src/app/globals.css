@@ -41,6 +41,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/fonts/BarlowCondensed-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
   --bg-page: #09090b;
   --bg-deep: #070709;
@@ -496,6 +504,31 @@ details[open] > .cc-details-body {
   animation: cc-word-emphasis 480ms var(--ease-cinema) both;
 }
 
+/* Midnight 5A.1 Hero Arrival & Rim Reflection */
+@keyframes cc-midnight-rim-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-45%);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(135%);
+  }
+}
+
+.cc-midnight-rim-sweep {
+  animation: cc-midnight-rim-sweep 1150ms var(--ease-cinema) 180ms 1 both;
+}
+
+.cc-midnight-headline {
+  font-family: "Barlow Condensed", Impact, sans-serif;
+  font-weight: 700;
+  font-style: italic;
+}
+
 .cc-ribbon-enter {
   animation: cc-ribbon-settle 720ms var(--ease-cinema) 40ms both;
 }
@@ -585,6 +618,11 @@ details[open] > .cc-details-body {
     transform: none !important;
     animation: none !important;
     transition: none !important;
+  }
+
+  .cc-midnight-rim-sweep {
+    opacity: 0 !important;
+    animation: none !important;
   }
 
   .cc-ribbon-sweep {

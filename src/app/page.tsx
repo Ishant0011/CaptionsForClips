@@ -5,16 +5,14 @@ import { ChevronDown, Download, Play, Upload } from "lucide-react";
 import { ClipCaptionsLockup } from "@/components/ClipCaptionsLogo";
 import { HomeExamplesStrip } from "@/components/HomeExamplesStrip";
 import { HomeFinishedVideo } from "@/components/HomeFinishedVideo";
-import { HomeHeroActions } from "@/components/HomeHeroActions";
-import { HomeHeroPlayer } from "@/components/HomeHeroPlayer";
 import { HomeInteractiveWorkbench } from "@/components/HomeInteractiveWorkbench";
+import { HomeMidnightHeader } from "@/components/HomeMidnightHeader";
+import { HomeMidnightHero } from "@/components/HomeMidnightHero";
 import { HomePlatformShowcase } from "@/components/HomePlatformShowcase";
 import { ClosingRibbonArtwork } from "@/components/HomeRibbonArtwork";
 import { HomeTimingDemo } from "@/components/HomeTimingDemo";
 import { MotionReveal } from "@/components/MotionReveal";
-import { PublicHeader } from "@/components/PublicHeader";
 import {
-  HOMEPAGE_SUBHEADLINE,
   HOMEPAGE_TITLE,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -89,36 +87,11 @@ export default async function HomePage() {
         }}
       />
 
-      <PublicHeader userEmail={user?.email ?? null} />
+      <HomeMidnightHeader userEmail={user?.email ?? null} />
 
       <main className="relative z-10">
-        {/* 1. CENTERED CINEMATIC HERO + ILLUMINATED FILM-STRIP COMPOSITION */}
-        <section
-          data-testid="home-open-hero"
-          className="relative overflow-x-clip bg-gradient-to-b from-[#070709] via-[#09090B] to-[#09090B] pb-6 pt-3 sm:pb-8 sm:pt-4 lg:pb-8 lg:pt-4"
-        >
-          <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-            <div className="relative z-30 mx-auto max-w-3xl text-center">
-              <h1 className="text-[1.95rem] font-extrabold leading-[1.04] tracking-[-0.035em] text-[#F5F5F3] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.02]">
-                Add captions that move with{" "}
-                <span className="text-[#DDF76A]">every word</span>.
-              </h1>
-
-              <p
-                data-testid="home-hero-subcopy"
-                className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-[#B6B7BE] sm:mt-2.5 sm:text-base"
-              >
-                {HOMEPAGE_SUBHEADLINE}
-              </p>
-
-              <HomeHeroActions isSignedIn={isSignedIn} />
-            </div>
-
-            <div className="relative z-10 mt-2.5 sm:mt-3 lg:mt-3">
-              <HomeHeroPlayer />
-            </div>
-          </div>
-        </section>
+        {/* 1. PHASE 5A.1 MIDNIGHT OPENING */}
+        <HomeMidnightHero isSignedIn={isSignedIn} />
 
         {/* 2. OPENING SHOWCASE — "See captions in action" */}
         <section
