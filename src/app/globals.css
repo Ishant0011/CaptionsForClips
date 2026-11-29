@@ -397,31 +397,103 @@ details[open] > .cc-details-body {
 @keyframes cc-side-still-left {
   from {
     opacity: 0;
-    transform: translateX(-14px);
+    transform: translateX(-18px) translateY(14px) rotate(-6deg);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateX(0) translateY(6px) rotate(-4deg);
   }
 }
 
 @keyframes cc-side-still-right {
   from {
     opacity: 0;
-    transform: translateX(14px);
+    transform: translateX(18px) translateY(14px) rotate(6deg);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateX(0) translateY(6px) rotate(4deg);
   }
 }
 
 .cc-side-still-left {
+  transform: translateY(6px) rotate(-4deg);
   animation: cc-side-still-left 680ms var(--ease-cinema) 120ms both;
 }
 
 .cc-side-still-right {
+  transform: translateY(6px) rotate(4deg);
   animation: cc-side-still-right 680ms var(--ease-cinema) 120ms both;
+}
+
+/* Connected workflow connector reveals once */
+@keyframes cc-connector-draw {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.cc-connector-reveal {
+  transform-origin: left center;
+  animation: cc-connector-draw 720ms var(--ease-cinema) 160ms both;
+}
+
+/* How it works: 3-beat cinematic clip-path reveal (approx 700ms once, preserves centered video) */
+.cc-workbench-mask {
+  transition:
+    clip-path 720ms var(--ease-cinema),
+    opacity 520ms var(--ease-cinema);
+  will-change: clip-path, opacity;
+}
+
+.cc-workbench-mask[data-reveal-phase="ready"] {
+  opacity: 0;
+  clip-path: inset(0% 34% 18% 34% round 1.75rem);
+}
+
+.cc-workbench-mask[data-reveal-phase="settled"] {
+  opacity: 1;
+  clip-path: inset(0% 0% 0% 0% round 1.75rem);
+}
+
+@media (max-width: 1023px) {
+  .cc-workbench-mask[data-reveal-phase="ready"] {
+    opacity: 0;
+    clip-path: inset(0% 10% 56% 10% round 1.75rem);
+  }
+}
+
+@supports not (clip-path: inset(0% 0% 0% 0%)) {
+  .cc-workbench-mask[data-reveal-phase="ready"] {
+    opacity: 0;
+  }
+  .cc-workbench-mask[data-reveal-phase="settled"] {
+    opacity: 1;
+  }
+}
+
+@keyframes cc-word-emphasis {
+  0% {
+    transform: scale(0.94);
+    box-shadow: 0 0 0 0 rgba(221, 247, 106, 0.55);
+  }
+  60% {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 8px rgba(221, 247, 106, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(221, 247, 106, 0);
+  }
+}
+
+.cc-word-emphasis {
+  animation: cc-word-emphasis 480ms var(--ease-cinema) both;
 }
 
 .cc-ribbon-enter {
@@ -481,14 +553,38 @@ details[open] > .cc-details-body {
   .cc-hero-backlight,
   .cc-hero-frame,
   .cc-ribbon-enter,
-  .cc-fragments-enter,
-  .cc-side-still-left,
-  .cc-side-still-right {
+  .cc-fragments-enter {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;
     transition: none !important;
     animation: none !important;
+  }
+
+  .cc-side-still-left {
+    opacity: 1 !important;
+    transform: translateY(6px) rotate(-4deg) !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .cc-side-still-right {
+    opacity: 1 !important;
+    transform: translateY(6px) rotate(4deg) !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .cc-workbench-mask,
+  .cc-workbench-mask[data-reveal-phase="ready"],
+  .cc-workbench-mask[data-reveal-phase="settled"],
+  .cc-connector-reveal,
+  .cc-word-emphasis {
+    opacity: 1 !important;
+    clip-path: none !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
   }
 
   .cc-ribbon-sweep {

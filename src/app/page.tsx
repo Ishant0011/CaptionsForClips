@@ -92,20 +92,21 @@ export default async function HomePage() {
       <PublicHeader userEmail={user?.email ?? null} />
 
       <main className="relative z-10">
-        {/* 1. CENTERED CINEMATIC HERO + WIDE FILM COMPOSITION */}
+        {/* 1. CENTERED CINEMATIC HERO + ILLUMINATED FILM-STRIP COMPOSITION */}
         <section
           data-testid="home-open-hero"
-          className="relative overflow-x-clip bg-gradient-to-b from-[#070709] via-[#09090B] to-[#09090B] pb-8 pt-4 sm:pb-10 sm:pt-5 lg:pb-12 lg:pt-6"
+          className="relative overflow-x-clip bg-gradient-to-b from-[#070709] via-[#09090B] to-[#09090B] pb-6 pt-3 sm:pb-8 sm:pt-4 lg:pb-8 lg:pt-4"
         >
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
             <div className="relative z-30 mx-auto max-w-3xl text-center">
-              <h1 className="text-[2rem] font-extrabold leading-[1.04] tracking-[-0.035em] text-[#F5F5F3] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.02]">
-                Add captions that move with every word.
+              <h1 className="text-[1.95rem] font-extrabold leading-[1.04] tracking-[-0.035em] text-[#F5F5F3] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.02]">
+                Add captions that move with{" "}
+                <span className="text-[#DDF76A]">every word</span>.
               </h1>
 
               <p
                 data-testid="home-hero-subcopy"
-                className="mx-auto mt-2.5 max-w-2xl text-sm leading-relaxed text-[#B6B7BE] sm:mt-3 sm:text-lg"
+                className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-[#B6B7BE] sm:mt-2.5 sm:text-base"
               >
                 {HOMEPAGE_SUBHEADLINE}
               </p>
@@ -113,7 +114,7 @@ export default async function HomePage() {
               <HomeHeroActions isSignedIn={isSignedIn} />
             </div>
 
-            <div className="relative z-10 mt-3 sm:mt-4 lg:mt-4">
+            <div className="relative z-10 mt-2.5 sm:mt-3 lg:mt-3">
               <HomeHeroPlayer />
             </div>
           </div>
@@ -223,26 +224,26 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 6. HANDS-ON EDITING — "Make the captions yours" */}
+        {/* 6. HANDS-ON EDITING + CINEMATIC CLIP-PATH REVEAL — "How it works" */}
         <section
           id="how-it-works"
           data-testid="home-workbench-section"
           className="scroll-mt-20 border-t border-[#2B2C31] bg-[#09090B] py-14 lg:py-20"
         >
-          <MotionReveal className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl">
+          <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-2xl text-center">
               <h2 className="text-2xl font-extrabold tracking-tight text-[#F5F5F3] sm:text-4xl">
                 Make the captions yours
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#B6B7BE] sm:text-base">
-                Switch caption styles, fix a misheard word, and adjust placement
-                on the same clip — then carry your choices straight into the
-                editor.
+                Start from the finished vertical frame, then see the transcript,
+                waveform, style presets, and word fixes behind it — and carry
+                every choice straight into Sample Studio.
               </p>
             </div>
 
             <HomeInteractiveWorkbench />
-          </MotionReveal>
+          </div>
         </section>
 
         {/* 7. CONNECTED WORKFLOW — "From upload to MP4" */}
@@ -268,7 +269,7 @@ export default async function HomePage() {
               {/* Continuous horizontal connector line revealed once on desktop */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute left-[18%] right-[18%] top-[74px] hidden h-px bg-gradient-to-r from-[#50515B]/40 via-[#DDF76A]/65 to-[#4ADE80]/55 md:block"
+                className="cc-connector-reveal pointer-events-none absolute left-[18%] right-[18%] top-[74px] hidden h-px bg-gradient-to-r from-[#50515B]/45 via-[#DDF76A]/80 to-[#4ADE80]/70 md:block"
               />
 
               <div className="relative z-10 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
@@ -424,102 +425,101 @@ export default async function HomePage() {
           </MotionReveal>
         </section>
 
-        {/* 10. SUBSTANTIAL FULL-WIDTH CLOSING COMPOSITION */}
+        {/* 10. FRESH SPLIT CLOSING COMPOSITION: Copy + Actions left, bright captioned still + film ribbon edge right */}
         <section
           data-testid="home-final-cta"
-          className="relative overflow-hidden border-t border-[#2B2C31] bg-[#09090B] py-12 lg:py-16"
+          className="relative overflow-hidden border-t border-[#2B2C31] bg-[#09090B] py-14 lg:py-20"
         >
-          {/* Isolated decorative closing layer: quieter hero backlight + lit recognizable subject */}
-          <MotionReveal
-            variant="scale"
-            className="pointer-events-none absolute inset-0 overflow-hidden"
-          >
-            <div
-              aria-hidden="true"
-              data-testid="closing-decorative-layer"
-              className="pointer-events-none absolute inset-0"
-            >
-              {/* Quieter version of the hero backlight + ribbon echo framing the closing imagery */}
+          {/* Isolated decorative closing layer: echoes one luminous edge of hero film artwork fading into footer */}
+          <ClosingRibbonArtwork />
+
+          <MotionReveal className="relative z-10 mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-12 lg:px-8">
+            {/* Copy + Actions first on mobile and left on desktop */}
+            <div className="order-1 text-left">
+              <h2 className="text-3xl font-extrabold tracking-tight text-[#F5F5F3] sm:text-5xl">
+                Ready to caption your{" "}
+                <span className="text-[#DDF76A]">next clip</span>?
+              </h2>
+              <p className="mt-3 max-w-xl text-base leading-relaxed text-[#B6B7BE] sm:text-lg">
+                Upload your video, make the captions yours, and download a
+                ready-to-post MP4.
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                {isSignedIn ? (
+                  <Link
+                    href="/upload"
+                    prefetch={false}
+                    data-testid="final-upload-cta"
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#F5F5F3] px-6 py-3 text-sm font-semibold text-[#111113] shadow-sm transition hover:bg-white sm:text-base"
+                  >
+                    <Upload className="h-4 w-4 shrink-0" />
+                    <span>Upload a clip</span>
+                  </Link>
+                ) : (
+                  <a
+                    href="/upload"
+                    data-testid="final-upload-cta"
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#F5F5F3] px-6 py-3 text-sm font-semibold text-[#111113] shadow-sm transition hover:bg-white sm:text-base"
+                  >
+                    <Upload className="h-4 w-4 shrink-0" />
+                    <span>Upload a clip</span>
+                  </a>
+                )}
+
+                <Link
+                  href="/studio"
+                  data-testid="final-studio-cta"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#50515B] bg-[#141416]/90 px-5 py-3 text-sm font-semibold text-[#F5F5F3] transition hover:bg-[#1C1D20] sm:text-base"
+                >
+                  <Play className="h-4 w-4 shrink-0 fill-current text-[#DDF76A]" />
+                  <span>Try the editor</span>
+                </Link>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#93959F]">
+                <span>No account needed for the sample.</span>
+                <a
+                  href="/home/clipcaptions-example-export.mp4"
+                  download="clipcaptions-example-720x1280.mp4"
+                  data-testid="final-download-mp4"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#B6B7BE] transition hover:text-[#DDF76A]"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Download sample MP4</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Bright, recognizable captioned still on the right (below copy on mobile) */}
+            <div className="order-2 mx-auto w-full max-w-[380px] lg:ml-auto lg:mr-0 lg:max-w-[430px]">
               <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "radial-gradient(ellipse 54% 72% at 70% 52%, rgba(221, 247, 106, 0.09) 0%, rgba(44, 48, 40, 0.22) 40%, rgba(9, 9, 11, 0) 76%)",
-                }}
-              />
-              <ClosingRibbonArtwork />
-              <div className="relative z-10 mx-auto hidden h-full max-w-[1200px] items-center justify-end px-6 opacity-80 lg:flex">
-                <div className="relative h-[280px] w-[360px] overflow-hidden rounded-3xl border border-[#2B2C31] shadow-2xl">
-                  <Image
-                    src="/home/use-case-product.jpg"
-                    alt=""
-                    fill
-                    sizes="360px"
-                    className="object-cover object-[50%_20%] brightness-110"
-                  />
+                aria-hidden="true"
+                data-testid="closing-captioned-still"
+                className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.75rem] border border-white/15 bg-[#101114] shadow-[0_28px_72px_rgba(0,0,0,0.8)] ring-1 ring-[#DDF76A]/20"
+              >
+                <Image
+                  src="/home/use-case-product.jpg"
+                  alt=""
+                  fill
+                  sizes="(max-width: 1024px) 380px, 430px"
+                  className="object-cover object-[50%_20%] brightness-110"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#070709]/85 via-transparent to-[#070709]/15" />
+                <div className="absolute inset-x-4 bottom-4 text-center">
+                  <span
+                    style={{ fontFamily: '"Poppins", sans-serif' }}
+                    className="inline-block text-sm font-extrabold uppercase tracking-tight text-[#F5F5F3] drop-shadow sm:text-base"
+                  >
+                    READY TO POST{" "}
+                    <span className="rounded-md bg-[#DDF76A] px-2 py-0.5 text-[#111113]">
+                      IN MINUTES
+                    </span>
+                  </span>
                 </div>
               </div>
             </div>
           </MotionReveal>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_48%_88%_at_50%_50%,rgba(9,9,11,0.96)_0%,rgba(9,9,11,0.76)_56%,rgba(7,7,9,0.20)_100%)]"
-          />
-
-          <div className="relative z-10 mx-auto max-w-2xl px-4 text-center sm:px-6">
-            <h2 className="text-3xl font-extrabold tracking-tight text-[#F5F5F3] sm:text-5xl">
-              Ready to caption your next clip?
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-[#B6B7BE] sm:text-lg">
-              Upload your video, make the captions yours, and download a
-              ready-to-post MP4.
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              {isSignedIn ? (
-                <Link
-                  href="/upload"
-                  prefetch={false}
-                  data-testid="final-upload-cta"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#F5F5F3] px-6 py-3 text-sm font-semibold text-[#111113] shadow-sm transition hover:bg-white sm:text-base"
-                >
-                  <Upload className="h-4 w-4 shrink-0" />
-                  <span>Upload a clip</span>
-                </Link>
-              ) : (
-                <a
-                  href="/upload"
-                  data-testid="final-upload-cta"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#F5F5F3] px-6 py-3 text-sm font-semibold text-[#111113] shadow-sm transition hover:bg-white sm:text-base"
-                >
-                  <Upload className="h-4 w-4 shrink-0" />
-                  <span>Upload a clip</span>
-                </a>
-              )}
-
-              <Link
-                href="/studio"
-                data-testid="final-studio-cta"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#50515B] bg-[#141416] px-5 py-3 text-sm font-semibold text-[#F5F5F3] transition hover:bg-[#1C1D20] sm:text-base"
-              >
-                <Play className="h-4 w-4 shrink-0 fill-current text-[#DDF76A]" />
-                <span>Try the editor</span>
-              </Link>
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#93959F]">
-              <span>No account needed for the sample.</span>
-              <a
-                href="/home/clipcaptions-example-export.mp4"
-                download="clipcaptions-example-720x1280.mp4"
-                data-testid="final-download-mp4"
-                className="inline-flex items-center gap-1.5 font-semibold text-[#B6B7BE] transition hover:text-[#DDF76A]"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>Download sample MP4</span>
-              </a>
-            </div>
-          </div>
         </section>
       </main>
 

@@ -49,35 +49,14 @@ export function HomeFinishedVideo({ isSignedIn }: HomeFinishedVideoProps) {
       </div>
 
       <div className="max-w-xl">
-        <h3 className="text-xl font-extrabold tracking-tight text-[#F5F5F3] sm:text-2xl">
+        <h3 className="text-2xl font-extrabold tracking-tight text-[#F5F5F3] sm:text-3xl">
           Rendered by ClipCaptions — captions burned in, speech intact.
         </h3>
-        <p className="mt-2.5 text-sm leading-relaxed text-[#B6B7BE] sm:text-base">
+        <p className="mt-3 text-sm leading-relaxed text-[#B6B7BE] sm:text-base">
           Play the exported MP4 right here or download the exact file to inspect
           typography sharpness, word timing, and audio quality before signing
           in.
         </p>
-
-        <dl className="mt-5 grid grid-cols-2 gap-3 rounded-2xl border border-[#2B2C31] bg-[#101113] p-4 text-xs sm:grid-cols-4">
-          <div>
-            <dt className="text-[#93959F]">Resolution</dt>
-            <dd className="mt-0.5 font-semibold text-[#F5F5F3]">720×1280</dd>
-          </div>
-          <div>
-            <dt className="text-[#93959F]">Format</dt>
-            <dd className="mt-0.5 font-semibold text-[#F5F5F3]">
-              H.264 / AAC MP4
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[#93959F]">Duration</dt>
-            <dd className="mt-0.5 font-semibold text-[#F5F5F3]">17.6 sec</dd>
-          </div>
-          <div>
-            <dt className="text-[#93959F]">File size</dt>
-            <dd className="mt-0.5 font-semibold text-[#F5F5F3]">1.5 MB</dd>
-          </div>
-        </dl>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {isSignedIn ? (
@@ -85,7 +64,7 @@ export function HomeFinishedVideo({ isSignedIn }: HomeFinishedVideoProps) {
               href="/upload"
               prefetch={false}
               data-testid="finished-upload-cta"
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#F5F5F3] px-5 py-2.5 text-sm font-semibold text-[#111113] transition hover:bg-white"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#F5F5F3] px-6 py-2.5 text-sm font-semibold text-[#111113] transition hover:bg-white sm:text-base"
             >
               <Upload className="h-4 w-4 shrink-0" />
               <span>Upload your clip</span>
@@ -94,7 +73,7 @@ export function HomeFinishedVideo({ isSignedIn }: HomeFinishedVideoProps) {
             <a
               href="/upload"
               data-testid="finished-upload-cta"
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#F5F5F3] px-5 py-2.5 text-sm font-semibold text-[#111113] transition hover:bg-white"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#F5F5F3] px-6 py-2.5 text-sm font-semibold text-[#111113] transition hover:bg-white sm:text-base"
             >
               <Upload className="h-4 w-4 shrink-0" />
               <span>Upload your clip</span>
@@ -105,12 +84,34 @@ export function HomeFinishedVideo({ isSignedIn }: HomeFinishedVideoProps) {
             href="/home/clipcaptions-example-export.mp4"
             download="clipcaptions-example-720x1280.mp4"
             data-testid="finished-download-mp4"
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[#50515B] bg-[#1C1D20] px-4 py-2.5 text-sm font-semibold text-[#F5F5F3] transition hover:bg-[#2B2C31]"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#50515B] bg-[#1C1D20] px-5 py-2.5 text-sm font-semibold text-[#F5F5F3] transition hover:bg-[#2B2C31] sm:text-base"
           >
             <Download className="h-4 w-4 shrink-0 text-[#DDF76A]" />
             <span>Download sample MP4</span>
           </a>
         </div>
+
+        <dl className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-[#2B2C31] pt-4 font-mono text-xs text-[#93959F]">
+          <div>
+            <dt className="sr-only">Resolution</dt>
+            <dd>720×1280</dd>
+          </div>
+          <span aria-hidden="true">·</span>
+          <div>
+            <dt className="sr-only">Format</dt>
+            <dd>H.264 / AAC MP4</dd>
+          </div>
+          <span aria-hidden="true">·</span>
+          <div>
+            <dt className="sr-only">Duration</dt>
+            <dd>17.6 sec</dd>
+          </div>
+          <span aria-hidden="true">·</span>
+          <div>
+            <dt className="sr-only">File size</dt>
+            <dd>1.5 MB</dd>
+          </div>
+        </dl>
       </div>
     </div>
   );

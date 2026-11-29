@@ -212,30 +212,25 @@ export function HomeTimingDemo() {
 
       {/* Right: Enlarged timed words highlighting in lockstep with audio + real spoken pause */}
       <div className="space-y-5">
-        <div className="space-y-4">
-          {TIMING_CUES.map((cue, idx) => {
-            const cueActive = activeCue?.id === cue.id;
+          {/* Single focal spoken phrase with active word motion and stable surrounding copy */}
+          {(() => {
+            const focalCue =
+              activeCue ?? TIMING_CUES[0];
+            const cueIndex = TIMING_CUES.findIndex((c) => c.id === focalCue.id);
+            const displayIndex = cueIndex >= 0 ? cueIndex + 1 : 1;
             return (
-              <div
-                key={cue.id}
-                className={`rounded-2xl border p-4 transition sm:p-5 ${
-                  cueActive
-                    ? "border-[#DDF76A]/45 bg-[#1C1D20]"
-                    : "border-[#2B2C31] bg-[#101113]"
-                }`}
-              >
+              <div className="rounded-2xl border border-[#DDF76A]/45 bg-[#1C1D20] p-5 sm:p-6">
                 <div className="flex items-center justify-between text-xs font-mono text-[#93959F]">
                   <span>
-                    Line {idx + 1} · {formatTime(cue.start_ms / 1000)} –{" "}
-                    {formatTime(cue.end_ms / 1000)}
+                    Line {displayIndex} of {TIMING_CUES.length} ·{" "}
+                    {formatTime(focalCue.start_ms / 1000)} –{" "}
+                    {formatTime(focalCue.end_ms / 1000)}
                   </span>
-                  {cueActive && (
-                    <span className="text-[#DDF76A]">Speaking</span>
-                  )}
+                  <span className="text-[#DDF76A]">Word-synced</span>
                 </div>
-                <p className="mt-2.5 flex flex-wrap gap-x-1.5 gap-y-1.5 text-lg font-bold leading-snug text-[#F5F5F3] sm:text-2xl">
-                  {cue.words.map((w) => {
-                    const isHot = cueActive && activeWord?.id === w.id;
+                <p className="mt-3 flex flex-wrap gap-x-2 gap-y-2 text-xl font-extrabold leading-snug text-[#F5F5F3] sm:text-3xl">
+                  {focalCue.words.map((w) => {
+                    const isHot = activeWord?.id === w.id;
                     const isPast = currentTimeMs >= w.end_ms;
                     return (
                       <button
@@ -247,7 +242,7 @@ export function HomeTimingDemo() {
                           if (videoRef.current) videoRef.current.currentTime = sec;
                           setCurrentTime(sec);
                         }}
-                        className={`rounded-lg px-1.5 py-0.5 transition ${
+                        className={`rounded-lg px-2 py-0.5 transition-colors duration-150 ${
                           isHot
                             ? "bg-[#DDF76A] text-[#111113]"
                             : isPast
@@ -262,8 +257,7 @@ export function HomeTimingDemo() {
                 </p>
               </div>
             );
-          })}
-        </div>
+          })()}
 
         <div className="flex flex-wrap items-center gap-2.5">
           <button

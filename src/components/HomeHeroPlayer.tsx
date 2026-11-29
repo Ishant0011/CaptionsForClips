@@ -243,77 +243,50 @@ export function HomeHeroPlayer() {
       data-media-playing={isPlaying ? "true" : "false"}
       data-media-muted={isMuted ? "true" : "false"}
       data-autoplay-blocked={autoplayBlocked ? "true" : "false"}
-      className="relative mx-auto w-full max-w-[1040px]"
+      className="relative mx-auto w-full max-w-[1100px] pt-1"
     >
-      {/* Isolated decorative layer: original folded olive-lime & graphite ribbons + fixed fragments */}
+      {/* Isolated decorative layer: optimized illuminated chrome film-strip artwork */}
       <HeroRibbonArtwork />
 
-      {/* CONNECTED WIDE FILM STAGE: one unified graphite stage blending broad side stills into the dominant center live clip */}
+      {/* OPEN LAYERED HERO COMPOSITION: one dominant live portrait player + two angled supporting stills */}
       <div
         data-testid="hero-film-stage"
-        className="relative z-10 overflow-hidden rounded-[2rem] border border-[#2B2C31] bg-[#101114]/95 px-3 py-3 shadow-[0_32px_90px_rgba(0,0,0,0.85)] sm:px-5 sm:py-4 lg:px-6 lg:py-4"
+        className="relative z-10 flex flex-col items-center"
       >
-        {/* Left broad cropped still seamlessly blended into the stage (desktop only) */}
-        <div
-          aria-hidden="true"
-          className="cc-side-still-left pointer-events-none absolute inset-y-0 left-0 hidden w-[36%] overflow-hidden lg:block"
-        >
-          <Image
-            src="/home/use-case-reels.jpg"
-            alt=""
-            fill
-            sizes="380px"
-            className="object-cover object-[50%_20%] opacity-65 brightness-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#101114]/35 via-[#101114]/45 to-[#101114]" />
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#09090B]/90 to-transparent" />
-          <div className="absolute bottom-5 left-5">
-            <span
-              style={{ fontFamily: '"Bebas Neue", Impact, sans-serif' }}
-              className="text-base uppercase tracking-wider text-white/90 drop-shadow"
-            >
-              BEST THING YOU{" "}
-              <span className="rounded bg-[#FACC15] px-1.5 py-0.5 text-[#111113]">
-                LEARNED
-              </span>
-            </span>
-          </div>
-        </div>
-
-        {/* Right broad cropped still seamlessly blended into the stage (desktop only) */}
-        <div
-          aria-hidden="true"
-          className="cc-side-still-right pointer-events-none absolute inset-y-0 right-0 hidden w-[36%] overflow-hidden lg:block"
-        >
-          <Image
-            src="/home/use-case-tutorial.jpg"
-            alt=""
-            fill
-            sizes="380px"
-            className="object-cover object-center opacity-65 brightness-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-l from-[#101114]/35 via-[#101114]/45 to-[#101114]" />
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#09090B]/90 to-transparent" />
-          <div className="absolute bottom-5 right-5">
-            <span
-              style={{ fontFamily: '"DM Serif Display", Georgia, serif' }}
-              className="rounded-md bg-[#070709]/80 px-2.5 py-1 text-xs text-[#F5F5F3]"
-            >
-              Lock exposure{" "}
-              <span className="border-b border-[#DDF76A] text-[#DDF76A]">
-                before
-              </span>{" "}
-              record.
-            </span>
-          </div>
-        </div>
-
-        {/* Center dominant live portrait clip */}
-        <div className="relative z-10 mx-auto w-full max-w-[292px] sm:max-w-[300px] lg:w-[296px] lg:max-w-none">
+        <div className="relative flex w-full items-center justify-center">
+          {/* Left slightly angled supporting still (desktop only, sits cleanly inside the film ribbons) */}
           <div
-            style={{ containerType: "inline-size" }}
-            className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.5rem] border border-[#50515B]/75 bg-[#070709] shadow-[0_24px_70px_rgba(0,0,0,0.85)]"
+            aria-hidden="true"
+            data-testid="hero-supporting-still-left"
+            className="cc-side-still-left pointer-events-none relative mr-[-26px] hidden h-[304px] w-[212px] shrink-0 overflow-hidden rounded-[1.35rem] border border-white/15 bg-[#101114] shadow-[0_24px_60px_rgba(0,0,0,0.75)] lg:block xl:mr-[-18px] xl:h-[316px] xl:w-[224px]"
           >
+            <Image
+              src="/home/use-case-reels.jpg"
+              alt=""
+              fill
+              sizes="230px"
+              className="object-cover object-[50%_20%] brightness-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#070709]/85 via-transparent to-[#070709]/20" />
+            <div className="absolute inset-x-3 bottom-3.5 text-center">
+              <span
+                style={{ fontFamily: '"Bebas Neue", Impact, sans-serif' }}
+                className="text-[15px] uppercase tracking-wider text-white drop-shadow"
+              >
+                BEST THING YOU{" "}
+                <span className="rounded bg-[#FACC15] px-1.5 py-0.5 text-[#111113]">
+                  LEARNED
+                </span>
+              </span>
+            </div>
+          </div>
+
+          {/* Center dominant live portrait clip (the single active hero player) */}
+          <div className="relative z-20 mx-auto w-full max-w-[274px] sm:max-w-[288px] lg:mx-0 lg:w-[292px] lg:max-w-none">
+            <div
+              style={{ containerType: "inline-size" }}
+              className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.5rem] border border-white/18 bg-[#070709] shadow-[0_28px_80px_rgba(0,0,0,0.9)] ring-1 ring-[#DDF76A]/15"
+            >
             <video
               ref={videoRef}
               data-testid="hero-video"
@@ -429,13 +402,43 @@ export function HomeHeroPlayer() {
                 </button>
               </div>
             )}
+            </div>
           </div>
 
-          {/* Compact Control Row directly beneath the center video: Play/Pause, Replay, Sound, Original/Captioned */}
+          {/* Right slightly angled supporting still (desktop only, sits cleanly inside the film ribbons) */}
           <div
-            data-testid="hero-transport-bar"
-            className="mx-auto mt-2.5 flex w-full max-w-[460px] flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#2B2C31] bg-[#141416]/95 px-2.5 py-2 shadow-lg backdrop-blur-md sm:flex-nowrap sm:rounded-full"
+            aria-hidden="true"
+            data-testid="hero-supporting-still-right"
+            className="cc-side-still-right pointer-events-none relative ml-[-26px] hidden h-[304px] w-[212px] shrink-0 overflow-hidden rounded-[1.35rem] border border-white/15 bg-[#101114] shadow-[0_24px_60px_rgba(0,0,0,0.75)] lg:block xl:ml-[-18px] xl:h-[316px] xl:w-[224px]"
           >
+            <Image
+              src="/home/use-case-tutorial.jpg"
+              alt=""
+              fill
+              sizes="230px"
+              className="object-cover object-center brightness-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#070709]/85 via-transparent to-[#070709]/20" />
+            <div className="absolute inset-x-3 bottom-3.5 text-center">
+              <span
+                style={{ fontFamily: '"DM Serif Display", Georgia, serif' }}
+                className="inline-block rounded-md bg-[#070709]/82 px-2.5 py-1 text-xs text-[#F5F5F3] shadow"
+              >
+                Lock exposure{" "}
+                <span className="border-b border-[#DDF76A] text-[#DDF76A]">
+                  before
+                </span>{" "}
+                record.
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Compact Control Row directly beneath the center video: Play/Pause, Replay, Sound, Original/Captioned */}
+        <div
+          data-testid="hero-transport-bar"
+          className="relative z-20 mx-auto mt-3 flex w-full max-w-[440px] flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#2B2C31] bg-[#141416]/95 px-2.5 py-1.5 shadow-xl backdrop-blur-md sm:flex-nowrap sm:rounded-full"
+        >
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
@@ -532,7 +535,6 @@ export function HomeHeroPlayer() {
               >
                 Captioned
               </button>
-            </div>
           </div>
         </div>
       </div>
