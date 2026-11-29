@@ -377,6 +377,7 @@ export function StudioStylePanel({
   const [categoryFilter, setCategoryFilter] = useState<
     "All" | CaptionTemplateCategory
   >("All");
+  const [showAllPresets, setShowAllPresets] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [newPresetName, setNewPresetName] = useState("");
   const [savingPreset, setSavingPreset] = useState(false);
@@ -742,14 +743,26 @@ export function StudioStylePanel({
           })}
         </div>
 
-        {/* Compact 2-Column Visual Preset Gallery */}
+        {/* Curated 6 Large Preset Specimens (full library behind Browse all presets) */}
         <div
           role="group"
           aria-label="Caption presets"
           data-testid="preset-gallery-grid"
           className="grid grid-cols-2 gap-2"
         >
-          {filteredTemplates.map((tpl) => {
+          {(showAllPresets || categoryFilter !== "All"
+            ? filteredTemplates
+            : (() => {
+                const topSix = filteredTemplates.slice(0, 6);
+                const activeMatch = filteredTemplates.find((t) =>
+                  isMatchingStyle(style, t.style)
+                );
+                if (activeMatch && !topSix.some((t) => t.id === activeMatch.id)) {
+                  return [...topSix.slice(0, 5), activeMatch];
+                }
+                return topSix;
+              })()
+          ).map((tpl) => {
             const selected = isMatchingStyle(style, tpl.style);
             return (
               <button
@@ -760,7 +773,7 @@ export function StudioStylePanel({
                 aria-pressed={selected}
                 title={tpl.description}
                 onClick={() => onUpdateStyle(tpl.style)}
-                className={`group flex min-w-0 flex-col gap-1.5 rounded-xl border p-2 text-left transition ${
+                className={`group flex min-w-0 flex-col gap-2 rounded-xl border p-2.5 text-left transition ${
                   selected
                     ? "border-accent bg-accent-soft"
                     : "border-ink/10 bg-inset hover:border-ink/25 hover:bg-elevated"
@@ -783,6 +796,27 @@ export function StudioStylePanel({
             );
           })}
         </div>
+
+        {categoryFilter === "All" && filteredTemplates.length > 6 && (
+          <button
+            type="button"
+            data-testid="browse-all-presets-btn"
+            aria-expanded={showAllPresets}
+            onClick={() => setShowAllPresets((v) => !v)}
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-ink/12 bg-page py-2 text-xs font-semibold text-ink-secondary transition hover:border-ink/25 hover:text-ink"
+          >
+            <span>
+              {showAllPresets
+                ? "Show curated 6 presets"
+                : `Browse all ${filteredTemplates.length} presets`}
+            </span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform ${
+                showAllPresets ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+        )}
 
         {/* Personal Saved Presets (Owner-Scoped) or Guest Sample Mode Explanation */}
         {enablePersonalPresets ? (

@@ -1528,32 +1528,36 @@ export function ProjectCaptionEditor({
 
   const isActivelyFollowing = followEnabled && !followSuspended;
 
-  // Give center video generous usable space on desktop while keeping mobile compact & reachable
+  // Fit actual media cleanly between top bar and transport on desktop; compact & reachable on phone
   const stageSizeClasses = useMemo(() => {
     if (viewMode === "timeline") {
       return isLandscapeVideo
-        ? "aspect-video w-full max-w-[270px] sm:max-w-[340px] lg:max-w-[380px]"
-        : "aspect-[9/16] w-[124px] sm:w-[138px] lg:w-[148px]";
+        ? "aspect-video w-full max-w-[270px] sm:max-w-[340px]"
+        : "aspect-[9/16] w-[124px] sm:w-[138px]";
     }
     if (isLandscapeVideo) {
       return previewExpanded
-        ? "aspect-video w-full max-w-[360px] sm:max-w-[600px] lg:max-w-[680px] xl:max-w-[800px]"
-        : "aspect-video w-full max-w-[276px] sm:max-w-[540px] lg:max-w-[590px] xl:max-w-[720px]";
+        ? "aspect-video w-full max-w-[360px] sm:max-w-[600px] lg:h-auto lg:max-h-full lg:w-full lg:max-w-[820px]"
+        : "aspect-video w-full max-w-[276px] sm:max-w-[540px] lg:h-auto lg:max-h-full lg:w-full lg:max-w-[740px]";
+    }
+    if (desktopTimelineDockOpen) {
+      return "aspect-[9/16] w-[144px] sm:w-[220px] lg:h-[310px] lg:w-auto xl:h-[340px]";
     }
     return previewExpanded
-      ? "aspect-[9/16] w-[232px] sm:w-[276px] lg:w-[320px] xl:w-[356px]"
-      : "aspect-[9/16] w-[144px] sm:w-[244px] lg:w-[288px] xl:w-[320px]";
-  }, [isLandscapeVideo, previewExpanded, viewMode]);
+      ? "aspect-[9/16] w-[232px] sm:w-[276px] lg:h-[calc(100vh-195px)] lg:max-h-[640px] lg:w-auto"
+      : "aspect-[9/16] w-[144px] sm:w-[244px] lg:h-[calc(100vh-195px)] lg:max-h-[620px] lg:w-auto";
+  }, [desktopTimelineDockOpen, isLandscapeVideo, previewExpanded, viewMode]);
 
   return (
     <div
       data-testid="caption-editor-root"
       data-view-mode={viewMode}
-      className="min-h-screen overflow-x-clip bg-page text-ink"
+      data-timeline-dock-open={desktopTimelineDockOpen ? "true" : "false"}
+      className="min-h-screen overflow-x-clip bg-[#070709] text-ink lg:flex lg:h-screen lg:flex-col lg:overflow-hidden"
     >
       {/* Compact Header */}
-      <header className="sticky top-0 z-30 border-b border-ink/10 bg-page/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-1.5 sm:flex-nowrap sm:gap-3 sm:px-5 sm:py-2 lg:px-6">
+      <header className="sticky top-0 z-30 shrink-0 border-b border-ink/10 bg-[#070709]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-1.5 sm:flex-nowrap sm:gap-3 sm:px-4 lg:px-5">
           <Link
             href={isSampleMode ? "/" : "/projects"}
             prefetch={isSampleMode ? undefined : false}
@@ -1774,7 +1778,7 @@ export function ProjectCaptionEditor({
       </header>
 
       {/* Main Workspace */}
-      <main className="mx-auto w-full max-w-[1680px] px-3 py-2.5 sm:px-5 lg:px-6 lg:py-3.5">
+      <main className="mx-auto flex w-full max-w-[1680px] flex-1 flex-col px-3 py-2 sm:px-4 lg:min-h-0 lg:overflow-hidden lg:px-4 lg:py-2.5">
         {actionNotice && (
           <div
             role="status"
@@ -1926,15 +1930,15 @@ export function ProjectCaptionEditor({
           </div>
         )}
 
-        {/* Persistent 3-Column Workspace Grid (or 2-Column when Appearance is collapsed on desktop) */}
+        {/* Persistent 3-Column Pro Workspace Grid (288px Transcript | Dominant Center | 308px Inspector) */}
         <div
           data-appearance-collapsed={appearanceCollapsed ? "true" : "false"}
           className={
             viewMode === "timeline"
               ? "flex flex-col gap-3"
               : appearanceCollapsed
-                ? "flex flex-col gap-2.5 sm:gap-3.5 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-4 xl:grid-cols-[364px_minmax(0,1fr)] xl:gap-5"
-                : "flex flex-col gap-2.5 sm:gap-3.5 lg:grid lg:grid-cols-[324px_minmax(0,1fr)_336px] lg:items-start lg:gap-4 xl:grid-cols-[352px_minmax(0,1fr)_364px] xl:gap-5"
+                ? "flex flex-col gap-2.5 sm:gap-3 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[296px_minmax(0,1fr)] lg:items-stretch lg:gap-3 xl:grid-cols-[316px_minmax(0,1fr)]"
+                : "flex flex-col gap-2.5 sm:gap-3 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[288px_minmax(0,1fr)_308px] lg:items-stretch lg:gap-3 xl:grid-cols-[308px_minmax(0,1fr)_324px]"
           }
         >
           {/* =================================================================
@@ -1942,15 +1946,15 @@ export function ProjectCaptionEditor({
              ================================================================= */}
           <section
             aria-label="Caption preview and playback"
-            className={`order-1 flex min-w-0 flex-col ${
+            className={`order-1 flex min-w-0 flex-col lg:min-h-0 ${
               viewMode === "editor" ? "lg:order-2" : ""
             }`}
           >
             <div
-              className={`cc-stage-frame relative flex items-center justify-center rounded-2xl border border-white/10 px-3 transition-[padding] duration-200 ${
+              className={`relative flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-ink/10 bg-[#0B0B0E] px-2.5 transition-[padding] duration-200 ${
                 viewMode === "timeline"
                   ? "py-2"
-                  : "py-2.5 sm:px-5 sm:py-3.5 lg:py-4"
+                  : "py-2 sm:px-4 lg:min-h-0 lg:py-2.5"
               }`}
             >
               {/* Safe-Area Guide Toggle on Stage */}
@@ -2405,11 +2409,11 @@ export function ProjectCaptionEditor({
               role="tabpanel"
               aria-labelledby="editor-tab-captions"
               data-testid="panel-captions"
-              className={`cc-panel-enter order-3 min-w-0 flex-col lg:order-1 ${
+              className={`cc-panel-enter order-3 min-w-0 flex-col lg:order-1 lg:min-h-0 ${
                 mobileTab === "captions" ? "flex" : "hidden lg:flex"
               }`}
             >
-              <div className="flex flex-col rounded-2xl border border-ink/10 bg-panel p-3.5 sm:p-4">
+              <div className="flex flex-col rounded-2xl border border-ink/10 bg-[#111215] p-3 lg:h-full lg:min-h-0">
                 {/* Transcript Header: Title, Visible Follow Playback Toggle, and Timeline Action */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
                   <div className="flex min-w-0 items-center gap-2">
@@ -2765,7 +2769,7 @@ export function ProjectCaptionEditor({
                     onTouchMove={() => {
                       programmaticScrollUntilRef.current = 0;
                     }}
-                    className="studio-scroll relative mt-2.5 max-h-[340px] space-y-2 overflow-y-auto pr-1 sm:max-h-[420px] lg:max-h-[540px] xl:max-h-[610px]"
+                    className="studio-scroll relative mt-2 max-h-[340px] divide-y divide-ink/8 overflow-y-auto pr-1 sm:max-h-[420px] lg:max-h-none lg:min-h-0 lg:flex-1"
                   >
                     {cues.map((cue, idx) => {
                       const isActive = activeCue?.id === cue.id;
@@ -2812,14 +2816,14 @@ export function ProjectCaptionEditor({
                             }}
                             role="button"
                             tabIndex={0}
-                            className={`group relative flex cursor-pointer items-start justify-between gap-2.5 rounded-xl border px-3 py-2.5 text-left transition ${
+                            className={`group relative flex cursor-pointer items-start justify-between gap-2 px-2.5 py-2 text-left transition ${
                               isCurrentMatch
-                                ? "border-accent bg-elevated"
+                                ? "rounded-lg bg-accent-soft/45 ring-1 ring-accent"
                                 : isActive
-                                  ? "border-ink/20 bg-elevated/80"
+                                  ? "bg-elevated/70"
                                   : isSearchMatch
-                                    ? "border-ink/20 bg-inset"
-                                    : "border-ink/8 bg-page/65 hover:border-ink/20 hover:bg-inset"
+                                    ? "bg-inset/70"
+                                    : "hover:bg-inset/60"
                             }`}
                           >
                             {isActive && (
@@ -3224,7 +3228,7 @@ export function ProjectCaptionEditor({
               role="tabpanel"
               aria-labelledby="editor-tab-style"
               data-testid="panel-style"
-              className={`cc-panel-enter studio-scroll order-4 min-w-0 flex-col lg:order-3 lg:max-h-[680px] lg:overflow-y-auto lg:pr-1 ${
+              className={`cc-panel-enter studio-scroll order-4 min-w-0 flex-col lg:order-3 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5 ${
                 mobileTab === "style"
                   ? "flex"
                   : appearanceCollapsed
@@ -3417,6 +3421,54 @@ export function ProjectCaptionEditor({
             </section>
           )}
         </div>
+
+        {/* PERSISTENT SLIM DESKTOP BOTTOM TIMELINE DOCK STRIP */}
+        {viewMode === "editor" && (
+          <div
+            data-testid="desktop-timeline-dock-bar"
+            className="mt-2 hidden shrink-0 items-center justify-between gap-3 rounded-xl border border-ink/10 bg-[#111215] px-3 py-1.5 lg:flex"
+          >
+            <button
+              type="button"
+              data-testid="desktop-timeline-dock-toggle"
+              aria-expanded={desktopTimelineDockOpen}
+              onClick={() => setDesktopTimelineDockOpen((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                desktopTimelineDockOpen
+                  ? "border-accent bg-accent text-page"
+                  : "border-ink/15 bg-page text-ink hover:border-ink/30"
+              }`}
+            >
+              <Clock className="h-3.5 w-3.5" />
+              <span>
+                {desktopTimelineDockOpen ? "Collapse timeline" : "Timeline"}
+              </span>
+              <ChevronUp
+                className={`h-3.5 w-3.5 transition-transform ${
+                  desktopTimelineDockOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-track">
+                <div
+                  className="h-full rounded-full bg-accent transition-[width] duration-100"
+                  style={{ width: `${playheadProgressPct}%` }}
+                />
+              </div>
+              <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink-secondary">
+                {formatMsClock(currentTimeMs)} / {formatMsClock(clipDurationMs)}
+              </span>
+            </div>
+
+            <span className="shrink-0 font-mono text-[11px] text-ink-muted">
+              {cues.length > 0
+                ? `Cue #${Math.max(1, effectiveSelectedIndex + 1)}/${cues.length}`
+                : "No cues"}
+            </span>
+          </div>
+        )}
       </main>
 
       <GeminiCaptionAssistantModal
