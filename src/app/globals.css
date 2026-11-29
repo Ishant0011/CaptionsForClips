@@ -355,17 +355,6 @@ details[open] > .cc-details-body {
   }
 }
 
-@keyframes cc-ribbon-settle {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 @keyframes cc-fragments-settle {
   from {
     opacity: 0;
@@ -374,23 +363,6 @@ details[open] > .cc-details-body {
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes cc-ribbon-sweep {
-  0% {
-    stroke-dashoffset: 620;
-    opacity: 0;
-  }
-  18% {
-    opacity: 0.95;
-  }
-  78% {
-    opacity: 0.72;
-  }
-  100% {
-    stroke-dashoffset: -240;
-    opacity: 0;
   }
 }
 
@@ -443,38 +415,34 @@ details[open] > .cc-details-body {
   animation: cc-connector-draw 720ms var(--ease-cinema) 160ms both;
 }
 
-/* How it works: 3-beat cinematic clip-path reveal (approx 700ms once, preserves centered video) */
-.cc-workbench-mask {
-  transition:
-    clip-path 720ms var(--ease-cinema),
-    opacity 520ms var(--ease-cinema);
-  will-change: clip-path, opacity;
+@property --cc-workbench-open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
 }
 
-.cc-workbench-mask[data-reveal-phase="ready"] {
-  opacity: 0;
-  clip-path: inset(0% 34% 18% 34% round 1.75rem);
+@keyframes cc-workbench-open {
+  from { --cc-workbench-open: 0; }
+  to { --cc-workbench-open: 1; }
 }
 
-.cc-workbench-mask[data-reveal-phase="settled"] {
-  opacity: 1;
-  clip-path: inset(0% 0% 0% 0% round 1.75rem);
+.cc-workbench-stage[data-reveal-phase="ready"] {
+  --cc-workbench-open: 0;
 }
 
-@media (max-width: 1023px) {
-  .cc-workbench-mask[data-reveal-phase="ready"] {
-    opacity: 0;
-    clip-path: inset(0% 10% 56% 10% round 1.75rem);
-  }
+.cc-workbench-stage[data-reveal-phase="opening"] {
+  animation: cc-workbench-open 760ms cubic-bezier(0.35, 0.05, 0.2, 1) both;
 }
 
-@supports not (clip-path: inset(0% 0% 0% 0%)) {
-  .cc-workbench-mask[data-reveal-phase="ready"] {
-    opacity: 0;
-  }
-  .cc-workbench-mask[data-reveal-phase="settled"] {
-    opacity: 1;
-  }
+.cc-workbench-stage:is([data-reveal-phase="ready"], [data-reveal-phase="opening"]) .cc-workbench-mask {
+  --cc-unopened: calc(1 - var(--cc-workbench-open));
+  clip-path: inset(
+    0
+    max(0px, calc(var(--cc-opening-right) * var(--cc-unopened) - var(--cc-offset-right)))
+    max(0px, calc(var(--cc-opening-bottom) * var(--cc-unopened) - var(--cc-offset-bottom)))
+    max(0px, calc(var(--cc-opening-left) * var(--cc-unopened) - var(--cc-offset-left)))
+    round 1rem
+  );
 }
 
 @keyframes cc-word-emphasis {
@@ -494,16 +462,6 @@ details[open] > .cc-details-body {
 
 .cc-word-emphasis {
   animation: cc-word-emphasis 480ms var(--ease-cinema) both;
-}
-
-.cc-ribbon-enter {
-  animation: cc-ribbon-settle 720ms var(--ease-cinema) 40ms both;
-}
-
-.cc-ribbon-sweep {
-  stroke-dasharray: 165 620;
-  stroke-dashoffset: 620;
-  animation: cc-ribbon-sweep 1100ms var(--ease-cinema) 220ms 1 both;
 }
 
 .cc-fragments-enter {
@@ -552,7 +510,6 @@ details[open] > .cc-details-body {
   .cc-hero-stage,
   .cc-hero-backlight,
   .cc-hero-frame,
-  .cc-ribbon-enter,
   .cc-fragments-enter {
     opacity: 1 !important;
     transform: none !important;
@@ -575,9 +532,8 @@ details[open] > .cc-details-body {
     transition: none !important;
   }
 
-  .cc-workbench-mask,
-  .cc-workbench-mask[data-reveal-phase="ready"],
-  .cc-workbench-mask[data-reveal-phase="settled"],
+  .cc-workbench-stage,
+  .cc-workbench-stage:is([data-reveal-phase]) .cc-workbench-mask,
   .cc-connector-reveal,
   .cc-word-emphasis {
     opacity: 1 !important;
@@ -587,10 +543,7 @@ details[open] > .cc-details-body {
     transition: none !important;
   }
 
-  .cc-ribbon-sweep {
-    opacity: 0 !important;
-    animation: none !important;
-  }
+
 
   .cc-card-interactive:hover,
   .cc-card-interactive:active {

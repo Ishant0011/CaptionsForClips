@@ -8,7 +8,6 @@ import { ClipCaptionsLockup } from "@/components/ClipCaptionsLogo";
 
 interface PublicHeaderProps {
   userEmail: string | null;
-  variant?: "dark" | "ivory";
 }
 
 const NAV_LINKS = [
@@ -39,8 +38,8 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#2B2C31] bg-[#070709]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-[#30233D] bg-[#0A0710]/90 backdrop-blur-md">
+      <div className="mx-auto flex max-w-[1376px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
         {/* Left: Brand */}
         <Link
           href="/"
@@ -59,7 +58,7 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
             <a
               key={item.href}
               href={item.href}
-              className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#B6B7BE] transition hover:bg-[#1C1D20] hover:text-[#F5F5F3]"
+              className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#C5BBD0] transition hover:bg-[#21182D] hover:text-[#F7F3FC]"
             >
               {item.label}
             </a>
@@ -74,9 +73,9 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
                 href="/projects"
                 prefetch={false}
                 data-testid="header-projects-link"
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#2B2C31] bg-[#141416] px-3.5 py-1.5 text-xs font-semibold text-[#F5F5F3] transition hover:border-[#50515B] hover:bg-[#1C1D20]"
+                className="hidden min-[480px]:inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#342842] bg-[#171020] px-3.5 py-1.5 text-xs font-semibold text-[#F7F3FC] transition hover:border-[#605071] hover:bg-[#21182D]"
               >
-                <FolderKanban className="h-3.5 w-3.5 text-[#DDF76A]" />
+                <FolderKanban className="h-3.5 w-3.5 text-[#BBA0FF]" />
                 <span>Projects</span>
               </Link>
               <AccountMenu userEmail={userEmail} compactMobile />
@@ -87,7 +86,7 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
                 href="/login?mode=signin"
                 prefetch={false}
                 data-testid="header-signin-link"
-                className="hidden min-h-[38px] items-center rounded-full px-3 py-1.5 text-xs font-semibold text-[#B6B7BE] transition hover:text-[#F5F5F3] sm:inline-flex sm:text-sm"
+                className="hidden min-h-[38px] items-center rounded-full px-3 py-1.5 text-xs font-semibold text-[#C5BBD0] transition hover:text-[#F7F3FC] sm:inline-flex sm:text-sm"
               >
                 Sign in
               </Link>
@@ -95,9 +94,10 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
                 href="/login?mode=signup"
                 prefetch={false}
                 data-testid="header-signup-link"
-                className="inline-flex min-h-[38px] items-center rounded-full bg-[#F5F5F3] px-3.5 py-1.5 text-xs font-semibold text-[#111113] transition hover:bg-white sm:px-4"
+                className="inline-flex min-h-[38px] items-center rounded-full bg-[#F7F3FC] px-3.5 py-1.5 text-xs font-semibold text-[#111113] transition hover:bg-white sm:px-4"
               >
-                Create account
+                <span className="sm:hidden">Sign up</span>
+                <span className="hidden sm:inline">Create account</span>
               </Link>
             </>
           )}
@@ -110,7 +110,7 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-drawer"
             onClick={() => setMenuOpen((v) => !v)}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#2B2C31] bg-[#141416] px-3 py-1.5 text-xs font-semibold text-[#F5F5F3] transition hover:border-[#50515B] hover:bg-[#1C1D20] lg:hidden"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#342842] bg-[#171020] px-3 py-1.5 text-xs font-semibold text-[#F7F3FC] transition hover:border-[#605071] hover:bg-[#21182D] lg:hidden"
           >
             {menuOpen ? (
               <>
@@ -132,7 +132,7 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
         <div
           id="mobile-nav-drawer"
           data-testid="mobile-nav-drawer"
-          className="border-t border-[#2B2C31] bg-[#070709] px-4 pb-4 pt-2 lg:hidden"
+          className="border-t border-[#342842] bg-[#0B0810] px-4 pb-4 pt-2 lg:hidden"
         >
           <nav
             aria-label="Mobile navigation"
@@ -145,7 +145,7 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
                 prefetch={false}
                 data-testid="mobile-signin-link"
                 onClick={() => setMenuOpen(false)}
-                className="mb-1 rounded-xl border border-[#50515B] bg-[#141416] px-3 py-2.5 text-center text-sm font-semibold text-[#F5F5F3] transition hover:bg-[#1C1D20]"
+                className="mb-1 rounded-xl border border-[#605071] bg-[#171020] px-3 py-2.5 text-center text-sm font-semibold text-[#F7F3FC] transition hover:bg-[#21182D]"
               >
                 Sign in
               </Link>
@@ -156,7 +156,7 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
                 ref={userEmail && idx === 0 ? firstItemRef : undefined}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#F5F5F3] transition hover:bg-[#1C1D20]"
+                className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#F7F3FC] transition hover:bg-[#21182D]"
               >
                 {item.label}
               </a>

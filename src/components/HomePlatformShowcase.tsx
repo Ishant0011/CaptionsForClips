@@ -93,8 +93,8 @@ export function HomePlatformShowcase() {
     () =>
       normalizeCaptionStyle({
         ...getHomeStyleTemplate("word-highlight").style,
-        activeWordColor: "#DDF76A",
-        highlightBgColor: "#DDF76A",
+        activeWordColor: "#BBA0FF",
+        highlightBgColor: "#BBA0FF",
         highlightBgOpacity: 100,
         verticalPosition,
       }),
@@ -166,7 +166,7 @@ export function HomePlatformShowcase() {
   const openPlacementInEditor = useCallback(() => {
     writeStudioHandoff({
       presetId: "word-highlight",
-      highlightColor: "#DDF76A",
+      highlightColor: "#BBA0FF",
       verticalPosition,
     });
     router.push("/studio");
@@ -181,13 +181,13 @@ export function HomePlatformShowcase() {
       data-testid="home-platform-showcase"
       data-platform-guide={guideId}
       data-vertical-position={String(verticalPosition)}
-      className="mt-8 grid grid-cols-1 items-center gap-8 rounded-[2rem] border border-[#2B2C31] bg-[#141416] p-5 sm:p-8 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-12"
+      className="mt-8 grid grid-cols-1 items-center gap-8 rounded-[2rem] border border-[#342842] bg-[#171020] p-5 sm:p-8 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-12"
     >
       {/* Left: Persistent Vertical Portrait Video with Illustrative Platform Guide Overlay */}
       <div className="mx-auto w-full max-w-[310px] lg:mx-0 lg:max-w-none">
         <div
           style={{ containerType: "inline-size" }}
-          className="relative aspect-[9/15] w-full overflow-hidden rounded-[1.6rem] border border-[#50515B]/60 bg-[#070709] shadow-2xl"
+          className="relative aspect-[9/15] w-full overflow-hidden rounded-[1.6rem] border border-[#605071]/60 bg-[#0B0810] shadow-2xl"
         >
           <video
             ref={videoRef}
@@ -209,7 +209,7 @@ export function HomePlatformShowcase() {
             className="h-full w-full cursor-pointer object-cover object-[50%_18%]"
           />
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#070709]/85 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0B0810]/85 to-transparent" />
 
           {/* Live Caption Overlay (moves cleanly with verticalPosition) */}
           <div
@@ -234,11 +234,11 @@ export function HomePlatformShowcase() {
               {/* Right-edge illustrative control stack */}
               <div
                 style={{ width: `${activeGuide.rightRailPct}%` }}
-                className="absolute bottom-[28%] right-2 flex flex-col items-center gap-2.5 rounded-xl border border-dashed border-[#F5F5F3]/35 bg-[#070709]/45 py-2.5 transition-[width] duration-200 motion-reduce:transition-none"
+                className="absolute bottom-[28%] right-2 flex flex-col items-center gap-2.5 rounded-xl border border-dashed border-[#F7F3FC]/35 bg-[#0B0810]/45 py-2.5 transition-[width] duration-200 motion-reduce:transition-none"
               >
-                <span className="h-6 w-6 rounded-full border border-[#F5F5F3]/40 bg-[#F5F5F3]/15" />
-                <span className="h-6 w-6 rounded-full border border-[#F5F5F3]/40 bg-[#F5F5F3]/15" />
-                <span className="h-6 w-6 rounded-full border border-[#F5F5F3]/40 bg-[#F5F5F3]/15" />
+                <span className="h-6 w-6 rounded-full border border-[#F7F3FC]/40 bg-[#F7F3FC]/15" />
+                <span className="h-6 w-6 rounded-full border border-[#F7F3FC]/40 bg-[#F7F3FC]/15" />
+                <span className="h-6 w-6 rounded-full border border-[#F7F3FC]/40 bg-[#F7F3FC]/15" />
               </div>
 
               {/* Bottom illustrative UI zone */}
@@ -247,13 +247,13 @@ export function HomePlatformShowcase() {
                 className={`absolute inset-x-0 bottom-0 flex flex-col justify-end border-t-2 border-dashed p-3 transition-colors duration-200 ${
                   overlapsBottomZone
                     ? "border-[#FBBF24]/85 bg-[#FBBF24]/12"
-                    : "border-[#DDF76A]/65 bg-[#070709]/50"
+                    : "border-[#BBA0FF]/65 bg-[#0B0810]/50"
                 }`}
               >
                 <div className="space-y-1.5 pr-12">
-                  <div className="h-2.5 w-24 rounded-full bg-[#F5F5F3]/35" />
-                  <div className="h-2 w-40 rounded-full bg-[#F5F5F3]/22" />
-                  <span className="inline-block rounded bg-[#070709]/80 px-1.5 py-0.5 text-[10px] font-semibold text-[#B6B7BE]">
+                  <div className="h-2.5 w-24 rounded-full bg-[#F7F3FC]/35" />
+                  <div className="h-2 w-40 rounded-full bg-[#F7F3FC]/22" />
+                  <span className="inline-block rounded bg-[#0B0810]/80 px-1.5 py-0.5 text-[10px] font-semibold text-[#C5BBD0]">
                     {activeGuide.label} UI zone (illustrative)
                   </span>
                 </div>
@@ -268,7 +268,7 @@ export function HomePlatformShowcase() {
               data-testid="platform-play-btn"
               aria-label={isPlaying ? "Pause platform preview" : "Play platform preview"}
               onClick={() => void togglePlay()}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#070709]/85 px-3 text-xs font-semibold text-[#F5F5F3] backdrop-blur-md ring-1 ring-[#2B2C31] transition hover:bg-[#1C1D20]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#0B0810]/85 px-3 text-xs font-semibold text-[#F7F3FC] backdrop-blur-md ring-1 ring-[#342842] transition hover:bg-[#21182D]"
             >
               {isPlaying ? (
                 <>
@@ -287,12 +287,12 @@ export function HomePlatformShowcase() {
               data-testid="platform-sound-btn"
               aria-label={isMuted ? "Turn sound on" : "Mute sound"}
               onClick={toggleSound}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#070709]/85 text-[#F5F5F3] backdrop-blur-md ring-1 ring-[#2B2C31] transition hover:bg-[#1C1D20]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#0B0810]/85 text-[#F7F3FC] backdrop-blur-md ring-1 ring-[#342842] transition hover:bg-[#21182D]"
             >
               {isMuted ? (
-                <VolumeX className="h-4 w-4 text-[#93959F]" />
+                <VolumeX className="h-4 w-4 text-[#B6AAC6]" />
               ) : (
-                <Volume2 className="h-4 w-4 text-[#DDF76A]" />
+                <Volume2 className="h-4 w-4 text-[#BBA0FF]" />
               )}
             </button>
           </div>
@@ -303,10 +303,10 @@ export function HomePlatformShowcase() {
       <div className="space-y-6">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#93959F]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#B6AAC6]">
               Preview overlay guide
             </span>
-            <span className="text-xs text-[#93959F]">
+            <span className="text-xs text-[#B6AAC6]">
               Illustrative guides. Platform layouts can vary.
             </span>
           </div>
@@ -328,8 +328,8 @@ export function HomePlatformShowcase() {
                   onClick={() => setGuideId(g.id)}
                   className={`min-h-[44px] rounded-xl border px-3 py-2 text-sm font-semibold transition ${
                     selected
-                      ? "border-[#DDF76A] bg-[#DDF76A]/14 text-[#DDF76A]"
-                      : "border-[#2B2C31] bg-[#101113] text-[#B6B7BE] hover:border-[#50515B] hover:text-[#F5F5F3]"
+                      ? "border-[#BBA0FF] bg-[#BBA0FF]/14 text-[#BBA0FF]"
+                      : "border-[#342842] bg-[#120D1B] text-[#C5BBD0] hover:border-[#605071] hover:text-[#F7F3FC]"
                   }`}
                 >
                   {g.label}
@@ -338,13 +338,13 @@ export function HomePlatformShowcase() {
             })}
           </div>
 
-          <p className="mt-3 text-sm text-[#B6B7BE]">{activeGuide.summary}</p>
+          <p className="mt-3 text-sm text-[#C5BBD0]">{activeGuide.summary}</p>
         </div>
 
         {/* Real supported caption vertical placement */}
-        <div className="rounded-2xl border border-[#2B2C31] bg-[#101113] p-4 sm:p-5">
+        <div className="rounded-2xl border border-[#342842] bg-[#120D1B] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm font-semibold text-[#F5F5F3]">
+            <span className="text-sm font-semibold text-[#F7F3FC]">
               Move caption position
             </span>
             {guideId !== "off" && (
@@ -373,8 +373,8 @@ export function HomePlatformShowcase() {
                   onClick={() => setVerticalPosition(pos.verticalPosition)}
                   className={`min-h-[44px] rounded-xl border px-3 py-2 text-xs font-semibold transition sm:text-sm ${
                     active
-                      ? "border-[#DDF76A] bg-[#DDF76A] text-[#111113]"
-                      : "border-[#2B2C31] bg-[#1C1D20] text-[#F5F5F3] hover:border-[#50515B]"
+                      ? "border-[#BBA0FF] bg-[#BBA0FF] text-[#111113]"
+                      : "border-[#342842] bg-[#21182D] text-[#F7F3FC] hover:border-[#605071]"
                   }`}
                 >
                   {pos.label}
@@ -389,12 +389,12 @@ export function HomePlatformShowcase() {
             type="button"
             data-testid="platform-open-editor"
             onClick={openPlacementInEditor}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#F5F5F3] px-5 py-2.5 text-sm font-semibold text-[#111113] transition hover:bg-white"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#F7F3FC] px-5 py-2.5 text-sm font-semibold text-[#111113] transition hover:bg-white"
           >
             <span>Use this placement in the editor</span>
             <ArrowRight className="h-4 w-4" />
           </button>
-          <span className="text-xs text-[#93959F]">
+          <span className="text-xs text-[#B6AAC6]">
             Export a compatible MP4, then post directly in your chosen app.
           </span>
         </div>

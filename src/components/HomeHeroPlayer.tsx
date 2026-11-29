@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
 import {
   AlertCircle,
   Pause,
@@ -11,8 +10,9 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import styles from "@/app/home.module.css";
+import { SAMPLE_WAVEFORM_BARS } from "@/lib/home-sample-waveform";
 import { EditorCaptionOverlay } from "@/components/EditorCaptionOverlay";
-import { HeroRibbonArtwork } from "@/components/HomeRibbonArtwork";
 import {
   findActiveEditorCue,
   findActiveEditorWord,
@@ -47,8 +47,10 @@ const SAMPLE_EDITOR_CUES: EditorCue[] = SAMPLE_CAPTIONS.map((cue) => ({
 
 const HERO_CAPTION_STYLE = normalizeCaptionStyle({
   ...getHomeStyleTemplate("word-highlight").style,
-  activeWordColor: "#DDF76A",
-  highlightBgColor: "#DDF76A",
+  activeWordColor: "#BA90FF",
+  highlightBgColor: "#BA90FF",
+  verticalPosition: 13,
+  fontSize: "lg",
   highlightBgOpacity: 100,
 });
 
@@ -211,6 +213,7 @@ export function HomeHeroPlayer() {
     const v = videoRef.current;
     if (!v) return;
     const nextMuted = !v.muted;
+    if (!nextMuted && !v.paused) dispatchHomePauseOthers("hero");
     v.muted = nextMuted;
     setIsMuted(nextMuted);
   }, []);
@@ -243,50 +246,10 @@ export function HomeHeroPlayer() {
       data-media-playing={isPlaying ? "true" : "false"}
       data-media-muted={isMuted ? "true" : "false"}
       data-autoplay-blocked={autoplayBlocked ? "true" : "false"}
-      className="relative mx-auto w-full max-w-[1100px] pt-1"
+      className={styles.player}
     >
-      {/* Isolated decorative layer: optimized illuminated chrome film-strip artwork */}
-      <HeroRibbonArtwork />
-
-      {/* OPEN LAYERED HERO COMPOSITION: one dominant live portrait player + two angled supporting stills */}
-      <div
-        data-testid="hero-film-stage"
-        className="relative z-10 flex flex-col items-center"
-      >
-        <div className="relative flex w-full items-center justify-center">
-          {/* Left slightly angled supporting still (desktop only, sits cleanly inside the film ribbons) */}
-          <div
-            aria-hidden="true"
-            data-testid="hero-supporting-still-left"
-            className="cc-side-still-left pointer-events-none relative mr-[-26px] hidden h-[304px] w-[212px] shrink-0 overflow-hidden rounded-[1.35rem] border border-white/15 bg-[#101114] shadow-[0_24px_60px_rgba(0,0,0,0.75)] lg:block xl:mr-[-18px] xl:h-[316px] xl:w-[224px]"
-          >
-            <Image
-              src="/home/use-case-reels.jpg"
-              alt=""
-              fill
-              sizes="230px"
-              className="object-cover object-[50%_20%] brightness-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#070709]/85 via-transparent to-[#070709]/20" />
-            <div className="absolute inset-x-3 bottom-3.5 text-center">
-              <span
-                style={{ fontFamily: '"Bebas Neue", Impact, sans-serif' }}
-                className="text-[15px] uppercase tracking-wider text-white drop-shadow"
-              >
-                BEST THING YOU{" "}
-                <span className="rounded bg-[#FACC15] px-1.5 py-0.5 text-[#111113]">
-                  LEARNED
-                </span>
-              </span>
-            </div>
-          </div>
-
-          {/* Center dominant live portrait clip (the single active hero player) */}
-          <div className="relative z-20 mx-auto w-full max-w-[274px] sm:max-w-[288px] lg:mx-0 lg:w-[292px] lg:max-w-none">
-            <div
-              style={{ containerType: "inline-size" }}
-              className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.5rem] border border-white/18 bg-[#070709] shadow-[0_28px_80px_rgba(0,0,0,0.9)] ring-1 ring-[#DDF76A]/15"
-            >
+      <div data-testid="hero-film-stage" className={styles.playerFrame}>
+        <div style={{ containerType: "inline-size" }} className={styles.playerCanvas}>
             <video
               ref={videoRef}
               data-testid="hero-video"
@@ -294,7 +257,7 @@ export function HomeHeroPlayer() {
               poster={SAMPLE_CLIP.poster}
               muted={isMuted}
               playsInline
-              preload="auto"
+              preload="metadata"
               onLoadedMetadata={(e) => {
                 if (
                   Number.isFinite(e.currentTarget.duration) &&
@@ -330,11 +293,11 @@ export function HomeHeroPlayer() {
                 setMediaError("Could not load the sample video.");
               }}
               onClick={() => void togglePlayPause()}
-              className="h-full w-full cursor-pointer object-cover object-[50%_18%]"
+              className="h-full w-full cursor-pointer object-cover object-[50%_28%]"
             />
 
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#070709]/90 via-[#070709]/25 to-transparent" />
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#070709]/45 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#0B0810]/90 via-[#0B0810]/25 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#0B0810]/45 to-transparent" />
 
             {/* Separate live caption overlay */}
             {viewMode === "captioned" && activeCue && !mediaError && (
@@ -354,12 +317,12 @@ export function HomeHeroPlayer() {
             {(autoplayBlocked || (reducedMotion && !hasPlayedOnceRef.current)) &&
               !isPlaying &&
               !mediaError && (
-                <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#070709]/35">
+                <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#0B0810]/35">
                   <button
                     type="button"
                     data-testid="hero-play-overlay"
                     onClick={() => void togglePlayPause()}
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#F5F5F3] px-5 py-2.5 text-sm font-bold text-[#111113] shadow-xl transition hover:bg-white"
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#F7F3FC] px-5 py-2.5 text-sm font-bold text-[#111113] shadow-xl transition hover:bg-white"
                   >
                     <Play className="h-4 w-4 fill-current" />
                     <span>Play sample</span>
@@ -373,7 +336,7 @@ export function HomeHeroPlayer() {
                   type="button"
                   data-testid="hero-ended-replay"
                   onClick={() => void replayClip()}
-                  className="pointer-events-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#F5F5F3] px-3.5 py-1.5 text-xs font-bold text-[#111113] shadow-lg transition hover:bg-white"
+                  className="pointer-events-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#F7F3FC] px-3.5 py-1.5 text-xs font-bold text-[#111113] shadow-lg transition hover:bg-white"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Replay</span>
@@ -385,67 +348,33 @@ export function HomeHeroPlayer() {
               <div
                 data-testid="hero-media-error"
                 role="alert"
-                className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#070709]/92 p-5 text-center"
+                className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#0B0810]/92 p-5 text-center"
               >
                 <AlertCircle className="h-7 w-7 text-[#F87171]" />
-                <p className="text-sm font-semibold text-[#F5F5F3]">
+                <p className="text-sm font-semibold text-[#F7F3FC]">
                   {mediaError}
                 </p>
                 <button
                   type="button"
                   data-testid="hero-media-retry"
                   onClick={retryMedia}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#F5F5F3] px-4 py-2 text-xs font-semibold text-[#111113] transition hover:bg-white"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#F7F3FC] px-4 py-2 text-xs font-semibold text-[#111113] transition hover:bg-white"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   <span>Retry</span>
                 </button>
               </div>
             )}
-            </div>
-          </div>
-
-          {/* Right slightly angled supporting still (desktop only, sits cleanly inside the film ribbons) */}
-          <div
-            aria-hidden="true"
-            data-testid="hero-supporting-still-right"
-            className="cc-side-still-right pointer-events-none relative ml-[-26px] hidden h-[304px] w-[212px] shrink-0 overflow-hidden rounded-[1.35rem] border border-white/15 bg-[#101114] shadow-[0_24px_60px_rgba(0,0,0,0.75)] lg:block xl:ml-[-18px] xl:h-[316px] xl:w-[224px]"
-          >
-            <Image
-              src="/home/use-case-tutorial.jpg"
-              alt=""
-              fill
-              sizes="230px"
-              className="object-cover object-center brightness-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#070709]/85 via-transparent to-[#070709]/20" />
-            <div className="absolute inset-x-3 bottom-3.5 text-center">
-              <span
-                style={{ fontFamily: '"DM Serif Display", Georgia, serif' }}
-                className="inline-block rounded-md bg-[#070709]/82 px-2.5 py-1 text-xs text-[#F5F5F3] shadow"
-              >
-                Lock exposure{" "}
-                <span className="border-b border-[#DDF76A] text-[#DDF76A]">
-                  before
-                </span>{" "}
-                record.
-              </span>
-            </div>
-          </div>
         </div>
 
-        {/* Compact Control Row directly beneath the center video: Play/Pause, Replay, Sound, Original/Captioned */}
-        <div
-          data-testid="hero-transport-bar"
-          className="relative z-20 mx-auto mt-3 flex w-full max-w-[440px] flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#2B2C31] bg-[#141416]/95 px-2.5 py-1.5 shadow-xl backdrop-blur-md sm:flex-nowrap sm:rounded-full"
-        >
+        <div data-testid="hero-transport-bar" className={styles.playerTransport}>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 data-testid="hero-play-pause"
                 aria-label={isPlaying ? "Pause sample clip" : "Play sample clip"}
                 onClick={() => void togglePlayPause()}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5F5F3] text-[#111113] transition hover:bg-white"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F7F3FC] text-[#111113] transition hover:bg-white"
               >
                 {isPlaying ? (
                   <Pause className="h-4 w-4 fill-current" />
@@ -459,7 +388,7 @@ export function HomeHeroPlayer() {
                 data-testid="hero-replay-btn"
                 aria-label="Replay sample clip"
                 onClick={() => void replayClip()}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1C1D20] text-[#F5F5F3] transition hover:bg-[#2B2C31]"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#21182D] text-[#F7F3FC] transition hover:bg-[#342842]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
@@ -472,8 +401,8 @@ export function HomeHeroPlayer() {
                 onClick={toggleSound}
                 className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition ${
                   isMuted
-                    ? "bg-[#1C1D20] text-[#B6B7BE] hover:text-[#F5F5F3]"
-                    : "bg-[#DDF76A]/15 text-[#DDF76A] ring-1 ring-[#DDF76A]/45"
+                    ? "bg-[#21182D] text-[#C5BBD0] hover:text-[#F7F3FC]"
+                    : "bg-[#BBA0FF]/15 text-[#BBA0FF] ring-1 ring-[#BBA0FF]/45"
                 }`}
               >
                 {isMuted ? (
@@ -484,7 +413,13 @@ export function HomeHeroPlayer() {
               </button>
             </div>
 
-            <div className="hidden min-w-0 flex-1 items-center gap-1.5 px-1 sm:flex">
+            <div className={styles.playerWaveform}>
+              <div aria-hidden="true" className={styles.waveformBars}>
+                {SAMPLE_WAVEFORM_BARS.map((height, index) => (
+                  <span key={index} style={{ height: `${height}%` }} />
+                ))}
+              </div>
+              <div aria-hidden="true" className={styles.waveformNeedle} style={{ left: `${progressPct}%` }} />
               <input
                 type="range"
                 aria-label="Seek sample playback"
@@ -492,22 +427,16 @@ export function HomeHeroPlayer() {
                 max={duration}
                 step={0.05}
                 value={Math.min(duration, currentTime)}
-                onChange={(e) => seekTo(Number(e.target.value))}
-                style={{
-                  background: `linear-gradient(to right, #DDF76A ${progressPct}%, #2B2C31 ${progressPct}%)`,
-                }}
-                className="h-1.5 w-full cursor-pointer appearance-none rounded-full accent-[#DDF76A]"
+                onChange={(event) => seekTo(Number(event.currentTarget.value))}
               />
-              <span className="shrink-0 font-mono text-[10px] text-[#93959F]">
-                {formatTime(currentTime)}
-              </span>
             </div>
+            <span className={styles.playerTime}>{formatTime(currentTime)}</span>
 
             <div
               role="group"
               aria-label="Caption display mode"
               data-testid="hero-compare-group"
-              className="inline-flex shrink-0 rounded-full border border-[#2B2C31] bg-[#09090B] p-0.5 text-[11px] font-semibold"
+              className="inline-flex shrink-0 rounded-full border border-[#342842] bg-[#0D0914] p-0.5 text-[11px] font-semibold"
             >
               <button
                 type="button"
@@ -516,8 +445,8 @@ export function HomeHeroPlayer() {
                 onClick={() => setViewMode("original")}
                 className={`min-h-[30px] rounded-full px-2.5 py-0.5 transition ${
                   viewMode === "original"
-                    ? "bg-[#F5F5F3] text-[#111113]"
-                    : "text-[#B6B7BE] hover:text-[#F5F5F3]"
+                    ? "bg-[#F7F3FC] text-[#111113]"
+                    : "text-[#C5BBD0] hover:text-[#F7F3FC]"
                 }`}
               >
                 Original
@@ -529,13 +458,21 @@ export function HomeHeroPlayer() {
                 onClick={() => setViewMode("captioned")}
                 className={`min-h-[30px] rounded-full px-2.5 py-0.5 transition ${
                   viewMode === "captioned"
-                    ? "bg-[#DDF76A] text-[#111113]"
-                    : "text-[#B6B7BE] hover:text-[#F5F5F3]"
+                    ? "bg-[#BBA0FF] text-[#111113]"
+                    : "text-[#C5BBD0] hover:text-[#F7F3FC]"
                 }`}
               >
                 Captioned
               </button>
           </div>
+        </div>
+
+        <div aria-hidden="true" className={styles.playerWords}>
+          {activeCue?.words.map((word) => (
+            <span key={word.id} data-active={word.id === activeWord?.id}>
+              {word.text}
+            </span>
+          ))}
         </div>
       </div>
     </div>
