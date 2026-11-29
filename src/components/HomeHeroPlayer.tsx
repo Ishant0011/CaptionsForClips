@@ -248,42 +248,71 @@ export function HomeHeroPlayer() {
       {/* Isolated decorative layer: original folded olive-lime & graphite ribbons + fixed fragments */}
       <HeroRibbonArtwork />
 
-      {/* Wide Cinematic Film Composition: 2 brighter supporting stills flanking 1 dominant center portrait */}
-      <div className="relative z-10 flex items-center justify-center gap-5 lg:gap-7">
-        {/* Left flanking still (desktop only — raised exposure + soft outer falloff) */}
+      {/* CONNECTED WIDE FILM STAGE: one unified graphite stage blending broad side stills into the dominant center live clip */}
+      <div
+        data-testid="hero-film-stage"
+        className="relative z-10 overflow-hidden rounded-[2rem] border border-[#2B2C31] bg-[#101114]/95 px-3 py-3 shadow-[0_32px_90px_rgba(0,0,0,0.85)] sm:px-5 sm:py-4 lg:px-6 lg:py-4"
+      >
+        {/* Left broad cropped still seamlessly blended into the stage (desktop only) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none relative hidden w-[210px] shrink-0 translate-y-2 overflow-hidden rounded-[1.5rem] border border-[#2B2C31] bg-[#141416] opacity-85 shadow-2xl lg:block"
+          className="cc-side-still-left pointer-events-none absolute inset-y-0 left-0 hidden w-[36%] overflow-hidden lg:block"
         >
-          <div className="relative aspect-[4/5] w-full">
-            <Image
-              src="/home/use-case-reels.jpg"
-              alt=""
-              fill
-              sizes="210px"
-              className="object-cover brightness-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#09090B]/55 via-transparent to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#070709]/85 to-transparent" />
-            <div className="absolute inset-x-2.5 bottom-3.5 text-center">
-              <span
-                style={{ fontFamily: '"Bebas Neue", Impact, sans-serif' }}
-                className="text-base uppercase tracking-wider text-white drop-shadow"
-              >
-                BEST THING YOU{" "}
-                <span className="rounded bg-[#FACC15] px-1.5 py-0.5 text-[#111113]">
-                  LEARNED
-                </span>
+          <Image
+            src="/home/use-case-reels.jpg"
+            alt=""
+            fill
+            sizes="380px"
+            className="object-cover object-[50%_20%] opacity-65 brightness-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#101114]/35 via-[#101114]/45 to-[#101114]" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#09090B]/90 to-transparent" />
+          <div className="absolute bottom-5 left-5">
+            <span
+              style={{ fontFamily: '"Bebas Neue", Impact, sans-serif' }}
+              className="text-base uppercase tracking-wider text-white/90 drop-shadow"
+            >
+              BEST THING YOU{" "}
+              <span className="rounded bg-[#FACC15] px-1.5 py-0.5 text-[#111113]">
+                LEARNED
               </span>
-            </div>
+            </span>
           </div>
         </div>
 
-        {/* Center dominant live portrait clip — sized so headline + split buttons + face + full caption + controls fit cleanly in 1280x800 & 390x844 */}
-        <div className="relative z-10 w-full max-w-[300px] sm:max-w-[310px] lg:w-[300px] lg:max-w-none">
+        {/* Right broad cropped still seamlessly blended into the stage (desktop only) */}
+        <div
+          aria-hidden="true"
+          className="cc-side-still-right pointer-events-none absolute inset-y-0 right-0 hidden w-[36%] overflow-hidden lg:block"
+        >
+          <Image
+            src="/home/use-case-tutorial.jpg"
+            alt=""
+            fill
+            sizes="380px"
+            className="object-cover object-center opacity-65 brightness-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-l from-[#101114]/35 via-[#101114]/45 to-[#101114]" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#09090B]/90 to-transparent" />
+          <div className="absolute bottom-5 right-5">
+            <span
+              style={{ fontFamily: '"DM Serif Display", Georgia, serif' }}
+              className="rounded-md bg-[#070709]/80 px-2.5 py-1 text-xs text-[#F5F5F3]"
+            >
+              Lock exposure{" "}
+              <span className="border-b border-[#DDF76A] text-[#DDF76A]">
+                before
+              </span>{" "}
+              record.
+            </span>
+          </div>
+        </div>
+
+        {/* Center dominant live portrait clip */}
+        <div className="relative z-10 mx-auto w-full max-w-[292px] sm:max-w-[300px] lg:w-[296px] lg:max-w-none">
           <div
             style={{ containerType: "inline-size" }}
-            className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.6rem] border border-[#50515B]/65 bg-[#070709] shadow-[0_28px_80px_rgba(0,0,0,0.75)]"
+            className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.5rem] border border-[#50515B]/75 bg-[#070709] shadow-[0_24px_70px_rgba(0,0,0,0.85)]"
           >
             <video
               ref={videoRef}
@@ -332,44 +361,7 @@ export function HomeHeroPlayer() {
             />
 
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#070709]/90 via-[#070709]/25 to-transparent" />
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#070709]/60 to-transparent" />
-
-            {/* Top-right Original / Captioned toggle */}
-            <div className="absolute right-3.5 top-3.5 z-20">
-              <div
-                role="group"
-                aria-label="Caption display mode"
-                data-testid="hero-compare-group"
-                className="inline-flex rounded-full border border-[#2B2C31] bg-[#070709]/85 p-0.5 text-xs font-semibold backdrop-blur-md"
-              >
-                <button
-                  type="button"
-                  data-testid="hero-compare-original"
-                  aria-pressed={viewMode === "original"}
-                  onClick={() => setViewMode("original")}
-                  className={`min-h-[34px] rounded-full px-3 py-1 transition ${
-                    viewMode === "original"
-                      ? "bg-[#F5F5F3] text-[#111113]"
-                      : "text-[#B6B7BE] hover:text-[#F5F5F3]"
-                  }`}
-                >
-                  Original
-                </button>
-                <button
-                  type="button"
-                  data-testid="hero-compare-captioned"
-                  aria-pressed={viewMode === "captioned"}
-                  onClick={() => setViewMode("captioned")}
-                  className={`min-h-[34px] rounded-full px-3 py-1 transition ${
-                    viewMode === "captioned"
-                      ? "bg-[#DDF76A] text-[#111113]"
-                      : "text-[#B6B7BE] hover:text-[#F5F5F3]"
-                  }`}
-                >
-                  Captioned
-                </button>
-              </div>
-            </div>
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#070709]/45 to-transparent" />
 
             {/* Separate live caption overlay */}
             {viewMode === "captioned" && activeCue && !mediaError && (
@@ -439,36 +431,57 @@ export function HomeHeroPlayer() {
             )}
           </div>
 
-          {/* Compact Control Row directly beneath the center video */}
+          {/* Compact Control Row directly beneath the center video: Play/Pause, Replay, Sound, Original/Captioned */}
           <div
             data-testid="hero-transport-bar"
-            className="mt-3 flex items-center gap-2 rounded-full border border-[#2B2C31] bg-[#141416] px-2.5 py-2 shadow-lg"
+            className="mx-auto mt-2.5 flex w-full max-w-[460px] flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#2B2C31] bg-[#141416]/95 px-2.5 py-2 shadow-lg backdrop-blur-md sm:flex-nowrap sm:rounded-full"
           >
-            <button
-              type="button"
-              data-testid="hero-play-pause"
-              aria-label={isPlaying ? "Pause sample clip" : "Play sample clip"}
-              onClick={() => void togglePlayPause()}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5F5F3] text-[#111113] transition hover:bg-white"
-            >
-              {isPlaying ? (
-                <Pause className="h-4 w-4 fill-current" />
-              ) : (
-                <Play className="h-4 w-4 fill-current" />
-              )}
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                data-testid="hero-play-pause"
+                aria-label={isPlaying ? "Pause sample clip" : "Play sample clip"}
+                onClick={() => void togglePlayPause()}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5F5F3] text-[#111113] transition hover:bg-white"
+              >
+                {isPlaying ? (
+                  <Pause className="h-4 w-4 fill-current" />
+                ) : (
+                  <Play className="h-4 w-4 fill-current" />
+                )}
+              </button>
 
-            <button
-              type="button"
-              data-testid="hero-replay-btn"
-              aria-label="Replay sample clip"
-              onClick={() => void replayClip()}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1C1D20] text-[#F5F5F3] transition hover:bg-[#2B2C31]"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </button>
+              <button
+                type="button"
+                data-testid="hero-replay-btn"
+                aria-label="Replay sample clip"
+                onClick={() => void replayClip()}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1C1D20] text-[#F5F5F3] transition hover:bg-[#2B2C31]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
 
-            <div className="flex min-w-0 flex-1 items-center gap-2 px-1">
+              <button
+                type="button"
+                data-testid="hero-sound-btn"
+                aria-label={isMuted ? "Turn sound on" : "Mute sound"}
+                aria-pressed={!isMuted}
+                onClick={toggleSound}
+                className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition ${
+                  isMuted
+                    ? "bg-[#1C1D20] text-[#B6B7BE] hover:text-[#F5F5F3]"
+                    : "bg-[#DDF76A]/15 text-[#DDF76A] ring-1 ring-[#DDF76A]/45"
+                }`}
+              >
+                {isMuted ? (
+                  <VolumeX className="h-4 w-4" />
+                ) : (
+                  <Volume2 className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+
+            <div className="hidden min-w-0 flex-1 items-center gap-1.5 px-1 sm:flex">
               <input
                 type="range"
                 aria-label="Seek sample playback"
@@ -482,64 +495,43 @@ export function HomeHeroPlayer() {
                 }}
                 className="h-1.5 w-full cursor-pointer appearance-none rounded-full accent-[#DDF76A]"
               />
-              <span className="hidden shrink-0 font-mono text-[11px] text-[#93959F] sm:inline">
+              <span className="shrink-0 font-mono text-[10px] text-[#93959F]">
                 {formatTime(currentTime)}
               </span>
             </div>
 
-            <button
-              type="button"
-              data-testid="hero-sound-btn"
-              aria-label={isMuted ? "Turn sound on" : "Mute sound"}
-              aria-pressed={!isMuted}
-              onClick={toggleSound}
-              className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition ${
-                isMuted
-                  ? "bg-[#1C1D20] text-[#B6B7BE] hover:text-[#F5F5F3]"
-                  : "bg-[#DDF76A]/15 text-[#DDF76A] ring-1 ring-[#DDF76A]/45"
-              }`}
+            <div
+              role="group"
+              aria-label="Caption display mode"
+              data-testid="hero-compare-group"
+              className="inline-flex shrink-0 rounded-full border border-[#2B2C31] bg-[#09090B] p-0.5 text-[11px] font-semibold"
             >
-              {isMuted ? (
-                <>
-                  <VolumeX className="h-4 w-4" />
-                  <span className="hidden sm:inline">Sound off</span>
-                </>
-              ) : (
-                <>
-                  <Volume2 className="h-4 w-4" />
-                  <span className="hidden sm:inline">Sound on</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Right flanking still (desktop only — raised exposure + soft outer falloff) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none relative hidden w-[210px] shrink-0 translate-y-2 overflow-hidden rounded-[1.5rem] border border-[#2B2C31] bg-[#141416] opacity-85 shadow-2xl lg:block"
-        >
-          <div className="relative aspect-[4/5] w-full">
-            <Image
-              src="/home/use-case-tutorial.jpg"
-              alt=""
-              fill
-              sizes="210px"
-              className="object-cover brightness-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-l from-[#09090B]/55 via-transparent to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#070709]/85 to-transparent" />
-            <div className="absolute inset-x-2.5 bottom-3.5 text-center">
-              <span
-                style={{ fontFamily: '"DM Serif Display", Georgia, serif' }}
-                className="rounded-md bg-[#070709]/85 px-2.5 py-1 text-xs text-[#F5F5F3]"
+              <button
+                type="button"
+                data-testid="hero-compare-original"
+                aria-pressed={viewMode === "original"}
+                onClick={() => setViewMode("original")}
+                className={`min-h-[30px] rounded-full px-2.5 py-0.5 transition ${
+                  viewMode === "original"
+                    ? "bg-[#F5F5F3] text-[#111113]"
+                    : "text-[#B6B7BE] hover:text-[#F5F5F3]"
+                }`}
               >
-                Lock exposure{" "}
-                <span className="border-b border-[#DDF76A] text-[#DDF76A]">
-                  before
-                </span>{" "}
-                record.
-              </span>
+                Original
+              </button>
+              <button
+                type="button"
+                data-testid="hero-compare-captioned"
+                aria-pressed={viewMode === "captioned"}
+                onClick={() => setViewMode("captioned")}
+                className={`min-h-[30px] rounded-full px-2.5 py-0.5 transition ${
+                  viewMode === "captioned"
+                    ? "bg-[#DDF76A] text-[#111113]"
+                    : "text-[#B6B7BE] hover:text-[#F5F5F3]"
+                }`}
+              >
+                Captioned
+              </button>
             </div>
           </div>
         </div>

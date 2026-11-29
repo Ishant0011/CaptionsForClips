@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Download, Play, Upload } from "lucide-react";
+import { ChevronDown, Download, Play, Upload } from "lucide-react";
 import { ClipCaptionsLockup } from "@/components/ClipCaptionsLogo";
 import { HomeExamplesStrip } from "@/components/HomeExamplesStrip";
 import { HomeFinishedVideo } from "@/components/HomeFinishedVideo";
@@ -113,7 +113,7 @@ export default async function HomePage() {
               <HomeHeroActions isSignedIn={isSignedIn} />
             </div>
 
-            <div className="relative z-10 mt-4 sm:mt-5 lg:mt-6">
+            <div className="relative z-10 mt-3 sm:mt-4 lg:mt-4">
               <HomeHeroPlayer />
             </div>
           </div>
@@ -260,85 +260,105 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 items-stretch gap-4 rounded-[2rem] border border-[#2B2C31] bg-[#141416] p-5 sm:p-7 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-center">
-              {/* Step 1: Upload */}
-              <div className="flex h-full flex-col justify-between rounded-2xl border border-[#2B2C31] bg-[#1C1D20] p-4">
-                <div className="rounded-xl border border-dashed border-[#50515B] bg-[#101113] p-4 text-center">
-                  <Upload className="mx-auto h-5 w-5 text-[#DDF76A]" />
-                  <p className="mt-2 text-xs font-semibold text-[#F5F5F3]">
-                    MP4 · MOV · MP3 · WAV
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-[#93959F]">
-                    Up to 150 MB &amp; 3 min
-                  </p>
-                </div>
-                <div className="mt-4">
-                  <h3 className="text-sm font-bold text-[#F5F5F3]">
-                    1. Upload your clip
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#B6B7BE]">
-                    Private resumable upload into your account workspace.
-                  </p>
-                </div>
-              </div>
-
-              <ArrowRight
+            {/* Single connected visual flow: File selection -> Timed transcript -> Finished MP4 */}
+            <div
+              data-testid="connected-workflow-visual"
+              className="relative mt-8 overflow-hidden rounded-[2rem] border border-[#2B2C31] bg-[#111216] p-5 sm:p-7"
+            >
+              {/* Continuous horizontal connector line revealed once on desktop */}
+              <div
                 aria-hidden="true"
-                className="mx-auto hidden h-5 w-5 text-[#50515B] md:block"
+                className="pointer-events-none absolute left-[18%] right-[18%] top-[74px] hidden h-px bg-gradient-to-r from-[#50515B]/40 via-[#DDF76A]/65 to-[#4ADE80]/55 md:block"
               />
 
-              {/* Step 2: Review */}
-              <div className="flex h-full flex-col justify-between rounded-2xl border border-[#2B2C31] bg-[#1C1D20] p-4">
-                <div className="rounded-xl border border-[#2B2C31] bg-[#101113] p-4">
-                  <div className="flex items-center justify-between font-mono text-[11px] text-[#93959F]">
-                    <span>0:00.6 – 0:04.2</span>
-                    <span className="text-[#DDF76A]">Autosaved</span>
-                  </div>
-                  <p className="mt-2 text-sm font-bold text-[#F5F5F3]">
-                    Hook viewers in{" "}
-                    <span className="rounded bg-[#DDF76A] px-1 text-[#111113]">
-                      two
-                    </span>{" "}
-                    seconds.
-                  </p>
-                </div>
-                <div className="mt-4">
-                  <h3 className="text-sm font-bold text-[#F5F5F3]">
-                    2. Review the captions
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#B6B7BE]">
-                    Edit any word inline, pick a preset, and check placement.
-                  </p>
-                </div>
-              </div>
-
-              <ArrowRight
-                aria-hidden="true"
-                className="mx-auto hidden h-5 w-5 text-[#50515B] md:block"
-              />
-
-              {/* Step 3: Download */}
-              <div className="flex h-full flex-col justify-between rounded-2xl border border-[#2B2C31] bg-[#1C1D20] p-4">
-                <div className="rounded-xl border border-[#2B2C31] bg-[#101113] p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#F5F5F3]">
-                      captioned-export.mp4
+              <div className="relative z-10 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
+                {/* Stage 1: File selection */}
+                <div className="flex flex-col">
+                  <div className="relative flex h-[108px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#50515B] bg-[#0B0C0F] px-4 text-center shadow-inner">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#DDF76A]/15 text-[#DDF76A]">
+                      <Upload className="h-4 w-4" />
                     </span>
-                    <span className="rounded-full bg-[#4ADE80]/15 px-2 py-0.5 text-[10px] font-semibold text-[#4ADE80]">
-                      Ready
-                    </span>
+                    <p className="mt-2 font-mono text-[11px] font-semibold text-[#F5F5F3]">
+                      MP4 · MOV · MP3 · WAV
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-[#93959F]">
+                      Up to 150 MB &amp; 3 min
+                    </p>
                   </div>
-                  <p className="mt-2 font-mono text-[11px] text-[#93959F]">
-                    H.264 / AAC · source resolution
-                  </p>
+                  <div className="mt-3.5 flex items-baseline gap-2">
+                    <span className="font-mono text-[11px] font-bold text-[#DDF76A]">
+                      01
+                    </span>
+                    <div>
+                      <h3 className="text-sm font-bold text-[#F5F5F3]">
+                        Upload your clip
+                      </h3>
+                      <p className="mt-0.5 text-xs text-[#B6B7BE]">
+                        Private resumable upload into your workspace.
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <div className="mt-4">
-                  <h3 className="text-sm font-bold text-[#F5F5F3]">
-                    3. Download your MP4
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#B6B7BE]">
-                    Export burned-in captions with original audio intact.
-                  </p>
+
+                {/* Stage 2: Timed transcript */}
+                <div className="flex flex-col">
+                  <div className="relative flex h-[108px] flex-col justify-center rounded-2xl border border-[#2B2C31] bg-[#0B0C0F] px-4 shadow-inner">
+                    <div className="flex items-center justify-between font-mono text-[10px] text-[#93959F]">
+                      <span>0:00.6 – 0:04.2</span>
+                      <span className="text-[#DDF76A]">Autosaved</span>
+                    </div>
+                    <p className="mt-2 text-sm font-bold text-[#F5F5F3]">
+                      Hook viewers in{" "}
+                      <span className="rounded bg-[#DDF76A] px-1.5 py-0.5 text-[#111113]">
+                        two
+                      </span>{" "}
+                      seconds.
+                    </p>
+                  </div>
+                  <div className="mt-3.5 flex items-baseline gap-2">
+                    <span className="font-mono text-[11px] font-bold text-[#DDF76A]">
+                      02
+                    </span>
+                    <div>
+                      <h3 className="text-sm font-bold text-[#F5F5F3]">
+                        Edit words &amp; style
+                      </h3>
+                      <p className="mt-0.5 text-xs text-[#B6B7BE]">
+                        Fix any word, pick from 106 fonts, and check timing.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Stage 3: Finished MP4 */}
+                <div className="flex flex-col">
+                  <div className="relative flex h-[108px] flex-col justify-center rounded-2xl border border-[#2B2C31] bg-[#0B0C0F] px-4 shadow-inner">
+                    <div className="flex items-center justify-between">
+                      <span className="truncate font-mono text-xs font-semibold text-[#F5F5F3]">
+                        captioned-export.mp4
+                      </span>
+                      <span className="rounded-full bg-[#4ADE80]/15 px-2 py-0.5 text-[10px] font-semibold text-[#4ADE80]">
+                        Ready
+                      </span>
+                    </div>
+                    <div className="mt-2.5 flex items-center justify-between font-mono text-[10px] text-[#93959F]">
+                      <span>H.264 / AAC</span>
+                      <span>1080×1920</span>
+                    </div>
+                  </div>
+                  <div className="mt-3.5 flex items-baseline gap-2">
+                    <span className="font-mono text-[11px] font-bold text-[#4ADE80]">
+                      03
+                    </span>
+                    <div>
+                      <h3 className="text-sm font-bold text-[#F5F5F3]">
+                        Download your MP4
+                      </h3>
+                      <p className="mt-0.5 text-xs text-[#B6B7BE]">
+                        Burned-in captions with original audio intact.
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

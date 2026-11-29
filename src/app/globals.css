@@ -394,6 +394,36 @@ details[open] > .cc-details-body {
   }
 }
 
+@keyframes cc-side-still-left {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cc-side-still-right {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.cc-side-still-left {
+  animation: cc-side-still-left 680ms var(--ease-cinema) 120ms both;
+}
+
+.cc-side-still-right {
+  animation: cc-side-still-right 680ms var(--ease-cinema) 120ms both;
+}
+
 .cc-ribbon-enter {
   animation: cc-ribbon-settle 720ms var(--ease-cinema) 40ms both;
 }
@@ -451,7 +481,9 @@ details[open] > .cc-details-body {
   .cc-hero-backlight,
   .cc-hero-frame,
   .cc-ribbon-enter,
-  .cc-fragments-enter {
+  .cc-fragments-enter,
+  .cc-side-still-left,
+  .cc-side-still-right {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;
