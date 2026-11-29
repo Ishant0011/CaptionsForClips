@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   Pause,
@@ -11,48 +11,30 @@ import {
   VolumeX,
 } from "lucide-react";
 import styles from "@/app/home.module.css";
-import { SAMPLE_WAVEFORM_BARS } from "@/lib/home-sample-waveform";
-import { EditorCaptionOverlay } from "@/components/EditorCaptionOverlay";
-import {
-  findActiveEditorCue,
-  findActiveEditorWord,
-  normalizeCaptionStyle,
-  type EditorCue,
-} from "@/lib/caption-editor";
-import { SAMPLE_CAPTIONS, SAMPLE_CLIP, formatTime } from "@/lib/captions";
-import {
-  HOME_PAUSE_MEDIA_EVENT,
-  dispatchHomePauseOthers,
-  getHomeStyleTemplate,
-} from "@/lib/home-studio-handoff";
+import { HOME_PAUSE_MEDIA_EVENT, dispatchHomePauseOthers } from "@/lib/home-studio-handoff";
 
 type CaptionViewMode = "captioned" | "original";
 
-const OPENING_POSTER_TIME_SEC = 0.72;
+const HERO_MEDIA = {
+  src: "/home/showcase/premiere-creator.mp4",
+  poster: "/home/showcase/premiere-creator.webp",
+  duration: 5.2,
+};
 
-const SAMPLE_EDITOR_CUES: EditorCue[] = SAMPLE_CAPTIONS.map((cue) => ({
-  id: cue.id,
-  start_ms: Math.round(cue.start * 1000),
-  end_ms: Math.round(cue.end * 1000),
-  text: cue.text,
-  timing_mode: "word",
-  words: cue.words.map((w) => ({
-    id: w.id,
-    text: w.text,
-    start_ms: Math.round(w.start * 1000),
-    end_ms: Math.round(w.end * 1000),
-    confidence: 0.99,
-  })),
-}));
+// Timed to the sample voiceover, including the leading 380ms pause.
+const HERO_WORDS = [
+  { text: "make", start: 0.41, end: 0.65 },
+  { text: "every", start: 0.65, end: 1.00 },
+  { text: "word", start: 1.00, end: 1.28 },
+  { text: "count", start: 1.28, end: 1.64 },
+] as const;
 
-const HERO_CAPTION_STYLE = normalizeCaptionStyle({
-  ...getHomeStyleTemplate("word-highlight").style,
-  activeWordColor: "#BA90FF",
-  highlightBgColor: "#BA90FF",
-  verticalPosition: 13,
-  fontSize: "lg",
-  highlightBgOpacity: 100,
-});
+const HERO_WAVEFORM = [
+  2, 2, 2, 2, 2, 45, 70, 10, 100, 55, 48, 31, 60, 70, 38, 11,
+  26, 24, 7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+];
 
 export function HomeHeroPlayer() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -62,35 +44,14 @@ export function HomeHeroPlayer() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [ended, setEnded] = useState(false);
-  const [currentTime, setCurrentTime] = useState(OPENING_POSTER_TIME_SEC);
-  const [duration, setDuration] = useState(SAMPLE_CLIP.duration);
-  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(HERO_MEDIA.duration);
+  const [playBlocked, setPlayBlocked] = useState(false);
   const [mediaError, setMediaError] = useState<string | null>(null);
 
-  const currentTimeMs = Math.round(currentTime * 1000);
-
-  const activeCue = useMemo(() => {
-    if (ended) {
-      return SAMPLE_EDITOR_CUES[SAMPLE_EDITOR_CUES.length - 1];
-    }
-    if (
-      !hasPlayedOnceRef.current &&
-      !isPlaying &&
-      currentTime === OPENING_POSTER_TIME_SEC
-    ) {
-      return SAMPLE_EDITOR_CUES[0];
-    }
-    return findActiveEditorCue(SAMPLE_EDITOR_CUES, currentTimeMs);
-  }, [currentTime, currentTimeMs, ended, isPlaying]);
-
-  const activeWord = useMemo(() => {
-    if (!activeCue) return null;
-    if (ended) {
-      return activeCue.words[activeCue.words.length - 1] ?? null;
-    }
-    return findActiveEditorWord(activeCue, currentTimeMs);
-  }, [activeCue, currentTimeMs, ended]);
+  const activeWord = !hasPlayedOnceRef.current && currentTime === 0
+    ? "word"
+    : HERO_WORDS.find((word) => currentTime >= word.start && currentTime < word.end)?.text;
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -103,44 +64,6 @@ export function HomeHeroPlayer() {
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
   }, [isPlaying]);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const reduced = window.matchMedia?.(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (reduced) {
-      setReducedMotion(true);
-      return;
-    }
-
-    const v = videoRef.current;
-    if (!v) return;
-    if (v.error || v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
-      setIsPlaying(false);
-      setMediaError("Could not load the sample video.");
-      return;
-    }
-    v.muted = true;
-    const p = v.play();
-    if (p && typeof p.then === "function") {
-      p.then(() => {
-        setAutoplayBlocked(false);
-      }).catch((err: unknown) => {
-        const name = err instanceof Error ? err.name : "";
-        if (
-          v.error ||
-          v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE ||
-          name === "NotSupportedError"
-        ) {
-          setMediaError("Could not load the sample video.");
-        } else {
-          setAutoplayBlocked(true);
-        }
-        setIsPlaying(false);
-      });
-    }
-  }, []);
 
   useEffect(() => {
     const onPauseOthers = (e: Event) => {
@@ -173,15 +96,15 @@ export function HomeHeroPlayer() {
 
     try {
       await v.play();
-      setAutoplayBlocked(false);
+      setPlayBlocked(false);
     } catch {
       v.muted = true;
       setIsMuted(true);
       try {
         await v.play();
-        setAutoplayBlocked(false);
+        setPlayBlocked(false);
       } catch {
-        setAutoplayBlocked(true);
+        setPlayBlocked(true);
       }
     }
   }, [duration, ended]);
@@ -196,15 +119,15 @@ export function HomeHeroPlayer() {
     setCurrentTime(0);
     try {
       await v.play();
-      setAutoplayBlocked(false);
+      setPlayBlocked(false);
     } catch {
       v.muted = true;
       setIsMuted(true);
       try {
         await v.play();
-        setAutoplayBlocked(false);
+        setPlayBlocked(false);
       } catch {
-        setAutoplayBlocked(true);
+        setPlayBlocked(true);
       }
     }
   }, []);
@@ -245,7 +168,7 @@ export function HomeHeroPlayer() {
       data-view-mode={viewMode}
       data-media-playing={isPlaying ? "true" : "false"}
       data-media-muted={isMuted ? "true" : "false"}
-      data-autoplay-blocked={autoplayBlocked ? "true" : "false"}
+      data-autoplay-blocked={playBlocked ? "true" : "false"}
       className={styles.player}
     >
       <div data-testid="hero-film-stage" className={styles.playerFrame}>
@@ -253,11 +176,11 @@ export function HomeHeroPlayer() {
             <video
               ref={videoRef}
               data-testid="hero-video"
-              src={SAMPLE_CLIP.src}
-              poster={SAMPLE_CLIP.poster}
+              src={HERO_MEDIA.src}
+              poster={HERO_MEDIA.poster}
               muted={isMuted}
               playsInline
-              preload="metadata"
+              preload="none"
               onLoadedMetadata={(e) => {
                 if (
                   Number.isFinite(e.currentTarget.duration) &&
@@ -299,22 +222,18 @@ export function HomeHeroPlayer() {
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#0B0810]/90 via-[#0B0810]/25 to-transparent" />
             <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#0B0810]/45 to-transparent" />
 
-            {/* Separate live caption overlay */}
-            {viewMode === "captioned" && activeCue && !mediaError && (
-              <div
-                data-testid="hero-captioned-layer"
-                className="pointer-events-none absolute inset-0 z-20"
-              >
-                <EditorCaptionOverlay
-                  activeCue={activeCue}
-                  activeWord={activeWord}
-                  style={HERO_CAPTION_STYLE}
-                  currentTimeMs={currentTimeMs}
-                />
+            {viewMode === "captioned" && !mediaError && (
+              <div data-testid="hero-captioned-layer" className={styles.heroCaption}>
+                {HERO_WORDS.map((word, index) => (
+                  <span key={word.text}>
+                    {index > 0 ? " " : null}
+                    {word.text === activeWord ? <mark>{word.text}</mark> : word.text}
+                  </span>
+                ))}
               </div>
             )}
 
-            {(autoplayBlocked || (reducedMotion && !hasPlayedOnceRef.current)) &&
+            {playBlocked &&
               !isPlaying &&
               !mediaError && (
                 <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#0B0810]/35">
@@ -415,8 +334,8 @@ export function HomeHeroPlayer() {
 
             <div className={styles.playerWaveform}>
               <div aria-hidden="true" className={styles.waveformBars}>
-                {SAMPLE_WAVEFORM_BARS.map((height, index) => (
-                  <span key={index} style={{ height: `${height}%` }} />
+                {HERO_WAVEFORM.map((height, index) => (
+                  <span key={index} style={{ height: `${Math.max(7, height)}%` }} />
                 ))}
               </div>
               <div aria-hidden="true" className={styles.waveformNeedle} style={{ left: `${progressPct}%` }} />
@@ -430,7 +349,7 @@ export function HomeHeroPlayer() {
                 onChange={(event) => seekTo(Number(event.currentTarget.value))}
               />
             </div>
-            <span className={styles.playerTime}>{formatTime(currentTime)}</span>
+            <span className={styles.playerTime}>0:{String(Math.floor(currentTime)).padStart(2, "0")} / 0:{String(Math.floor(duration)).padStart(2, "0")}</span>
 
             <div
               role="group"
@@ -468,8 +387,8 @@ export function HomeHeroPlayer() {
         </div>
 
         <div aria-hidden="true" className={styles.playerWords}>
-          {activeCue?.words.map((word) => (
-            <span key={word.id} data-active={word.id === activeWord?.id}>
+          {HERO_WORDS.map((word) => (
+            <span key={word.text} data-active={word.text === activeWord}>
               {word.text}
             </span>
           ))}

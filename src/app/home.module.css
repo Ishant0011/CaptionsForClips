@@ -20,8 +20,7 @@
   outline-offset: 4px;
 }
 
-.content,
-.heroInner {
+.content {
   width: min(100%, 1376px);
   margin-inline: auto;
   padding-inline: clamp(18px, 3.8vw, 56px);
@@ -30,7 +29,7 @@
 .hero {
   position: relative;
   isolation: isolate;
-  border-bottom: 1px solid #71558b5c;
+  border-bottom: 1px solid #8b50c59e;
   background: #0a0710;
 }
 
@@ -40,18 +39,20 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(0deg, #0a0710 0%, transparent 27%),
-    linear-gradient(90deg, #0a0710 3%, #0a0710e0 30%, #0a071057 62%, #120b1d36 100%),
-    radial-gradient(ellipse at 76% 65%, #5e298a70, transparent 65%),
-    url("/images/midnight-skyline-desktop.webp") center 61% / cover no-repeat;
+    linear-gradient(0deg, #0a0710 0%, transparent 16%),
+    linear-gradient(90deg, #0a071052 0%, #0a071028 45%, transparent 70%),
+    url("/images/midnight-skyline-desktop.webp") center 62% / cover no-repeat;
 }
 
 .heroInner {
   display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  width: min(100%, 1580px);
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 30.5%);
+  gap: clamp(26px, 9vw, 158px);
   align-items: center;
-  gap: clamp(30px, 4vw, 64px);
-  padding-block: clamp(62px, 9vw, 130px) clamp(72px, 9vw, 135px);
+  padding-inline: clamp(26px, 2.6vw, 54px);
+  padding-block: clamp(26px, 3.2vw, 50px) clamp(50px, 6vw, 100px);
 }
 
 .heroCopy {
@@ -71,7 +72,10 @@
 }
 
 .heroCopy h1 {
-  font-size: clamp(2.9rem, 5.3vw, 5.5rem);
+  font-size: clamp(4.55rem, 8.7vw, 9rem);
+  line-height: 0.91;
+  letter-spacing: -0.046em;
+  text-wrap: nowrap;
 }
 
 .heroCopy h1 > :is(span, em) {
@@ -102,19 +106,19 @@
 
 .playerFrame {
   overflow: hidden;
-  padding: 7px;
-  border: 1px solid #8661ae99;
-  border-radius: 18px;
-  background: linear-gradient(155deg, #24192f, #100b18 60%);
   box-shadow: 0 24px 70px #000b, 0 0 55px #9b55dc29;
+  padding: 6px;
+  border: 1px solid #b48efac4;
+  border-radius: 22px;
+  background: #100c17;
 }
 
 .playerCanvas {
   position: relative;
-  aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 11px;
   background: #140e1e;
+  aspect-ratio: 4 / 5;
+  border-radius: 16px 16px 8px 8px;
 }
 
 .playerCanvas > video {
@@ -122,11 +126,12 @@
 }
 
 .playerTransport {
-  display: flex;
   align-items: center;
-  gap: 9px;
   min-height: 48px;
-  padding: 5px 1px;
+  display: grid;
+  grid-template-columns: auto max-content minmax(0, 1fr);
+  gap: 3px 8px;
+  padding: 4px 2px;
 }
 
 .playerTransport button {
@@ -166,10 +171,10 @@
 .waveformBars span {
   flex: 1;
   min-width: 0;
-  max-width: 4px;
   border-radius: 4px;
   background: #aa80e9;
   opacity: 0.75;
+  max-width: none;
 }
 
 .waveformNeedle {
@@ -182,8 +187,9 @@
 }
 
 .playerTime {
+  white-space: nowrap;
   color: var(--home-muted);
-  font: 0.72rem ui-monospace, monospace;
+  font: 0.69rem ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -191,21 +197,22 @@
   display: flex;
   gap: 4px;
   overflow-x: auto;
-  padding: 2px;
-  min-height: 32px;
+  min-height: 38px;
+  padding: 1px 2px 3px;
 }
 
 .playerWords span {
   display: grid;
   place-items: center;
   flex: 1 0 auto;
-  min-height: 28px;
   padding-inline: 8px;
   border: 1px solid var(--home-line);
   border-radius: 5px;
   background: #21182d;
   color: var(--home-muted);
-  font-size: 0.72rem;
+  min-height: 32px;
+  font-size: 0.84rem;
+  font-weight: 650;
 }
 
 .playerWords span[data-active="true"] {
@@ -220,6 +227,7 @@
   scroll-margin-top: 68px;
   border-bottom: 1px solid var(--home-line);
   background: #0d0914;
+  background-image: radial-gradient(ellipse at 100% 0%, #8140b217, transparent 44%);
 }
 
 .section:nth-child(even) {
@@ -227,8 +235,10 @@
 }
 
 .sectionTitle {
-  font-size: clamp(2.25rem, 4.15vw, 4.75rem);
   text-wrap: pretty;
+  font-size: clamp(2.85rem, 6.55vw, 6.85rem);
+  line-height: 0.96;
+  letter-spacing: -0.047em;
 }
 
 .steps {
@@ -342,49 +352,7 @@
   background: var(--home-base);
 }
 
-@media (max-width: 900px) {
-  .heroInner {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 680px;
-    gap: 26px;
-    padding-block: 30px 42px;
-  }
-
-  .heroBackdrop {
-    background:
-      linear-gradient(0deg, #0a0710, transparent 30%, #0a0710ec 74%),
-      url("/images/midnight-skyline-mobile.webp") 72% bottom / cover no-repeat;
-  }
-
-  .heroCopy h1 {
-    font-size: clamp(2.8rem, 7.2vw, 4.6rem);
-  }
-
-  .heroCopy > p {
-    margin-top: 14px;
-  }
-}
-
 @media (max-width: 560px) {
-  .playerTransport {
-    flex-wrap: wrap;
-    gap: 5px 8px;
-  }
-
-  .playerTransport > :global([data-testid="hero-compare-group"]) {
-    width: 100%;
-  }
-
-  .playerTransport > :global([data-testid="hero-compare-group"]) button {
-    flex: 1;
-  }
-
-  .playerWords {
-    flex-wrap: wrap;
-    min-height: 62px;
-    align-content: start;
-  }
-
   .steps {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -400,4 +368,151 @@
   .secondaryAction {
     transition: none;
   }
+}
+
+@font-face {
+  font-family: "ClipCaptions Display";
+  src: url("/fonts/RobotoCondensed-BlackItalic.woff2") format("woff2");
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+.header {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  color: #fff;
+  background: #0b0714df;
+  backdrop-filter: blur(14px);
+}
+
+.headerInner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: min(100% - 5vw, 1510px);
+  min-height: 72px;
+  margin-inline: auto;
+  border-bottom: 1px solid #c09be45e;
+}
+
+.headerInner > a:first-child { margin-right: auto; }
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(1.25rem, 2.6vw, 2.45rem);
+  font-weight: 850;
+  font-style: italic;
+  letter-spacing: -0.055em;
+}
+
+.wordmark svg { color: #a66bff; }
+
+.signIn {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  padding-inline: clamp(10px, 1.6vw, 24px);
+  border: 1px solid #f7f3fbd9;
+  border-radius: 8px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.signIn:hover { background: #9761d74a; }
+
+.heroCopy h1,
+.sectionTitle,
+.closingInner h2 {
+  font-family: "ClipCaptions Display", "Arial Narrow", Arial, sans-serif;
+  font-weight: 900;
+  font-style: italic;
+}
+
+.heroCopy h1 em {
+  color: #b487ff;
+  font-style: italic;
+}
+
+.heroCopy > p {
+  margin-top: clamp(18px, 2.6vw, 42px);
+  max-width: 28ch;
+  font-size: clamp(1.05rem, 2.14vw, 2.1rem);
+  line-height: 1.14;
+  color: #e0d9e7;
+}
+
+.playerTransport > :global([data-testid="hero-compare-group"]) {
+  justify-self: end;
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.playerTransport > .playerTime {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.playerWaveform {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .headerInner { min-height: 62px; gap: 7px; }
+  .wordmark svg { width: 30px; }
+  .signIn { min-height: 38px; font-size: 0.85rem; }
+  .heroInner {
+    max-width: 640px;
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding-inline: clamp(16px, 4.1vw, 30px);
+    padding-block: 24px 38px;
+  }
+  .heroCopy h1 {
+    font-size: clamp(3.1rem, 11.6vw, 6.2rem);
+  }
+  .heroCopy > p { margin-top: 14px; }
+  .heroBackdrop {
+    background:
+      linear-gradient(0deg, #0a0710, transparent 22%, #0a0710b8 78%, #0a0710e8),
+      url("/images/midnight-skyline-mobile.webp") 66% bottom / cover no-repeat;
+  }
+}
+
+@media (max-width: 560px) {
+  .player { max-width: 400px; margin-inline: auto; }
+  .playerCanvas { aspect-ratio: 0.98; }
+  .playerWords { flex-wrap: nowrap; }
+  .playerTransport > :global([data-testid="hero-compare-group"]) { width: auto; }
+  .playerTransport > :global([data-testid="hero-compare-group"]) button { padding-inline: 7px; }
+}
+
+.heroCaption {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 4%;
+  bottom: 12%;
+  pointer-events: none;
+  color: white;
+  text-align: center;
+  font-family: "ClipCaptions Display", "Arial Narrow", sans-serif;
+  font-size: clamp(1.16rem, 8.96cqw, 2.7rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.03;
+  letter-spacing: -0.036em;
+  text-shadow: 0 2px 8px #000, 0 0 20px #000;
+}
+
+.heroCaption mark {
+  padding: 0 0.12em;
+  background: #8536f6;
+  color: white;
+  border-radius: 0.2em;
+  text-shadow: none;
 }

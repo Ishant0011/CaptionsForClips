@@ -37,8 +37,8 @@ export function HomeFinishedVideo({ isSignedIn }: HomeFinishedVideoProps) {
           <video
             ref={videoRef}
             data-testid="finished-export-video"
-            src="/home/clipcaptions-example-export.mp4"
-            poster="/home/clipcaptions-example-poster.jpg"
+            src="/home/showcase/studio-export.mp4"
+            poster="/home/showcase/studio-export.webp"
             controls
             playsInline
             preload="metadata"
@@ -50,7 +50,7 @@ export function HomeFinishedVideo({ isSignedIn }: HomeFinishedVideoProps) {
 
       <div className="max-w-xl">
         <h3 className="text-2xl font-extrabold tracking-tight text-[#F7F3FC] sm:text-3xl">
-          Rendered by ClipCaptions — captions burned in, speech intact.
+          Burned-in captions with the voice track intact.
         </h3>
         <p className="mt-3 text-sm leading-relaxed text-[#C5BBD0] sm:text-base">
           Play the exported MP4 right here or download the exact file to inspect
@@ -81,7 +81,7 @@ export function HomeFinishedVideo({ isSignedIn }: HomeFinishedVideoProps) {
           )}
 
           <a
-            href="/home/clipcaptions-example-export.mp4"
+            href="/home/showcase/studio-export.mp4"
             download="clipcaptions-example-720x1280.mp4"
             data-testid="finished-download-mp4"
             className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#605071] bg-[#21182D] px-5 py-2.5 text-sm font-semibold text-[#F7F3FC] transition hover:bg-[#342842] sm:text-base"
@@ -106,11 +106,7 @@ export function HomeFinishedVideo({ isSignedIn }: HomeFinishedVideoProps) {
             <dt className="sr-only">Duration</dt>
             <dd>17.6 sec</dd>
           </div>
-          <span aria-hidden="true">·</span>
-          <div>
-            <dt className="sr-only">File size</dt>
-            <dd>1.5 MB</dd>
-          </div>
+
         </dl>
       </div>
     </div>

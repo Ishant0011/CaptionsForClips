@@ -1,4 +1,4 @@
-// RMS envelope of /sample-clip.mp4 in 64 equal time windows.
+// RMS envelope of the studio sample narration in 64 equal time windows.
 export const SAMPLE_WAVEFORM_BARS = [
   2, 2, 86, 47, 79, 85, 69, 7, 57, 100, 61, 36, 71, 40, 3, 2,
   69, 70, 88, 68, 42, 58, 57, 78, 26, 2, 2, 14, 66, 63, 67, 73,

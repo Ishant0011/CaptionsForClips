@@ -100,7 +100,7 @@ export default async function HomePage() {
                 <span>clips. Keep</span>{" "}
                 <em>your style.</em>
               </h1>
-              <p>Turn spoken words into animated captions you can edit, style, and export.</p>
+              <p>Turn spoken words into animated captions for your videos.</p>
               <HomeHeroActions isSignedIn={isSignedIn} />
             </div>
             <HomeHeroPlayer />
@@ -118,7 +118,7 @@ export default async function HomePage() {
                 See captions in action
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#C5BBD0] sm:text-base">
-                See how word highlights, bold type, and clean lower thirds look on different clips.
+                Creator clips, skate footage, gaming, and tutorials. See how each caption style looks in motion.
               </p>
             </div>
 
@@ -219,7 +219,7 @@ export default async function HomePage() {
                 See the finished video
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#C5BBD0] sm:text-base">
-                Play or download a real MP4 exported by ClipCaptions.
+                Play or download a captioned MP4 and see how the finished video looks.
               </p>
             </div>
 

@@ -89,13 +89,13 @@ export function HomeHeroActions({ isSignedIn }: HomeHeroActionsProps) {
       <div className="flex flex-wrap items-center justify-start gap-2 sm:gap-3">
         {/* PRIMARY SPLIT BUTTON — Upload a clip */}
         <div className="relative inline-flex max-w-full">
-          <div className="inline-flex w-full items-stretch rounded-[0.8rem] bg-[#B78BFF] text-[#171022] shadow-sm min-[360px]:w-auto">
+          <div className="inline-flex w-full items-stretch rounded-[0.75rem] bg-[#8A48F7] text-white shadow-sm min-[360px]:w-auto">
             {isSignedIn ? (
               <Link
                 href="/upload"
                 prefetch={false}
                 data-testid="home-upload-cta"
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-l-[0.8rem] pl-3.5 pr-2.5 text-xs font-semibold transition hover:bg-[#D3B9FF] sm:flex-none sm:gap-2 sm:pl-5 sm:pr-3.5 sm:text-[15px]"
+                className="inline-flex min-h-[46px] lg:min-h-[58px] flex-1 items-center justify-center gap-1.5 rounded-l-[0.8rem] pl-3.5 pr-2.5 text-sm font-bold transition hover:bg-[#7135D5] sm:flex-none sm:gap-2 sm:pl-5 sm:pr-3.5 sm:text-lg"
               >
                 <Upload className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                 <span className="whitespace-nowrap">Upload a clip</span>
@@ -104,7 +104,7 @@ export function HomeHeroActions({ isSignedIn }: HomeHeroActionsProps) {
               <a
                 href="/upload"
                 data-testid="home-upload-cta"
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-l-[0.8rem] pl-3.5 pr-2.5 text-xs font-semibold transition hover:bg-[#D3B9FF] sm:flex-none sm:gap-2 sm:pl-5 sm:pr-3.5 sm:text-[15px]"
+                className="inline-flex min-h-[46px] lg:min-h-[58px] flex-1 items-center justify-center gap-1.5 rounded-l-[0.8rem] pl-3.5 pr-2.5 text-sm font-bold transition hover:bg-[#7135D5] sm:flex-none sm:gap-2 sm:pl-5 sm:pr-3.5 sm:text-lg"
               >
                 <Upload className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                 <span className="whitespace-nowrap">Upload a clip</span>
@@ -113,7 +113,7 @@ export function HomeHeroActions({ isSignedIn }: HomeHeroActionsProps) {
 
             <span
               aria-hidden="true"
-              className="my-2 w-px bg-[#111113]/15"
+              className="my-2 w-px bg-white/35"
             />
 
             <button
@@ -126,7 +126,7 @@ export function HomeHeroActions({ isSignedIn }: HomeHeroActionsProps) {
               onClick={() =>
                 setOpenMenu((prev) => (prev === "upload" ? null : "upload"))
               }
-              className="inline-flex min-h-[44px] w-[38px] shrink-0 items-center justify-center rounded-r-[0.8rem] transition hover:bg-[#D3B9FF] sm:w-[42px]"
+              className="inline-flex min-h-[46px] lg:min-h-[58px] w-[38px] shrink-0 items-center justify-center rounded-r-[0.8rem] transition hover:bg-[#7135D5] sm:w-[42px]"
             >
               <ChevronDown
                 className={`h-4 w-4 transition-transform duration-150 motion-reduce:transition-none ${
@@ -207,16 +207,16 @@ export function HomeHeroActions({ isSignedIn }: HomeHeroActionsProps) {
           )}
         </div>
 
-        {/* SECONDARY SPLIT BUTTON — Try the editor */}
+        {/* SECONDARY SPLIT BUTTON — Try a sample */}
         <div className="relative inline-flex max-w-full">
-          <div className="inline-flex w-full items-stretch rounded-[0.8rem] border border-[#59496C] bg-[#17111F] text-[#F7F3FC] min-[360px]:w-auto">
+          <div className="inline-flex w-full items-stretch rounded-[0.8rem] border border-white/80 bg-[#0B0810]/65 text-[#F7F3FC] min-[360px]:w-auto">
             <Link
               href="/studio"
               data-testid="home-sample-cta"
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-l-[0.8rem] pl-3.5 pr-2.5 text-xs font-semibold transition hover:bg-[#21182D] sm:flex-none sm:gap-2 sm:pl-5 sm:pr-3.5 sm:text-[15px]"
+              className="inline-flex min-h-[46px] lg:min-h-[58px] flex-1 items-center justify-center gap-1.5 rounded-l-[0.8rem] pl-3.5 pr-2.5 text-sm font-bold transition hover:bg-[#21182D] sm:flex-none sm:gap-2 sm:pl-5 sm:pr-3.5 sm:text-lg"
             >
               <Play className="h-3.5 w-3.5 shrink-0 fill-current text-[#BBA0FF] sm:h-4 sm:w-4" />
-              <span className="whitespace-nowrap">Try the editor</span>
+              <span className="whitespace-nowrap">Try a sample</span>
             </Link>
 
             <span aria-hidden="true" className="my-2 w-px bg-[#342842]" />
@@ -231,7 +231,7 @@ export function HomeHeroActions({ isSignedIn }: HomeHeroActionsProps) {
               onClick={() =>
                 setOpenMenu((prev) => (prev === "editor" ? null : "editor"))
               }
-              className="inline-flex min-h-[44px] w-[38px] shrink-0 items-center justify-center rounded-r-[0.8rem] transition hover:bg-[#21182D] sm:w-[42px]"
+              className="inline-flex min-h-[46px] lg:min-h-[58px] w-[38px] shrink-0 items-center justify-center rounded-r-[0.8rem] transition hover:bg-[#21182D] sm:w-[42px]"
             >
               <ChevronDown
                 className={`h-4 w-4 text-[#C5BBD0] transition-transform duration-150 motion-reduce:transition-none ${
@@ -284,9 +284,7 @@ export function HomeHeroActions({ isSignedIn }: HomeHeroActionsProps) {
         </div>
       </div>
 
-      <p className="mt-2 text-xs font-medium text-[#B6AAC6]">
-        No account needed for the sample.
-      </p>
+
     </div>
   );
 }
