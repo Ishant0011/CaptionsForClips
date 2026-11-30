@@ -40,10 +40,10 @@ export const CAPTION_PRESETS: CaptionPreset[] = [
 ];
 
 export const SAMPLE_CLIP = {
-  title: "Creator Studio — Sample Clip",
-  filename: "studio-creator.mp4",
-  src: "/home/showcase/studio-creator.mp4",
-  poster: "/home/showcase/studio-creator.webp",
+  title: "Creator Hook — Sample Clip",
+  filename: "sample-clip.mp4",
+  src: "/sample-clip.mp4",
+  poster: "/sample-poster.jpg",
   duration: 17.61,
   aspectLabel: "9:16 Portrait",
 };
