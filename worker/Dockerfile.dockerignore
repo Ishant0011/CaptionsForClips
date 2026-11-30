@@ -1,0 +1,14 @@
+**
+!worker/
+!worker/package.json
+!worker/pnpm-lock.yaml
+!worker/tsconfig.json
+!worker/src/
+!worker/src/**
+!public/
+!public/fonts/
+!public/fonts/**
+.env
+.env.*
+**/.env
+**/.env.*

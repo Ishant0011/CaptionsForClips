@@ -2,8 +2,8 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { execFileSync } from "child_process";
-import ffmpegStatic from "ffmpeg-static";
-import ffprobeStatic from "ffprobe-static";
+import assert from "assert/strict";
+import { resolveMediaBinaries } from "./config";
 import {
   buildAssScript,
   renderExportArtifact,
@@ -11,27 +11,28 @@ import {
 } from "./render";
 
 async function main() {
-  const repoRoot = path.resolve(__dirname, "..", "..");
-  const ffmpegPath =
-    process.env.FFMPEG_PATH?.trim() ||
-    (typeof ffmpegStatic === "string" ? ffmpegStatic : "ffmpeg");
-  const ffprobePath =
-    process.env.FFPROBE_PATH?.trim() ||
-    (ffprobeStatic?.path ? ffprobeStatic.path : "ffprobe");
-  const fontsDir = path.join(repoRoot, "public", "fonts");
-  const sampleClip = path.join(repoRoot, "public", "sample-clip.mp4");
-
-  const hasShaping = await verifyFfmpegComplexShaping(ffmpegPath, repoRoot);
-  if (!hasShaping) {
-    throw new Error(
-      `FFmpeg binary at ${ffmpegPath} does not report --enable-libass and --enable-libharfbuzz.`
-    );
+  const { ffmpegPath, ffprobePath } = resolveMediaBinaries();
+  const fontsDir = path.resolve(
+    __dirname, process.env.NODE_ENV === "production" ? "../public/fonts" : "../../public/fonts"
+  );
+  for (const font of ["NotoSansDevanagari-Bold.ttf", "PlayfairDisplay-Bold.ttf"]) {
+    fs.accessSync(path.join(fontsDir, font), fs.constants.R_OK);
   }
 
   const workDir = fs.mkdtempSync(
     path.join(os.tmpdir(), "clipcaptions-hindi-smoke-")
   );
   try {
+    const hasShaping = await verifyFfmpegComplexShaping(ffmpegPath, workDir);
+    if (!hasShaping) {
+      throw new Error(`FFmpeg at ${ffmpegPath} did not activate libass complex shaping.`);
+    }
+    const sampleClip = path.join(workDir, "synthetic.mp4");
+    execFileSync(ffmpegPath, [
+      "-v", "error", "-f", "lavfi", "-i", "color=c=black:s=720x1280:r=24:d=7",
+      "-c:v", "libx264", "-pix_fmt", "yuv420p", sampleClip,
+    ], { timeout: 10_000, stdio: "ignore" });
+
     const hindiCues = [
       {
         id: "h-1",
@@ -161,6 +162,19 @@ async function main() {
       fontsDir,
     });
 
+    for (const result of [hindiRes, engRes]) {
+      const readFrame = (time: string) => execFileSync(ffmpegPath, [
+        "-v", "error", "-ss", time, "-i", result.outputPath,
+        "-frames:v", "1", "-pix_fmt", "gray", "-f", "rawvideo", "-",
+      ], { timeout: 10_000, maxBuffer: 2 * 1024 * 1024 });
+      const before = readFrame("0");
+      const during = readFrame("1.2");
+      assert.equal(before.length, result.width * result.height);
+      assert.equal(during.length, before.length);
+      assert.ok(before.every((pixel) => pixel < 32), "Expected a blank frame before captions.");
+      assert.ok(during.some((pixel) => pixel > 180), "Expected visible captions on the black frame.");
+    }
+
     const outFrame = process.env.SMOKE_OUT_FRAME?.trim();
     if (outFrame) {
       execFileSync(
@@ -186,6 +200,7 @@ async function main() {
         {
           ok: true,
           ffmpegPath,
+          ffprobePath,
           hasHarfBuzzComplexShaping: hasShaping,
           hindiMp4: {
             width: hindiRes.width,

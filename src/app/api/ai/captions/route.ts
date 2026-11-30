@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { NextRequest } from "next/server";
 import {
   GeminiServiceError,
@@ -110,7 +112,7 @@ export async function POST(request: NextRequest) {
 
   if (!isSupabaseConfigured()) {
     return noStoreJson(
-      { error: "Authentication service is not configured on this server." },
+      { error: "Sign-in is temporarily unavailable. Please try again shortly." },
       { status: 503 }
     );
   }
@@ -166,8 +168,7 @@ export async function POST(request: NextRequest) {
   if (!isGeminiConfigured()) {
     return noStoreJson(
       {
-        error:
-          "Gemini API is not configured on this server. Add GEMINI_API_KEY and restart.",
+        error: "AI Assist is temporarily unavailable. Please try again shortly.",
         code: "gemini_not_configured",
       },
       { status: 503 }
@@ -204,7 +205,24 @@ export async function POST(request: NextRequest) {
         ? body.projectTitle.trim().slice(0, 140)
         : undefined;
 
+  const targetLanguage = typeof body.targetLanguage === "string"
+    ? body.targetLanguage.trim().slice(0, 64) : "";
+  if (action === "translate" && !targetLanguage) {
+    return noStoreJson({ error: "Please select or enter a target language." }, { status: 400 });
+  }
+
   try {
+    const fingerprint = createHash("sha256").update(JSON.stringify([
+      ownedProject.id, action, targetLanguage, body.removeFillers !== false, cueCheck.cues,
+      Math.floor(Date.now() / 120000),
+    ])).digest("hex");
+    const reservation = await createSupabaseAdminClient().rpc("reserve_paid_work", {
+      p_kind: "gemini", p_user: user.id, p_key: fingerprint,
+    });
+    if (reservation.error || reservation.data !== "reserved") {
+      const status = reservation.data === "duplicate" ? 409 : reservation.data === "limited" ? 429 : 503;
+      return noStoreJson({ error: status === 409 ? "This request was already submitted." : "AI processing is currently limited." }, { status });
+    }
     if (action === "polish") {
       const result = await runGeminiPolishCaptions({
         cues: cueCheck.cues,
@@ -216,16 +234,6 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "translate") {
-      const targetLanguage =
-        typeof body.targetLanguage === "string"
-          ? body.targetLanguage.trim().slice(0, 64)
-          : "";
-      if (!targetLanguage) {
-        return noStoreJson(
-          { error: "Please select or enter a target language." },
-          { status: 400 }
-        );
-      }
       const result = await runGeminiTranslateCaptions({
         cues: cueCheck.cues,
         targetLanguage,

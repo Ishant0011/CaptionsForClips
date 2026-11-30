@@ -37,8 +37,8 @@ export default function StudioPage() {
       mediaKind="video"
       previewUrl={SAMPLE_CLIP.src}
       posterUrl={SAMPLE_CLIP.poster}
-      previewWidth={540}
-      previewHeight={960}
+      previewWidth={720}
+      previewHeight={1280}
       durationMs={Math.round(SAMPLE_CLIP.duration * 1000)}
       initialCues={buildInitialSampleEditorCues()}
       initialStyle={DEFAULT_CAPTION_STYLE}

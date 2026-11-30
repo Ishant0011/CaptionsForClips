@@ -1041,7 +1041,9 @@ export function StudioStylePanel({
         </div>
 
         {/* Full Searchable Font Library (106 self-hosted SIL OFL families) */}
-        <div className="space-y-2 border-t border-ink/10 pt-3">
+        <details className="rounded-xl border border-ink/12 bg-inset p-2.5">
+          <summary className="cursor-pointer py-1 text-xs font-semibold text-ink">Browse all {CAPTION_FONT_LIST.length} fonts</summary>
+          <div className="mt-2 space-y-2">
           <div className="flex items-center gap-2 rounded-xl border border-ink/12 bg-page px-2.5 py-1.5 focus-within:border-accent">
             <Search className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
             <input
@@ -1135,7 +1137,8 @@ export function StudioStylePanel({
               </>
             )}
           </div>
-        </div>
+          </div>
+        </details>
       </div>
 
       {/* TAB 3: APPEARANCE (Frequent Controls First + Advanced Disclosure) */}

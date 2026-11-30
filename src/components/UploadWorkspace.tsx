@@ -17,8 +17,8 @@ import {
   ShieldCheck,
   Upload,
 } from "lucide-react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { getSupabasePublicEnv } from "@/lib/supabase/env";
+
+
 import {
   MAX_DURATION_MINUTES,
   MAX_UPLOAD_BYTES,
@@ -43,6 +43,7 @@ type UploadPhase =
 export function UploadWorkspace() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const tusUploadRef = useRef<tus.Upload | null>(null);
+  const allocationRequest = useRef<{ file: File; id: string } | null>(null);
   const initMetaRef = useRef<UploadInitResponse | null>(null);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -51,6 +52,7 @@ export function UploadWorkspace() {
   const [phase, setPhase] = useState<UploadPhase>("idle");
   const [bytesUploaded, setBytesUploaded] = useState(0);
   const [bytesTotal, setBytesTotal] = useState(0);
+  const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [completed, setCompleted] = useState<UploadCompleteResponse | null>(null);
   const [liveProject, setLiveProject] = useState<ProjectWithMedia | null>(null);
@@ -156,39 +158,19 @@ export function UploadWorkspace() {
       throw new Error(data.error || "Upload completion verification failed.");
     }
 
+    if (initMetaRef.current?.assetId !== initMeta.assetId) return;
     setCompleted(data as UploadCompleteResponse);
     setPhase("completed");
   }, []);
 
   const createAndStartTus = useCallback(
     async (file: File, initMeta: UploadInitResponse) => {
-      const supabase = createSupabaseBrowserClient();
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session?.access_token) {
-        throw new Error("Your session expired. Please sign in again.");
-      }
-
-      const { anonKey } = getSupabasePublicEnv();
       const upload = new tus.Upload(file, {
-        endpoint: initMeta.tusEndpoint,
+        uploadUrl: new URL(initMeta.tusEndpoint, window.location.origin).href,
         retryDelays: [0, 1000, 3000, 5000],
         chunkSize: TUS_CHUNK_SIZE_BYTES,
-        uploadDataDuringCreation: true,
-        removeFingerprintOnSuccess: true,
-        headers: {
-          apikey: anonKey,
-          authorization: `Bearer ${session.access_token}`,
-          "x-upsert": "false",
-        },
-        metadata: {
-          bucketName: initMeta.bucket,
-          objectName: initMeta.objectKey,
-          contentType: initMeta.mimeType,
-          cacheControl: "3600",
-        },
+        uploadDataDuringCreation: false,
+        storeFingerprintForResuming: false,
         onError(err) {
           setError(err.message || "Upload interrupted. Click Resume or Retry.");
           setPhase("error");
@@ -201,6 +183,7 @@ export function UploadWorkspace() {
           setBytesUploaded(file.size);
           setBytesTotal(file.size);
           void finalizeUpload(initMeta).catch((err) => {
+            if (initMetaRef.current?.assetId !== initMeta.assetId) return;
             setError(
               err instanceof Error
                 ? err.message
@@ -212,12 +195,6 @@ export function UploadWorkspace() {
       });
 
       tusUploadRef.current = upload;
-
-      // Resume from any matching interrupted upload if available
-      const previousUploads = await upload.findPreviousUploads();
-      if (previousUploads.length > 0) {
-        upload.resumeFromPreviousUpload(previousUploads[0]);
-      }
 
       setPhase("uploading");
       upload.start();
@@ -233,10 +210,14 @@ export function UploadWorkspace() {
     setPhase("initializing");
 
     try {
+      if (allocationRequest.current?.file !== selectedFile) {
+        allocationRequest.current = { file: selectedFile, id: crypto.randomUUID() };
+      }
       const initRes = await fetch("/api/uploads/init", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          requestId: allocationRequest.current.id,
           title: title.trim() || deriveProjectTitle(selectedFile.name),
           filename: selectedFile.name,
           mimeType: selectedFile.type,
@@ -266,6 +247,21 @@ export function UploadWorkspace() {
     setPhase("paused");
   }, []);
 
+  const cancelUpload = useCallback(async () => {
+    const meta = initMetaRef.current;
+    if (!meta) return;
+    setCancelling(true);
+    try {
+      const response = await fetch(`/api/uploads/${meta.assetId}/cancel`, { method: "POST" });
+      if (!response.ok) throw new Error("Could not cancel this upload.");
+      await tusUploadRef.current?.abort().catch(() => undefined);
+      handleFilePicked(null);
+    } catch {
+      setError("Could not cancel this upload. Check whether it already finished, then retry.");
+    } finally {
+      setCancelling(false);
+    }
+  }, [handleFilePicked]);
   const resumeOrRetry = useCallback(async () => {
     setError(null);
     const upload = tusUploadRef.current;
@@ -680,6 +676,12 @@ export function UploadWorkspace() {
             </div>
 
             <div className="flex items-center gap-2">
+              {initMetaRef.current && !completed && (
+                <button type="button" disabled={cancelling} onClick={() => void cancelUpload()}
+                  className="rounded-xl border border-ink/15 px-4 py-2.5 text-xs font-semibold text-ink disabled:opacity-50">
+                  {cancelling ? "Cancelling…" : "Cancel upload"}
+                </button>
+              )}
               {phase === "uploading" && (
                 <button
                   type="button"

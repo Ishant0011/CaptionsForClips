@@ -39,9 +39,10 @@ interface GeminiCaptionAssistantModalProps {
 }
 
 const TARGET_LANGUAGES = [
-  "Spanish",
+  "English",
   "Hindi (Devanagari)",
-  "Hinglish",
+  "Hinglish (Roman script)",
+  "Spanish",
   "French",
   "German",
   "Portuguese",
@@ -309,7 +310,7 @@ export function GeminiCaptionAssistantModal({
               <p className="mt-1 leading-relaxed text-ink-secondary">
                 The public sample studio stays free to explore without using AI
                 quota. Sign in and upload a clip to polish captions, translate
-                to Hindi or Hinglish, and generate a Social Post Kit.
+                to Hindi (Devanagari) or Hinglish (Roman script), and generate a Social Post Kit.
               </p>
               <a
                 href="/upload"

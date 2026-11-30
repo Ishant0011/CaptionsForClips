@@ -143,7 +143,7 @@ async function processIngestJob(
       projectId: job.projectId,
       attemptCount: job.attemptCount,
       maxAttempts: job.maxAttempts,
-      originalFilename: job.originalFilename,
+
     });
 
     const { data: blob, error: downloadError } = await supabase.storage
@@ -156,6 +156,10 @@ async function processIngestJob(
         `Failed to download source media: ${downloadError?.message || "missing blob"}`,
         true
       );
+    }
+
+    if (blob.size > 150 * 1024 * 1024) {
+      throw new WorkerError("bounds_exceeded", "Source media exceeds 150 MiB.", false);
     }
 
     const ext = path.extname(job.objectKey) || ".bin";
@@ -195,13 +199,14 @@ async function processIngestJob(
       abortController.signal
     );
 
-    const previewObjectKey = `${job.userId}/${job.projectId}/preview-${job.mediaAssetId}.${preview.extension}`;
+    if (leaseLost || !(await renewLease("transcoding", "Publishing preview"))) return;
+    const previewObjectKey = `${job.userId}/${job.projectId}/preview-${job.mediaAssetId}-${job.attemptToken}.${preview.extension}`;
     const previewBuffer = fs.readFileSync(preview.outputPath);
     const { error: uploadPreviewError } = await supabase.storage
       .from(job.bucketId)
       .upload(previewObjectKey, previewBuffer, {
         contentType: preview.mimeType,
-        upsert: true,
+        upsert: false,
       });
 
     if (uploadPreviewError) {
@@ -230,10 +235,21 @@ async function processIngestJob(
       abortController.signal
     );
 
+    if (config.transcriptionAdapter === "deepgram" ||
+        (config.transcriptionAdapter === "auto" && config.deepgramApiKey)) {
+      const reservation = await supabase.rpc("reserve_paid_work", {
+        p_kind: "deepgram", p_user: job.userId, p_key: job.attemptToken,
+      });
+      if (reservation.error || reservation.data !== "reserved") {
+        throw new WorkerError("provider_failure", "Transcription is currently limited.", false);
+      }
+    }
+    if (leaseLost) return;
     const transcript = await transcribeAudio({
+      originalFilename: job.originalFilename,
       wavPath,
       durationMs: probe.durationMs,
-      originalFilename: job.originalFilename,
+
       mode: config.transcriptionAdapter,
       deepgramApiKey: config.deepgramApiKey,
     });
@@ -360,6 +376,13 @@ async function processExportJob(
   }, heartbeatIntervalMs);
 
   try {
+    const reservation = await supabase.rpc("reserve_paid_work", {
+      p_kind: "export", p_user: job.userId, p_key: job.attemptToken,
+    });
+    if (reservation.error || reservation.data !== "reserved") {
+      throw new RenderError("render_failed", "Export processing is currently limited.", false);
+    }
+    if (leaseLost) return;
     log("info", "Claimed export job", {
       jobId: job.jobId,
       projectId: job.projectId,
@@ -438,13 +461,13 @@ async function processExportJob(
     if (!okUpload) return;
 
     // Upload only the complete, verified artifact under strict owner-only prefix
-    const outputObjectKey = `${job.userId}/${job.projectId}/exports/${job.jobId}.${rendered.extension}`;
+    const outputObjectKey = `${job.userId}/${job.projectId}/exports/${job.jobId}-${job.attemptToken}.${rendered.extension}`;
     const outputBuffer = fs.readFileSync(rendered.outputPath);
     const { error: uploadError } = await supabase.storage
       .from(job.bucketId)
       .upload(outputObjectKey, outputBuffer, {
         contentType: rendered.mimeType,
-        upsert: true,
+        upsert: false,
       });
 
     if (uploadError) {
@@ -535,6 +558,69 @@ async function processExportJob(
 }
 
 async function main() {
+  const deletionJob = process.argv.find((arg) => arg.startsWith("--cleanup-deletion="))?.split("=")[1];
+  if (deletionJob) {
+    if (!/^[0-9a-f-]{36}$/i.test(deletionJob) ||
+        process.env.CLIPCAPTIONS_PUBLICATION_DRAIN_CONFIRMED !== "true" ||
+        process.env.CLIPCAPTIONS_UPLOADS_ENABLED === "true") {
+      throw new Error("Deletion cleanup requires a job ID, closed upload admission, and a confirmed writer drain.");
+    }
+    const config = loadWorkerConfig();
+    const admin = createClient(config.supabaseUrl, config.serviceRoleKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const prepared = await admin.rpc("prepare_private_deletion_cleanup", { p_job: deletionJob });
+    if (prepared.error || !prepared.data) throw new Error("Could not prepare deletion cleanup.");
+    const keys: string[] = prepared.data.keys ?? [];
+    let confirmed = 0;
+    for (const key of keys) {
+      const removed = await admin.storage.from("media").remove([key]);
+      const ack = await admin.rpc("record_private_object_removal", {
+        p_job: deletionJob, p_key: key, p_success: !removed.error,
+      });
+      if (!ack.error && ack.data === true) confirmed++;
+    }
+    const finished = await admin.rpc("finish_private_deletion_cleanup", { p_job: deletionJob });
+    if (finished.error || !finished.data) throw new Error("Could not verify deletion cleanup.");
+    if (finished.data === "auth_pending") {
+      // On retry the Auth user may already be absent. The database confirms
+      // actual absence independently of the provider response.
+      await admin.auth.admin.deleteUser(prepared.data.userId);
+      const ack = await admin.rpc("confirm_private_auth_deletion", { p_job: deletionJob });
+      if (ack.error || ack.data !== true) throw new Error("Auth deletion remains pending.");
+    }
+    log("info", "Private deletion cleanup batch", {
+      confirmed, state: finished.data === "auth_pending" ? "completed" : finished.data,
+    });
+    if (confirmed !== keys.length || !["completed", "auth_pending"].includes(finished.data)) process.exitCode = 1;
+    return;
+  }
+  if (process.argv.includes("--cleanup-cancelled-uploads")) {
+    if (process.env.CLIPCAPTIONS_PUBLICATION_DRAIN_CONFIRMED !== "true" ||
+        process.env.CLIPCAPTIONS_UPLOADS_ENABLED === "true") {
+      throw new Error("Close upload admission and verify all publication requests have drained before cleanup.");
+    }
+    const config = loadWorkerConfig();
+    const admin = createClient(config.supabaseUrl, config.serviceRoleKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const { data, error } = await admin.rpc("list_cancelled_upload_objects");
+    if (error || !Array.isArray(data)) throw new Error("Could not list cancelled uploads.");
+    let confirmed = 0;
+    for (const item of data) {
+      const removal = await admin.storage.from("media").remove([item.object_key]);
+      if (removal.error) continue;
+      const ack = await admin.rpc("confirm_cancelled_upload_cleanup", { p_asset: item.asset_id });
+      if (!ack.error && ack.data === true) confirmed++;
+    }
+    log("info", "Cancelled upload cleanup batch", { requested: data.length, confirmed });
+    if (confirmed !== data.length) process.exitCode = 1;
+    return;
+  }
+  if (process.env.CLIPCAPTIONS_WORKER_PAUSED === "true") {
+    log("info", "Worker queue claims paused.");
+    return;
+  }
   const config = loadWorkerConfig();
   const supabase = createClient(config.supabaseUrl, config.serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
@@ -558,7 +644,14 @@ async function main() {
     once: config.once,
   });
 
+  let nextUploadCleanup = 0;
   while (!stopping) {
+    if (Date.now() >= nextUploadCleanup) {
+      nextUploadCleanup = Date.now() + 60_000;
+      const cleanup = await supabase.rpc("expire_upload_publications", { p_limit: 10 });
+      if (cleanup.error) log("warn", "Expired upload cleanup failed");
+      else if (cleanup.data) log("info", "Expired upload cleanup batch", { expired: cleanup.data });
+    }
     // 1. Check for runnable ingest jobs first
     const { data: ingestData, error: ingestError } = await supabase.rpc(
       "claim_next_ingest_job",

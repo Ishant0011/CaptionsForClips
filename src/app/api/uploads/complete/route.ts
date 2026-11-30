@@ -16,6 +16,9 @@ import {
 } from "@/lib/uploads";
 
 export async function POST(request: NextRequest) {
+  if (process.env.CLIPCAPTIONS_UPLOADS_ENABLED !== "true") {
+    return noStoreJson({ error: "Uploads are temporarily paused." }, { status: 503 });
+  }
   if (!isSupabaseConfigured()) {
     return noStoreJson(
       { error: "Supabase is not configured on this server." },
@@ -37,6 +40,8 @@ export async function POST(request: NextRequest) {
   if (authError || !user) {
     return noStoreJson({ error: "Authentication required." }, { status: 401 });
   }
+
+
 
   const rate = await checkRateLimit({
     policy: RATE_LIMIT_POLICIES.uploadComplete,
@@ -71,7 +76,7 @@ export async function POST(request: NextRequest) {
   const { data: asset, error: assetError } = await supabase
     .from("media_assets")
     .select(
-      "id, project_id, user_id, bucket_id, object_key, expected_size_bytes, verified_size_bytes, status, completed_at"
+      "id, project_id, user_id, bucket_id, object_key, expected_size_bytes, verified_size_bytes, mime_type, status, completed_at"
     )
     .eq("id", assetId)
     .maybeSingle();
@@ -108,75 +113,65 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // 3. If pending, verify stored object existence and exact byte size in the private bucket
   let verifiedSize = asset.verified_size_bytes ?? asset.expected_size_bytes;
-
+  let token: string | null = null;
   if (asset.status !== "uploaded") {
-    const lastSlash = asset.object_key.lastIndexOf("/");
-    const folder = lastSlash > 0 ? asset.object_key.slice(0, lastSlash) : "";
-    const fileName =
-      lastSlash >= 0 ? asset.object_key.slice(lastSlash + 1) : asset.object_key;
+    const args = { p_user: user.id, p_asset: asset.id };
+    const claim = await admin.rpc("upload_publication_claim", args);
+    if (claim.error) return noStoreJson({ error: "Could not claim upload publication." }, { status: 503 });
+    if (!claim.data) return noStoreJson({ error: "Upload is unfinished, paused, or already being finalized." }, { status: 409 });
+    token = claim.data.token;
+    const publicationId: string = claim.data.publicationId;
+    const bucket = admin.storage.from(MEDIA_BUCKET);
 
-    const { data: objects, error: listError } = await admin.storage
-      .from(MEDIA_BUCKET)
-      .list(folder, { limit: 100, search: fileName });
+    if (claim.data.mayWrite) {
+      const start = await admin.rpc("upload_publication_start", { ...args, p_token: token });
+      if (start.error || start.data !== true) return noStoreJson({ error: "Upload publication paused or changed." }, { status: 409 });
 
-    if (listError) {
-      return noStoreJson(
-        { error: "Could not verify uploaded object in storage." },
-        { status: 502 }
-      );
-    }
-
-    const stored = (objects ?? []).find((entry) => entry.name === fileName);
-    if (!stored) {
-      return noStoreJson(
-        { error: "Uploaded object was not found at the expected storage key." },
-        { status: 409 }
-      );
-    }
-
-    const rawSize = (stored.metadata as { size?: number | string } | null)?.size;
-    const storedSize = typeof rawSize === "number" ? rawSize : Number(rawSize);
-
-    if (
-      !Number.isFinite(storedSize) ||
-      storedSize <= 0 ||
-      storedSize > MAX_UPLOAD_BYTES
-    ) {
-      return noStoreJson(
-        { error: "Stored file size is invalid or exceeds the 150 MB limit." },
-        { status: 422 }
-      );
-    }
-
-    if (storedSize !== asset.expected_size_bytes) {
-      return noStoreJson(
-        {
-          error: "Stored file size does not match the expected upload size.",
-          expectedSizeBytes: asset.expected_size_bytes,
-          storedSizeBytes: storedSize,
+      let offset = 0;
+      const stream = new ReadableStream<Uint8Array>({
+        async pull(controller) {
+          if (offset === asset.expected_size_bytes) {
+            controller.close();
+            return;
+          }
+          const { data, error } = await admin.rpc("upload_publication_read", {
+            ...args, p_token: token, p_offset: offset,
+          });
+          if (error || !data?.chunk) throw new Error("Upload chunk unavailable.");
+          const bytes = Buffer.from(data.chunk, "base64");
+          if (!bytes.length || bytes.length > asset.expected_size_bytes - offset) {
+            throw new Error("Invalid stored chunk.");
+          }
+          offset += bytes.length;
+          controller.enqueue(bytes);
         },
-        { status: 422 }
-      );
+      });
+      await bucket.upload(asset.object_key, stream, {
+        contentType: asset.mime_type, upsert: false, cacheControl: "0",
+        metadata: { publicationId },
+      }).catch(() => undefined);
     }
 
-    verifiedSize = storedSize;
+    const { data: stored } = await bucket.info(asset.object_key);
+    if (!stored) return noStoreJson({ error: "Storage outcome is unconfirmed. Retry verification later." }, { status: 503 });
+    const metadata = stored.metadata as Record<string, unknown> | undefined;
+    if (!stored.id || metadata?.publicationId !== publicationId ||
+        typeof stored.size !== "number" || stored.size !== asset.expected_size_bytes || stored.size > MAX_UPLOAD_BYTES) {
+      return noStoreJson({ error: "Stored upload does not match its publication record." }, { status: 409 });
+    }
+    verifiedSize = stored.size;
   }
 
-  // 4. Atomically finalize upload and enqueue one logical ingest job in a single Postgres transaction
-  const { data: rpcData, error: rpcError } = await admin.rpc(
-    "finalize_upload_and_enqueue_ingest",
-    {
-      p_user_id: user.id,
-      p_project_id: project.id,
-      p_asset_id: asset.id,
-      p_verified_size_bytes: verifiedSize,
-      p_completed_at: new Date().toISOString(),
-    }
-  );
+  const { data: rpcData, error: rpcError } = await admin.rpc("upload_publication_finish", {
+    p_user: user.id, p_project: project.id, p_asset: asset.id, p_token: token, p_bytes: verifiedSize,
+  });
 
-  if (rpcError || !rpcData) {
+  if (rpcError?.code === "22023") {
+    return noStoreJson({ error: "Upload cannot be finalized. Its reservation may have expired." }, { status: 409 });
+  }
+  if (!rpcData && !rpcError) return noStoreJson({ error: "Upload changed before completion." }, { status: 409 });
+  if (rpcError) {
     return noStoreJson(
       { error: "Failed to finalize upload and enqueue processing job." },
       { status: 500 }

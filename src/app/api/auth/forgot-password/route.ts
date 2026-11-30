@@ -79,15 +79,7 @@ export async function POST(request: Request) {
       request,
       metadata: { reason: isRateLimited ? "provider_rate_limit" : "provider_error" },
     });
-    if (isRateLimited) {
-      return noStoreJson(
-        {
-          error:
-            "Too many reset emails requested recently. Please wait a minute and try again.",
-        },
-        { status: 429 }
-      );
-    }
+
   }
 
   return noStoreJson({

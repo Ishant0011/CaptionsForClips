@@ -145,7 +145,7 @@ async function transcribeWithDeepgramNova3(
 ): Promise<TranscriptionResult> {
   const audioBytes = fs.readFileSync(wavPath);
   const endpoint =
-    "https://api.deepgram.com/v1/listen?model=nova-3&smart_format=true&punctuate=true";
+    "https://api.deepgram.com/v1/listen?model=nova-3&smart_format=true&punctuate=true&mip_opt_out=true";
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 45_000);
@@ -154,6 +154,7 @@ async function transcribeWithDeepgramNova3(
   try {
     response = await fetch(endpoint, {
       method: "POST",
+      redirect: "error",
       headers: {
         Authorization: `Token ${apiKey}`,
         "Content-Type": "audio/wav",

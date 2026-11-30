@@ -1,7 +1,7 @@
 export const MEDIA_BUCKET = "media";
 export const MAX_UPLOAD_BYTES = 150 * 1024 * 1024; // 150 MiB (157,286,400 bytes)
 export const MAX_DURATION_MINUTES = 3;
-export const TUS_CHUNK_SIZE_BYTES = 6 * 1024 * 1024; // Required 6 MiB chunk size for Supabase Storage TUS
+export const TUS_CHUNK_SIZE_BYTES = 1024 * 1024; // Bounded app ingress chunk size
 
 export const ALLOWED_MIME_TYPES = [
   "video/mp4",

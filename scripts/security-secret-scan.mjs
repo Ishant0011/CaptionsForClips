@@ -7,7 +7,7 @@
  *  2. Tracked working tree files (`git ls-files`)
  *  3. Git commit history (`git log -p`)
  *  4. Generated browser assets (`.next/static/`) for leaked server secrets/env names
- *  5. Docker build context (`worker/Dockerfile`, `.dockerignore`, `worker/.dockerignore`)
+ *  5. Docker build context (`worker/Dockerfile`, `.dockerignore`, `worker/Dockerfile.dockerignore`)
  *
  * NEVER prints raw secret values — outputs only file/scope, rule ID, line number,
  * and a short SHA-256 fingerprint prefix.
@@ -243,7 +243,7 @@ if (!scanStaticOnly) {
   }
 
   // 5. Verify Dockerfiles & .dockerignore hygiene
-  for (const dockerIgnoreRel of [".dockerignore", "worker/.dockerignore"]) {
+  for (const dockerIgnoreRel of [".dockerignore", "worker/Dockerfile.dockerignore"]) {
     const full = path.join(ROOT, dockerIgnoreRel);
     if (!fs.existsSync(full)) {
       findings.push({
