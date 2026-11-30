@@ -16,7 +16,12 @@ export function sanitizeNextPath(
   try {
     const parsed = new URL(trimmed, "http://clipcaptions.local");
     if (parsed.origin !== "http://clipcaptions.local") return fallback;
-    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    const path = parsed.pathname;
+    const allowed = path === "/" || path === "/upload" || path === "/studio" ||
+      path === "/projects" || path === "/admin" || path === "/reset-password" ||
+      /^\/projects\/[0-9a-f-]{36}\/editor$/i.test(path);
+    if (!allowed) return fallback;
+    return `${path}${parsed.search}${parsed.hash}`;
   } catch {
     return fallback;
   }

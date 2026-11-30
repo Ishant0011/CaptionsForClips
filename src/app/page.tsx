@@ -85,6 +85,9 @@ export default async function HomePage() {
           {user && <a href="/projects">Projects</a>}
           <a href="#how-it-works">How it works</a><a href="#gallery">Caption styles</a>
           <a href="#faq-privacy">Footage privacy FAQ</a>
+          <Link href="/privacy" prefetch={false}>Privacy</Link>
+          <Link href="/terms" prefetch={false}>Terms</Link>
+          <Link href="/copyright" prefetch={false}>Copyright</Link>
         </nav>
         <details><summary>Sample media credits</summary>
           <p>Edited stock footage from Pexels with synthetic, off-camera English narration by Flite.</p>
