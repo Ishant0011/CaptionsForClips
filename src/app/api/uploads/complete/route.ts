@@ -16,6 +16,9 @@ import {
 } from "@/lib/uploads";
 
 export async function POST(request: NextRequest) {
+  if (process.env.CLIPCAPTIONS_UPLOADS_ENABLED !== "true") {
+    return noStoreJson({ error: "Uploads are temporarily paused." }, { status: 503 });
+  }
   if (!isSupabaseConfigured()) {
     return noStoreJson(
       { error: "Supabase is not configured on this server." },
@@ -37,6 +40,8 @@ export async function POST(request: NextRequest) {
   if (authError || !user) {
     return noStoreJson({ error: "Authentication required." }, { status: 401 });
   }
+
+
 
   const rate = await checkRateLimit({
     policy: RATE_LIMIT_POLICIES.uploadComplete,
