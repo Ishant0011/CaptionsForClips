@@ -21,3 +21,53 @@ Approve the operator, contacts, disclosure wording, vendors, retention, markets 
 Verify resource isolation and worker time, memory, CPU, and temporary-disk limits on the real worker platform. Add durable account budgets and alerts for unusual spend, repeated failures and stalled deletion before launch. Verify CSP, OAuth callbacks, storage, local fonts and absence of session-replay scripts on staging.
 
 Marketing suppression and unsubscribe handling are prerequisites for marketing email. Renewal disclosure, affirmative consent and online cancellation are prerequisites for subscription billing.
+
+## Security review branch
+
+The web app denies new upload initialization and finalization unless
+`CLIPCAPTIONS_UPLOADS_ENABLED=true` is set on the server. Leave it unset for
+review. The two endpoints respond with a private, non-cacheable 503 when
+paused. This switch does not revoke previously issued Storage access or stop
+bytes sent directly to an existing TUS upload. To contain an incident, also
+review pending object grants and access with the Storage operator. Do not
+change bucket policy on production during review.
+
+Set `CLIPCAPTIONS_WORKER_PAUSED=true` in the worker process environment and
+restart workers to stop new queue claims. Drain or gracefully stop active
+workers first. Pending database jobs remain available for an authorized
+restart. Neither switch is a usage ledger or a spending reconciliation system.
+
+Deepgram requests include `mip_opt_out=true` and reject redirects. The endpoint
+is still the global endpoint. Verify staging request logs in the provider
+dashboard, confirm the real account's region and retention settings, and
+avoid promising data residency from the request flag alone.
+
+### Operational recovery
+
+- **Pause:** turn off upload initialization and finalization in the web
+  environment, then pause workers. Verify both POST endpoints return 503 and
+  worker logs show the queue pause before confirming containment.
+- **Rollback:** keep the ingress closed and workers paused. Roll back the web
+  and worker together after checking job and schema compatibility. Older web
+  builds lack this application gate, so require infrastructure-level upload
+  containment before rolling back to one. This branch has no schema migration.
+- **Rotate keys:** use the Supabase and vendor dashboards to issue replacement
+  credentials, update server and worker secret stores, verify staging, then
+  revoke the old credentials. Review outstanding signed links separately.
+- **Restore:** restore into isolated staging with uploads and workers paused.
+  Reconcile deletions and object inventory before allowing access or queue
+  claims. A durable deletion ledger and restore reconciliation remain open.
+- **Monitor:** configure deployment alerts for queue age, repeated failures,
+  provider spend and storage growth. Dashboard access and staging alert tests
+  are needed. Keep media, captions, filenames and signed URLs out of alerts.
+
+### Remaining engineering
+
+Implement atomic account byte/minute/export and concurrency reservations.
+The current request rate limiter and queue lease checks are useful, but do
+not cover these budgets. The worker byte check runs after Storage download
+and does not cap download-time memory. Deployment CPU, memory, disk and
+egress isolation still need validation. Add durable project/account deletion
+with tombstones, attempt fencing, retryable cleanup and redacted audit events
+before exposing Delete actions. Validate RLS and RPC execution under two
+ordinary staging accounts before widening access.

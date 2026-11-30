@@ -180,6 +180,8 @@ export async function probeMedia(
         "error",
         "-protocol_whitelist",
         "file,pipe",
+        "-format_whitelist",
+        "mov,mp3,wav",
         "-print_format",
         "json",
         "-show_format",

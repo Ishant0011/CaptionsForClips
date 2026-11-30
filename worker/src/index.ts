@@ -143,7 +143,7 @@ async function processIngestJob(
       projectId: job.projectId,
       attemptCount: job.attemptCount,
       maxAttempts: job.maxAttempts,
-      originalFilename: job.originalFilename,
+
     });
 
     const { data: blob, error: downloadError } = await supabase.storage
@@ -156,6 +156,10 @@ async function processIngestJob(
         `Failed to download source media: ${downloadError?.message || "missing blob"}`,
         true
       );
+    }
+
+    if (blob.size > 150 * 1024 * 1024) {
+      throw new WorkerError("bounds_exceeded", "Source media exceeds 150 MiB.", false);
     }
 
     const ext = path.extname(job.objectKey) || ".bin";
@@ -231,9 +235,10 @@ async function processIngestJob(
     );
 
     const transcript = await transcribeAudio({
+      originalFilename: job.originalFilename,
       wavPath,
       durationMs: probe.durationMs,
-      originalFilename: job.originalFilename,
+
       mode: config.transcriptionAdapter,
       deepgramApiKey: config.deepgramApiKey,
     });
@@ -535,6 +540,10 @@ async function processExportJob(
 }
 
 async function main() {
+  if (process.env.CLIPCAPTIONS_WORKER_PAUSED === "true") {
+    log("info", "Worker queue claims paused.");
+    return;
+  }
   const config = loadWorkerConfig();
   const supabase = createClient(config.supabaseUrl, config.serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
