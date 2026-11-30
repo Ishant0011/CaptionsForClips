@@ -17,8 +17,8 @@ import {
   ShieldCheck,
   Upload,
 } from "lucide-react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { getSupabasePublicEnv } from "@/lib/supabase/env";
+
+
 import {
   MAX_DURATION_MINUTES,
   MAX_UPLOAD_BYTES,
@@ -163,33 +163,12 @@ export function UploadWorkspace() {
 
   const createAndStartTus = useCallback(
     async (file: File, initMeta: UploadInitResponse) => {
-      const supabase = createSupabaseBrowserClient();
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session?.access_token) {
-        throw new Error("Your session expired. Please sign in again.");
-      }
-
-      const { anonKey } = getSupabasePublicEnv();
       const upload = new tus.Upload(file, {
-        endpoint: initMeta.tusEndpoint,
+        uploadUrl: new URL(initMeta.tusEndpoint, window.location.origin).href,
         retryDelays: [0, 1000, 3000, 5000],
         chunkSize: TUS_CHUNK_SIZE_BYTES,
-        uploadDataDuringCreation: true,
-        removeFingerprintOnSuccess: true,
-        headers: {
-          apikey: anonKey,
-          authorization: `Bearer ${session.access_token}`,
-          "x-upsert": "false",
-        },
-        metadata: {
-          bucketName: initMeta.bucket,
-          objectName: initMeta.objectKey,
-          contentType: initMeta.mimeType,
-          cacheControl: "3600",
-        },
+        uploadDataDuringCreation: false,
+        storeFingerprintForResuming: false,
         onError(err) {
           setError(err.message || "Upload interrupted. Click Resume or Retry.");
           setPhase("error");
@@ -213,12 +192,6 @@ export function UploadWorkspace() {
       });
 
       tusUploadRef.current = upload;
-
-      // Resume from any matching interrupted upload if available
-      const previousUploads = await upload.findPreviousUploads();
-      if (previousUploads.length > 0) {
-        upload.resumeFromPreviousUpload(previousUploads[0]);
-      }
 
       setPhase("uploading");
       upload.start();

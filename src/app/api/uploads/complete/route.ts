@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
   const { data: asset, error: assetError } = await supabase
     .from("media_assets")
     .select(
-      "id, project_id, user_id, bucket_id, object_key, expected_size_bytes, verified_size_bytes, status, completed_at"
+      "id, project_id, user_id, bucket_id, object_key, expected_size_bytes, verified_size_bytes, mime_type, status, completed_at"
     )
     .eq("id", assetId)
     .maybeSingle();
@@ -122,6 +122,13 @@ export async function POST(request: NextRequest) {
     const fileName =
       lastSlash >= 0 ? asset.object_key.slice(lastSlash + 1) : asset.object_key;
 
+    const { data: session, error: sessionError } = await admin.rpc("bounded_upload_step", {
+      p_user: user.id, p_asset: asset.id, p_mode: "head", p_offset: 0, p_chunk: null,
+    });
+    if (sessionError) return noStoreJson({ error: "Could not verify upload progress." }, { status: 503 });
+    if (!session || session.offset !== asset.expected_size_bytes) {
+      return noStoreJson({ error: "The upload is incomplete or expired." }, { status: 409 });
+    }
     const { data: objects, error: listError } = await admin.storage
       .from(MEDIA_BUCKET)
       .list(folder, { limit: 100, search: fileName });
@@ -133,12 +140,35 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const stored = (objects ?? []).find((entry) => entry.name === fileName);
+    let stored = (objects ?? []).find((entry) => entry.name === fileName);
     if (!stored) {
-      return noStoreJson(
-        { error: "Uploaded object was not found at the expected storage key." },
-        { status: 409 }
-      );
+      let offset = 0;
+      const stream = new ReadableStream<Uint8Array>({
+        async pull(controller) {
+          if (offset === asset.expected_size_bytes) {
+            controller.close();
+            return;
+          }
+          const { data, error } = await admin.rpc("bounded_upload_step", {
+            p_user: user.id, p_asset: asset.id, p_mode: "read", p_offset: offset, p_chunk: null,
+          });
+          if (error || !data?.chunk) throw new Error("Upload chunk unavailable.");
+          const bytes = Buffer.from(data.chunk, "base64");
+          if (!bytes.length || bytes.length > asset.expected_size_bytes - offset) {
+            throw new Error("Invalid stored chunk.");
+          }
+          offset += bytes.length;
+          controller.enqueue(bytes);
+        },
+      });
+      // Storage publication is create-only. A retry verifies the same object
+      // even when the previous attempt stored it but lost its response.
+      await admin.storage.from(MEDIA_BUCKET).upload(asset.object_key, stream, {
+        contentType: asset.mime_type, upsert: false, cacheControl: "0",
+      }).catch(() => undefined);
+      const check = await admin.storage.from(MEDIA_BUCKET).list(folder, { limit: 100, search: fileName });
+      stored = check.data?.find((entry) => entry.name === fileName);
+      if (!stored) return noStoreJson({ error: "Could not store the completed upload. Retry finalization." }, { status: 503 });
     }
 
     const rawSize = (stored.metadata as { size?: number | string } | null)?.size;

@@ -26,6 +26,7 @@ export const RATE_LIMIT_POLICIES = {
   authRecovery: { scope: "auth_recovery", limit: 5, windowSeconds: 600 },
   authResend: { scope: "auth_resend", limit: 5, windowSeconds: 600 },
   uploadInit: { scope: "upload_init", limit: 20, windowSeconds: 300 },
+  uploadChunk: { scope: "upload_chunk", limit: 240, windowSeconds: 60 },
   uploadComplete: { scope: "upload_complete", limit: 30, windowSeconds: 300 },
   processJob: { scope: "process_job", limit: 20, windowSeconds: 300 },
   exportCreate: { scope: "export_create", limit: 30, windowSeconds: 300 },
@@ -53,7 +54,8 @@ export async function checkRateLimit(input: {
     // Fail closed on rate-limit backend failure for sensitive admin/auth scopes
     if (
       input.policy.scope.startsWith("admin_") ||
-      input.policy.scope.startsWith("auth_")
+      input.policy.scope.startsWith("auth_") ||
+      input.policy.scope === "upload_chunk"
     ) {
       return {
         ok: false,

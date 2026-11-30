@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import type { NextRequest } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getSupabasePublicEnv, isSupabaseConfigured } from "@/lib/supabase/env";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import {
   isUuid,
   noStoreJson,
@@ -119,7 +119,7 @@ export async function POST(request: NextRequest) {
   }
   const { projectId, assetId, objectKey } = data as Pick<UploadInitResponse, "projectId" | "assetId" | "objectKey">;
 
-  const { url } = getSupabasePublicEnv();
+
   const response: UploadInitResponse = {
     projectId,
     assetId,
@@ -127,7 +127,7 @@ export async function POST(request: NextRequest) {
     objectKey,
     mimeType: validation.mimeType,
     expectedSizeBytes: validation.sizeBytes,
-    tusEndpoint: `${url}/storage/v1/upload/resumable`,
+    tusEndpoint: `/api/uploads/${assetId}/chunks`,
     maxUploadBytes: MAX_UPLOAD_BYTES,
     maxDurationMinutes: MAX_DURATION_MINUTES,
   };
