@@ -557,6 +557,28 @@ async function processExportJob(
 }
 
 async function main() {
+  if (process.argv.includes("--cleanup-cancelled-uploads")) {
+    if (process.env.CLIPCAPTIONS_PUBLICATION_DRAIN_CONFIRMED !== "true" ||
+        process.env.CLIPCAPTIONS_UPLOADS_ENABLED === "true") {
+      throw new Error("Close upload admission and verify all publication requests have drained before cleanup.");
+    }
+    const config = loadWorkerConfig();
+    const admin = createClient(config.supabaseUrl, config.serviceRoleKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const { data, error } = await admin.rpc("list_cancelled_upload_objects");
+    if (error || !Array.isArray(data)) throw new Error("Could not list cancelled uploads.");
+    let confirmed = 0;
+    for (const item of data) {
+      const removal = await admin.storage.from("media").remove([item.object_key]);
+      if (removal.error) continue;
+      const ack = await admin.rpc("confirm_cancelled_upload_cleanup", { p_asset: item.asset_id });
+      if (!ack.error && ack.data === true) confirmed++;
+    }
+    log("info", "Cancelled upload cleanup batch", { requested: data.length, confirmed });
+    if (confirmed !== data.length) process.exitCode = 1;
+    return;
+  }
   if (process.env.CLIPCAPTIONS_WORKER_PAUSED === "true") {
     log("info", "Worker queue claims paused.");
     return;
@@ -584,7 +606,14 @@ async function main() {
     once: config.once,
   });
 
+  let nextUploadCleanup = 0;
   while (!stopping) {
+    if (Date.now() >= nextUploadCleanup) {
+      nextUploadCleanup = Date.now() + 60_000;
+      const cleanup = await supabase.rpc("expire_upload_publications", { p_limit: 10 });
+      if (cleanup.error) log("warn", "Expired upload cleanup failed");
+      else if (cleanup.data) log("info", "Expired upload cleanup batch", { expired: cleanup.data });
+    }
     // 1. Check for runnable ingest jobs first
     const { data: ingestData, error: ingestError } = await supabase.rpc(
       "claim_next_ingest_job",

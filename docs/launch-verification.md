@@ -1,4 +1,4 @@
-﻿# Launch verification
+# Launch verification
 
 Run these checks on a dedicated staging deployment with disposable media and two ordinary accounts. Keep production upload access and migrations unchanged during review.
 
@@ -263,3 +263,79 @@ RLS. None of these should appear in browser or preview configuration. Rotate
 them through the corresponding dashboard and redeploy consumers after staging
 verification. The source-level subprocess allowlist excludes these names.
 No production secret values or provider credentials were loaded for this pass.
+
+## Publication recovery and outstanding staging budgets
+
+Migration 20261130000500 adds durable staged, publishing, complete,
+cancel_pending, and cancelled states. An asset lock serializes publication
+claims. A two-minute claim can be replaced after expiry, but a persisted write
+intent can be set only once. A crash before writing intent can be retried.
+Once intent exists, retries only reconcile an object at the exact private
+path, with matching Storage object identity, publication metadata and size.
+A missing or mismatched object stays held. The operator can cancel, drain the
+writer and clean up, then ask for a fresh upload. Do not infer remote failure
+from a local timeout. The proposed marker shape must be checked against the
+actual Storage metadata response before launch.
+
+The completion RPC fences on owner, project, current token and claim state,
+then calls the existing idempotent finalize/enqueue transaction. Old tokens
+cannot read publication chunks or finalize a pending transfer. The Storage
+write is create-only. An already accepted remote request is outside the DB
+lease, so cancellation moves an uncertain write to cancel_pending and holds
+capacity rather than deleting immediately. The reservation still expires for
+new chunk reads and finalization. Existing pending allocations at migration
+time are quarantined because an earlier app may have sent an unmarked write.
+
+Account and global outstanding upload count and declared bytes are checked
+under the allocation lock (defaults 3 / 50 uploads and 300 MiB / 3000 MiB).
+They count staged, publishing and cancel_pending rows. Completion or safe
+cancellation releases outstanding capacity. The rolling reservation budget
+still ages separately. The worker runs a bounded expiry sweep every minute
+while its normal loop is running, with count-only success and failure logs.
+Expiration cancels staged or publishing allocations and removes their DB
+chunks. Potential Storage objects stay charged until reconciled.
+
+Storage cleanup is deliberately operator-gated. Close both upload gates,
+drain the web publication requests and verify that no Storage writes are in
+flight. Then run the compiled worker with `--cleanup-cancelled-uploads` and
+`CLIPCAPTIONS_PUBLICATION_DRAIN_CONFIRMED=true`. The command lists at most ten
+cancel_pending objects, removes exact keys via the Storage API, and acknowledges
+only successful removals. A failed removal or acknowledgement leaves the row
+held. The SQL list and acknowledgement require the DB gate to remain closed.
+Repeat batches and alert on held-age and batch failures. This command has not
+been run against a live bucket.
+
+### Evidence and rollout
+
+Embedded Postgres tests the actual finalizer transaction with synthetic
+tables. It verified incomplete denial, pre-write claim replacement, a
+single durable write intent, reconciliation-only retry after intent,
+stale token rejection, one ingest row on repeated success, cancellation,
+budget holds through cleanup acknowledgement, and repeated expiry. It
+cannot reproduce Storage streaming, remote timeouts or independently
+concurrent sessions. SQL tests synthesize the verified object outcome.
+No database growth, WAL overhead, staging throughput or Storage cleanup
+throughput was measured. Run a bounded synthetic workload on the intended
+deployment and record staged payload size, WAL growth, idle and peak
+latency, sweep and Storage cleanup rates, and backlog after a partial failure.
+
+For staging, apply migrations with both upload gates closed and drain the
+prior uploader before rotating the publication routes. Use two disposable
+accounts and an anonymous client. Exercise concurrent finalization, direct
+write denial, upload resume, caption editing, private downloads, crashes
+before dispatch and after Storage success, and delayed in-flight cancellation.
+Verify that metadata and size round-trip on the exact path and that successful
+removals leave no object. Check provider cutoff and key revocation separately.
+Source inspection confirms Gemini and Deepgram reserve before dispatch.
+No real provider traffic, key revocation or export aggregate resource
+limits were tested. Worker smoke tests do not prove filesystem, credential
+or network containment on the intended host.
+
+For rollback, close both upload switches and paid controls, stop new publisher
+requests, drain activity and reconcile held uploads first. Roll back web and
+worker callers before removing these RPCs. Preserve the direct-write block.
+Restore the earlier finalizer and its intended grants only after the old
+callers are installed in the closed environment. Archive held state and
+reservation records under owner-approved retention. Do not reopen uploads
+during rollback. Durable suspension, project and account deletion, restore
+reconciliation and private reporting are still open.

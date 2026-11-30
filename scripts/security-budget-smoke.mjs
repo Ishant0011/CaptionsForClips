@@ -120,6 +120,67 @@ try {
   assert.equal(await paid(other,"two"),"reserved");
   assert.equal(await paid(id(3),"three"),"limited");
 
+  // Exercise the actual transaction used for upload completion and queueing.
+  const ingestSql = readFileSync(new URL("../supabase/migrations/20261121000300_phase3_ingest_queue_and_captions.sql", import.meta.url), "utf8");
+  const startFinalize = ingestSql.indexOf("create or replace function public.finalize_upload_and_enqueue_ingest");
+  await db.exec("alter table public.media_assets add column completed_at timestamptz; delete from public.ingest_jobs; alter table public.ingest_jobs alter column id set default gen_random_uuid(); alter table public.ingest_jobs add unique(media_asset_id)");
+  await db.exec(ingestSql.slice(startFinalize, ingestSql.indexOf("-- 6b.", startFinalize)));
+  await db.exec(readFileSync(new URL("../supabase/migrations/20261130000500_upload_publication_recovery.sql", import.meta.url), "utf8"));
+  await db.exec("update clipcaptions_private.upload_admission set enabled=true; update clipcaptions_private.budget_limits set account_upload_bytes=100, global_upload_bytes=100, account_outstanding_uploads=1");
+  await db.exec("update clipcaptions_private.upload_publications set state='cancelled' where state='cancel_pending'"); // Synthetic migration fixtures have no Storage objects.
+  const rpc = async (sql, params = []) => (await db.query("select " + sql + " as result", params)).rows[0].result;
+  const transfer = await allocation(owner, 60, 61, 62, 5);
+  await assert.rejects(allocation(owner, 63, 64, 65, 1), /Outstanding upload budget/);
+  const claimPublication = (item) => rpc("public.upload_publication_claim($1,$2)", [owner,item.assetId]);
+  const patch = (item) => rpc("public.bounded_upload_step($1,$2,'patch',0,'MTIzNDU=')", [owner,item.assetId]);
+  const begin = (item, token) => rpc("public.upload_publication_start($1,$2,$3)", [owner,item.assetId,token]);
+  const finish = (item, token) => rpc("public.upload_publication_finish($1,$2,$3,$4,5)", [owner,item.projectId,item.assetId,token]);
+  const cancel = (item) => rpc("public.cancel_upload_publication($1,$2)", [owner,item.assetId]);
+  const expireLease = (item) => db.query("update clipcaptions_private.upload_publications set lease_until=now()-interval '1 second' where asset_id=$1", [item.assetId]);
+
+  assert.equal(await claimPublication(transfer), null);
+  assert.equal((await patch(transfer)).offset, 5);
+  const beforeWrite = await claimPublication(transfer);
+  assert.equal(await claimPublication(transfer), null);
+  await expireLease(transfer);
+  const replacement = await claimPublication(transfer);
+  assert.equal(await begin(transfer,beforeWrite.token), false);
+  assert.equal(await begin(transfer,replacement.token), true);
+  assert.equal(await begin(transfer,replacement.token), false);
+  await expireLease(transfer);
+  const afterWrite = await claimPublication(transfer);
+  assert.equal(afterWrite.mayWrite,false);
+  assert.equal(afterWrite.publicationId,replacement.publicationId);
+  assert.equal(await finish(transfer,replacement.token),null);
+  assert.equal((await finish(transfer,afterWrite.token)).idempotent,false);
+  assert.equal((await finish(transfer,afterWrite.token)).idempotent,true);
+  assert.equal((await db.query("select count(*)::int as n from public.ingest_jobs")).rows[0].n,1);
+
+  const cancelled = await allocation(owner, 63, 64, 65, 5);
+  await patch(cancelled);
+  const active = await claimPublication(cancelled);
+  assert.equal(await begin(cancelled,active.token),true);
+  assert.equal(await cancel(cancelled),"cancel_pending");
+  assert.equal(await cancel(cancelled),"cancel_pending");
+  assert.equal(await finish(cancelled,active.token),null);
+  assert.equal(await patch(cancelled),null);
+  await assert.rejects(allocation(owner, 66, 67, 68, 5), /Outstanding upload budget/);
+  assert.equal(await rpc("public.confirm_cancelled_upload_cleanup($1)",[cancelled.assetId]),false);
+  await assert.rejects(db.query("select * from public.list_cancelled_upload_objects()"), /Close database upload admission/);
+  await db.exec("update clipcaptions_private.upload_admission set enabled=false");
+  assert.equal((await db.query("select * from public.list_cancelled_upload_objects()")).rows[0].object_key,cancelled.objectKey);
+  assert.equal(await rpc("public.confirm_cancelled_upload_cleanup($1)",[cancelled.assetId]),true);
+  assert.equal(await rpc("public.confirm_cancelled_upload_cleanup($1)",[cancelled.assetId]),true);
+
+  await db.exec("update clipcaptions_private.upload_admission set enabled=true");
+  const expired = await allocation(owner, 66, 67, 68, 5);
+  await patch(expired);
+  await db.query("update clipcaptions_private.upload_reservations set reserved_at=now()-interval '25 hours' where asset_id=$1", [expired.assetId]);
+  assert.equal(await patch(expired),null);
+  assert.equal(await rpc("public.expire_upload_publications()"),1);
+  assert.equal(await rpc("public.expire_upload_publications()"),0);
+  assert.equal(await cancel(expired),"cancelled");
+  console.log("Publication fixture passed: crash-before-write reclaim, write-once intent, stale-token rejection, idempotent finalization, cancellation, held budgets and expiry.");
   console.log("SQL fixture passed: closed gate, owner/path checks, expiry, byte accounting, idempotency, fair claiming, and retry charge.");
 } finally {
   await db.close();

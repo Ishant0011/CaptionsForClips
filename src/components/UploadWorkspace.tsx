@@ -52,6 +52,7 @@ export function UploadWorkspace() {
   const [phase, setPhase] = useState<UploadPhase>("idle");
   const [bytesUploaded, setBytesUploaded] = useState(0);
   const [bytesTotal, setBytesTotal] = useState(0);
+  const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [completed, setCompleted] = useState<UploadCompleteResponse | null>(null);
   const [liveProject, setLiveProject] = useState<ProjectWithMedia | null>(null);
@@ -157,6 +158,7 @@ export function UploadWorkspace() {
       throw new Error(data.error || "Upload completion verification failed.");
     }
 
+    if (initMetaRef.current?.assetId !== initMeta.assetId) return;
     setCompleted(data as UploadCompleteResponse);
     setPhase("completed");
   }, []);
@@ -181,6 +183,7 @@ export function UploadWorkspace() {
           setBytesUploaded(file.size);
           setBytesTotal(file.size);
           void finalizeUpload(initMeta).catch((err) => {
+            if (initMetaRef.current?.assetId !== initMeta.assetId) return;
             setError(
               err instanceof Error
                 ? err.message
@@ -244,6 +247,21 @@ export function UploadWorkspace() {
     setPhase("paused");
   }, []);
 
+  const cancelUpload = useCallback(async () => {
+    const meta = initMetaRef.current;
+    if (!meta) return;
+    setCancelling(true);
+    try {
+      const response = await fetch(`/api/uploads/${meta.assetId}/cancel`, { method: "POST" });
+      if (!response.ok) throw new Error("Could not cancel this upload.");
+      await tusUploadRef.current?.abort().catch(() => undefined);
+      handleFilePicked(null);
+    } catch {
+      setError("Could not cancel this upload. Check whether it already finished, then retry.");
+    } finally {
+      setCancelling(false);
+    }
+  }, [handleFilePicked]);
   const resumeOrRetry = useCallback(async () => {
     setError(null);
     const upload = tusUploadRef.current;
@@ -658,6 +676,12 @@ export function UploadWorkspace() {
             </div>
 
             <div className="flex items-center gap-2">
+              {initMetaRef.current && !completed && (
+                <button type="button" disabled={cancelling} onClick={() => void cancelUpload()}
+                  className="rounded-xl border border-ink/15 px-4 py-2.5 text-xs font-semibold text-ink disabled:opacity-50">
+                  {cancelling ? "Cancelling…" : "Cancel upload"}
+                </button>
+              )}
               {phase === "uploading" && (
                 <button
                   type="button"
