@@ -6,6 +6,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 
 const require = createRequire(new URL("../worker/package.json", import.meta.url));
+const { buildMinimalToolEnv } = require("./dist/security");
 const { probeMedia } = require("./dist/media");
 const { transcribeAudio } = require("./dist/transcribe");
 const probe = process.env.FFPROBE_PATH || require("ffprobe-static").path;
@@ -20,6 +21,13 @@ try {
   writeFileSync(invalid, "this is not audio");
   assert.equal((await probeMedia(wav, probe)).mediaKind, "audio");
   await assert.rejects(probeMedia(invalid, probe));
+  const abort = new AbortController();
+  abort.abort();
+  await assert.rejects(probeMedia(wav, probe, abort.signal), /aborted/i);
+  const childEnv = buildMinimalToolEnv();
+  for (const key of ["SUPABASE_SERVICE_ROLE_KEY", "DEEPGRAM_API_KEY", "GEMINI_API_KEY"]) {
+    assert.equal(Object.hasOwn(childEnv, key), false);
+  }
 
   let requests = 0;
   globalThis.fetch = async (url, options) => {

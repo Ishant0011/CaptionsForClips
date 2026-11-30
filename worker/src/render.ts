@@ -807,6 +807,17 @@ function runProcess(
       );
     };
 
+    const timer = setTimeout(() => {
+      killChild();
+      finish(
+        new RenderError(
+          "bounds_exceeded",
+          `Render exceeded runtime limit of ${Math.round(timeoutMs / 1000)}s.`,
+          false
+        )
+      );
+    }, timeoutMs);
+
     if (signal) {
       if (signal.aborted) {
         killChild();
@@ -822,23 +833,20 @@ function runProcess(
       signal.addEventListener("abort", onAbort, { once: true });
     }
 
-    const timer = setTimeout(() => {
-      killChild();
-      finish(
-        new RenderError(
-          "bounds_exceeded",
-          `Render exceeded runtime limit of ${Math.round(timeoutMs / 1000)}s.`,
-          false
-        )
-      );
-    }, timeoutMs);
-
-    child.stdout.on("data", (chunk: Buffer) => {
-      stdout += chunk.toString("utf8");
-    });
-    child.stderr.on("data", (chunk: Buffer) => {
-      stderr += chunk.toString("utf8");
-    });
+    let outputBytes = 0;
+    function collectOutput(stream: "stdout" | "stderr", chunk: Buffer) {
+      if (settled) return;
+      outputBytes += chunk.length;
+      if (outputBytes > 2 * 1024 * 1024) {
+        killChild();
+        finish(new RenderError("bounds_exceeded", "Media tool output exceeded its limit.", false));
+        return;
+      }
+      if (stream === "stdout") stdout += chunk.toString("utf8");
+      else stderr += chunk.toString("utf8");
+    }
+    child.stdout.on("data", (chunk: Buffer) => collectOutput("stdout", chunk));
+    child.stderr.on("data", (chunk: Buffer) => collectOutput("stderr", chunk));
     child.on("error", () => {
       finish(
         new RenderError(
@@ -893,6 +901,8 @@ async function probeFile(
       "error",
       "-protocol_whitelist",
       "file,pipe",
+      "-format_whitelist",
+      "mov,mp3,wav",
       "-print_format",
       "json",
       "-show_format",
