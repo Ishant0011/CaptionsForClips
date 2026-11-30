@@ -45,7 +45,7 @@ function classifyGeminiError(err: unknown): GeminiServiceError {
     return new GeminiServiceError(
       "quota_exceeded",
       429,
-      "Gemini API quota limit reached. Please wait a bit or check your API quota."
+      "AI Assist has reached its usage limit. Please wait and try again."
     );
   }
   if (
@@ -56,7 +56,7 @@ function classifyGeminiError(err: unknown): GeminiServiceError {
     return new GeminiServiceError(
       "auth_failed",
       502,
-      "Gemini API authentication failed. Check that GEMINI_API_KEY is valid."
+      "AI Assist is temporarily unavailable. Please try again shortly."
     );
   }
   if (
@@ -67,7 +67,7 @@ function classifyGeminiError(err: unknown): GeminiServiceError {
     return new GeminiServiceError(
       "model_unavailable",
       503,
-      "The configured Gemini model is temporarily unavailable. Please try again shortly."
+      "AI Assist is temporarily unavailable. Please try again shortly."
     );
   }
   return new GeminiServiceError(

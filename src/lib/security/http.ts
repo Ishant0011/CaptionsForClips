@@ -86,7 +86,7 @@ export function validateSameOrigin(request: Request): { ok: true } | { ok: false
   return { ok: true };
 }
 
-export async function readBoundedJson<T>(
+export async function readBoundedJson<T extends object>(
   request: Request,
   maxBytes = 256 * 1024
 ): Promise<{ ok: true; data: T } | { ok: false; status: number; error: string }> {
@@ -98,23 +98,41 @@ export async function readBoundedJson<T>(
     }
   }
 
-  let raw: string;
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+  const chunks: Uint8Array[] = [];
+  let received = 0;
+
   try {
-    raw = await request.text();
+    reader = request.body?.getReader();
+    if (reader) {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        received += value.byteLength;
+        if (received > maxBytes) {
+          // Do not wait for the producer to acknowledge cancellation.
+          void reader.cancel().catch(() => {});
+          return { ok: false, status: 413, error: "Request body exceeds size limit." };
+        }
+        chunks.push(value);
+      }
+    }
   } catch {
     return { ok: false, status: 400, error: "Unable to read request body." };
-  }
-
-  if (Buffer.byteLength(raw, "utf8") > maxBytes) {
-    return { ok: false, status: 413, error: "Request body exceeds size limit." };
-  }
-
-  if (!raw.trim()) {
-    return { ok: true, data: {} as T };
+  } finally {
+    reader?.releaseLock();
   }
 
   try {
-    return { ok: true, data: JSON.parse(raw) as T };
+    const raw = new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks, received));
+    if (!raw.trim()) {
+      return { ok: true, data: {} as T };
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      return { ok: false, status: 400, error: "Expected a JSON object." };
+    }
+    return { ok: true, data: parsed as T };
   } catch {
     return { ok: false, status: 400, error: "Invalid JSON payload." };
   }

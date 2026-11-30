@@ -41,44 +41,43 @@ export async function checkRateLimit(input: {
   request?: Request;
   actorUserId?: string | null;
 }): Promise<{ ok: true; result: RateLimitResult } | { ok: false; response: NextResponse }> {
-  const admin = createSupabaseAdminClient();
   const bucketKey = `${input.policy.scope}:${input.subjectKey}`.slice(0, 200);
+  let result: RateLimitResult | null = null;
 
-  const { data, error } = await admin.rpc("check_and_increment_rate_limit", {
-    p_bucket_key: bucketKey,
-    p_limit: input.policy.limit,
-    p_window_seconds: input.policy.windowSeconds,
-  });
-
-  if (error || !data) {
-    // Fail closed on rate-limit backend failure for sensitive admin/auth scopes
+  try {
+    const admin = createSupabaseAdminClient();
+    const { data, error } = await admin.rpc("check_and_increment_rate_limit", {
+      p_bucket_key: bucketKey,
+      p_limit: input.policy.limit,
+      p_window_seconds: input.policy.windowSeconds,
+    });
+    const candidate = data as RateLimitResult | null;
     if (
-      input.policy.scope.startsWith("admin_") ||
-      input.policy.scope.startsWith("auth_") ||
-      input.policy.scope === "upload_chunk"
+      !error &&
+      typeof candidate?.allowed === "boolean" &&
+      Number.isInteger(candidate.count) &&
+      Number.isInteger(candidate.limit) &&
+      Number.isInteger(candidate.remaining) &&
+      Number.isInteger(candidate.retryAfterSeconds) &&
+      candidate.retryAfterSeconds >= 0
     ) {
-      return {
-        ok: false,
-        response: noStoreJson(
-          { error: "Service temporarily unavailable. Please retry shortly." },
-          { status: 503 }
-        ),
-      };
+      result = candidate;
     }
+  } catch {
+    // Client initialization and transport failures use the same private response.
+  }
+
+  if (!result) {
     return {
-      ok: true,
-      result: {
-        allowed: true,
-        count: 0,
-        limit: input.policy.limit,
-        remaining: input.policy.limit,
-        retryAfterSeconds: 0,
-      },
+      ok: false,
+      response: noStoreJson(
+        { error: "Service temporarily unavailable. Please retry shortly." },
+        { status: 503 }
+      ),
     };
   }
 
-  const parsed = data as RateLimitResult;
-  if (!parsed.allowed) {
+  if (!result.allowed) {
     await recordAuditEvent({
       eventType: `rate_limit.${input.policy.scope}`,
       outcome: "denied",
@@ -86,9 +85,9 @@ export async function checkRateLimit(input: {
       targetResource: input.policy.scope,
       request: input.request,
       metadata: {
-        count: parsed.count,
-        limit: parsed.limit,
-        retryAfterSeconds: parsed.retryAfterSeconds,
+        count: result.count,
+        limit: result.limit,
+        retryAfterSeconds: result.retryAfterSeconds,
       },
     });
 
@@ -97,17 +96,17 @@ export async function checkRateLimit(input: {
       response: noStoreJson(
         {
           error: "Too many requests. Please wait a moment and try again.",
-          retryAfterSeconds: parsed.retryAfterSeconds,
+          retryAfterSeconds: result.retryAfterSeconds,
         },
         {
           status: 429,
-          headers: { "Retry-After": String(parsed.retryAfterSeconds) },
+          headers: { "Retry-After": String(result.retryAfterSeconds) },
         }
       ),
     };
   }
 
-  return { ok: true, result: parsed };
+  return { ok: true, result };
 }
 
 export function buildIpSubject(request: Request, suffix?: string): string {

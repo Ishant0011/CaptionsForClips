@@ -39,10 +39,14 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install worker dependencies
-        run: pnpm --dir worker install
+        run: pnpm --dir worker install --frozen-lockfile
 
-      - name: Dependency audit (high/critical)
+      - name: Web dependency audit (high/critical)
         run: pnpm audit --audit-level=high
+
+      - name: Worker dependency audit (high/critical)
+        if: ${{ !cancelled() }}
+        run: pnpm --dir worker audit --audit-level=high
 
       - name: Lint & Typecheck (web + worker)
         run: |

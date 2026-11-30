@@ -112,7 +112,7 @@ export async function POST(request: NextRequest) {
 
   if (!isSupabaseConfigured()) {
     return noStoreJson(
-      { error: "Authentication service is not configured on this server." },
+      { error: "Sign-in is temporarily unavailable. Please try again shortly." },
       { status: 503 }
     );
   }
@@ -168,8 +168,7 @@ export async function POST(request: NextRequest) {
   if (!isGeminiConfigured()) {
     return noStoreJson(
       {
-        error:
-          "Gemini API is not configured on this server. Add GEMINI_API_KEY and restart.",
+        error: "AI Assist is temporarily unavailable. Please try again shortly.",
         code: "gemini_not_configured",
       },
       { status: 503 }
