@@ -58,7 +58,7 @@ export default async function ProjectsPage() {
   );
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#130D0B] text-[#FFF1E3]">
+    <div className="min-h-screen overflow-x-clip bg-[#101116] text-[#F3F1F7]">
       <AppHeader userEmail={user.email ?? "Signed in"} activeNav="projects" />
 
       <main className="mx-auto max-w-[1280px] px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
