@@ -4,6 +4,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getSupabasePublicEnv, isSupabaseConfigured } from "@/lib/supabase/env";
 import {
+  isUuid,
   noStoreJson,
   readBoundedJson,
   validateSameOrigin,
@@ -56,6 +57,7 @@ export async function POST(request: NextRequest) {
   if (!rate.ok) return rate.response;
 
   const parsed = await readBoundedJson<{
+    requestId?: string;
     title?: string;
     filename?: string;
     mimeType?: string;
@@ -91,44 +93,31 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // 2. Server-assigned IDs and collision-free object key (strictly server-controlled)
-  const projectId = randomUUID();
-  const assetId = randomUUID();
-  const objectKey = `${user.id}/${projectId}/${assetId}.${validation.extension}`;
-
-  const { error: projectError } = await admin.from("projects").insert({
-    id: projectId,
-    user_id: user.id,
-    title: projectTitle,
-    status: "uploading",
-  });
-
-  if (projectError) {
-    return noStoreJson(
-      { error: "Failed to create project record." },
-      { status: 500 }
-    );
+  if (!isUuid(body?.requestId)) {
+    return noStoreJson({ error: "A valid upload request ID is required." }, { status: 400 });
   }
 
-  const { error: assetError } = await admin.from("media_assets").insert({
-    id: assetId,
-    project_id: projectId,
-    user_id: user.id,
-    bucket_id: MEDIA_BUCKET,
-    object_key: objectKey,
-    original_filename: validation.sanitizedFilename,
-    mime_type: validation.mimeType,
-    expected_size_bytes: validation.sizeBytes,
-    status: "pending",
+  const { data, error } = await admin.rpc("reserve_upload_allocation", {
+    p_user_id: user.id,
+    p_request_id: body.requestId,
+    p_project_id: randomUUID(),
+    p_asset_id: randomUUID(),
+    p_title: projectTitle,
+    p_extension: validation.extension,
+    p_filename: validation.sanitizedFilename,
+    p_mime_type: validation.mimeType,
+    p_bytes: validation.sizeBytes,
   });
-
-  if (assetError) {
-    await admin.from("projects").delete().eq("id", projectId).eq("user_id", user.id);
+  if (error) {
     return noStoreJson(
-      { error: "Failed to initialize media asset." },
-      { status: 500 }
+      { error: error.code === "22023" ? "Select the file again to start a new allocation." : "Could not reserve upload capacity." },
+      { status: error.code === "22023" ? 409 : 503 }
     );
   }
+  if (!data) {
+    return noStoreJson({ error: "Upload budget reached. Try again later." }, { status: 429 });
+  }
+  const { projectId, assetId, objectKey } = data as Pick<UploadInitResponse, "projectId" | "assetId" | "objectKey">;
 
   const { url } = getSupabasePublicEnv();
   const response: UploadInitResponse = {

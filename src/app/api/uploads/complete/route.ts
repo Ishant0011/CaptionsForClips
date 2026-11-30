@@ -181,6 +181,9 @@ export async function POST(request: NextRequest) {
     }
   );
 
+  if (rpcError?.code === "22023") {
+    return noStoreJson({ error: "Upload cannot be finalized. Its reservation may have expired." }, { status: 409 });
+  }
   if (rpcError || !rpcData) {
     return noStoreJson(
       { error: "Failed to finalize upload and enqueue processing job." },

@@ -1,4 +1,4 @@
-﻿-- Direct authenticated uploads require an independent Storage-side switch.
+-- Direct authenticated uploads require an independent Storage-side switch.
 -- Existing permissive owner policies still apply. These restrictive policies
 -- also apply if another permissive upload policy is added later.
 create schema if not exists clipcaptions_private;

@@ -43,6 +43,7 @@ type UploadPhase =
 export function UploadWorkspace() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const tusUploadRef = useRef<tus.Upload | null>(null);
+  const allocationRequest = useRef<{ file: File; id: string } | null>(null);
   const initMetaRef = useRef<UploadInitResponse | null>(null);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -233,10 +234,14 @@ export function UploadWorkspace() {
     setPhase("initializing");
 
     try {
+      if (allocationRequest.current?.file !== selectedFile) {
+        allocationRequest.current = { file: selectedFile, id: crypto.randomUUID() };
+      }
       const initRes = await fetch("/api/uploads/init", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          requestId: allocationRequest.current.id,
           title: title.trim() || deriveProjectTitle(selectedFile.name),
           filename: selectedFile.name,
           mimeType: selectedFile.type,

@@ -110,3 +110,74 @@ Map the deployed checks to ASVS authentication, authorization, file handling
 and configuration requirements, plus the API Security authorization and
 resource-consumption categories. Record measured results instead of treating
 static code inspection as staging evidence.
+
+## Allocation and ingest budgets
+
+The second migration serializes budget changes with a private configuration
+row. The server-only allocation RPC creates the project, private object path,
+asset and byte reservation in one transaction. The client reuses its request
+UUID when retrying initialization for the same selected file. Storage object
+policies require a current reservation, and pending-to-uploaded finalization
+checks the verified byte count and the reservation age. Keep both upload
+switches closed until the transport is verified.
+
+Default rolling 24-hour budgets are 300 MiB per account and 3000 MiB across the
+deployment for declared upload bytes. Ingest claims reserve a conservative
+180 seconds per distinct attempt, including expired-lease retries and owner
+retries. The defaults allow 1800 seconds per account and 18000 seconds globally.
+Ineligible jobs remain queued, and accounts with budget can still be served.
+Exports use the existing code and are outside this ingest budget. These are
+admission ceilings, with no monetary cap, active-job cap, or actual runtime
+meter. Abandoned reservations stop consuming capacity after 24 hours. An
+approved purge and a Storage API cleanup process are still needed for expired
+rows, staged TUS data, and orphan objects.
+
+### Byte ceiling before Storage
+
+The current browser sends a signed-in JWT to Supabase's direct TUS origin
+with an exact object key. The DB policies apply to storage.objects mutations,
+and finalization validates the object size. Neither proves that a direct TUS
+creation or PATCH is stopped before excess bytes are accepted or buffered.
+
+If staging cannot demonstrate a per-allocation ceiling at that boundary,
+use a server-controlled resumable ingress with browser direct writes disabled.
+Bind each upload URL to a private reservation and make POST, HEAD and PATCH
+check owner, expiry and the current upload switch. Require a declared
+Upload-Length equal to the reservation. Enforce the expected Upload-Offset
+and remaining bytes on the actual streamed request body before forwarding
+bytes, including missing Content-Length. Serialize PATCH per upload, preserve
+committed offsets, and make retries reconcile with the server's offset.
+Accept media at one configured private upstream, strip caller-controlled
+upstream headers and integrity-check the final object. Verify buffering,
+alternate direct endpoints, request retries, and the maximum effect of one
+already-in-flight chunk. This ingress is a proposal and has not been deployed.
+
+### Verification and rollback
+
+The embedded-Postgres fixture applies both migrations to synthetic tables
+and roles, and tests default closure, owner/path and anonymous denial,
+expired reservations, idempotent allocation, account and global accounting,
+exact finalization bytes, and ingest retry charging. It does not run
+Supabase Storage, Auth, PostgREST, CDN, or independently concurrent DB
+sessions.
+
+Staging requires a confirmed disposable Supabase project or local stack with
+Auth, PostgREST, Storage/TUS, and a disposable bucket, plus two ordinary test
+accounts and a credential-free anonymous client. Apply the migrations while
+both gates are closed. Temporarily enable both gates for small synthetic
+transfers. Test valid upload and resume, allocation denials, simultaneous
+reservations, and close the switches while a bounded PATCH is in flight.
+Record the current PATCH, the next PATCH and app finalization separately.
+Capture signed-link expiration and cache behavior for fresh and reused links.
+Close both gates again before teardown. No Storage or CDN requests were
+sent in this pass.
+
+Roll back with both gates closed and workers drained. Revert the web
+allocation change together with the budget migration. Restore the prior
+claim function from 20261121000300, preserving its service-role-only grants.
+Drop the media_budget policies and check_upload_finalization trigger before
+dropping their helpers. Retain or archive the reservation data until an
+approved retention decision. The earlier Storage gate stays in place.
+Deletion, account suspension, restore reconciliation, reporting, and owner
+policy approvals remain open. Decoder OS containment still depends on a
+confirmed deployment runtime.
