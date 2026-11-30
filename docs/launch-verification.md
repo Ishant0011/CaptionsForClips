@@ -339,3 +339,96 @@ callers are installed in the closed environment. Archive held state and
 reservation records under owner-approved retention. Do not reopen uploads
 during rollback. Durable suspension, project and account deletion, restore
 reconciliation and private reporting are still open.
+
+## Account suspension and durable project or account deletion
+
+Migration 20261130000600 adds private account blocks and deletion tombstones.
+An operator can suspend or restore a suspended account through the service-only
+operator_set_account_suspended RPC. A deleting or deleted account cannot be
+unsuspended by that RPC. Existing verified identities are still authenticated,
+so they can request deletion and reach reporting. Restrictive RLS denies
+projects, assets, captions, exports, presets and private media to blocked
+accounts or tombstoned projects. The current scope is checked again by new
+upload and publication work, paid reservations, job claims and work mutations.
+The app signs new media links through the ordinary user's Storage client.
+A signed URL already issued can still be accepted without a fresh user
+policy check. The media and export API links are configured for 60 seconds,
+while initial Projects thumbnails and editor links are configured for 300
+seconds. No revocation or CDN window has been measured. Do not promise
+that suspension instantly recalls a signed link or a downloaded file.
+
+Delete project and Delete account require exact typed confirmation. Account
+deletion also requires an interactive password, OAuth or OTP AMR within five
+minutes from verified Auth claims. Verify actual Google, Discord, OTP and
+password AMR behavior, including session refresh, in staging. The owner-scoped
+request atomically writes the access block and cleanup record, and is idempotent.
+Pending and failed states remain blocked. The account UI cannot confirm final
+status after Auth disappears, so the operator can verify completion using the
+returned reference. Keep that reference private.
+
+### Deletion work and late writes
+
+The job snapshots allocated original keys and catalog objects under the exact
+account or project prefix. After drain, preparation scans again for late
+originals, previews, thumbnails, and export outputs. Worker derivatives now
+have attempt-specific create-only keys. Stale job updates and upload completion
+are fenced in the database. A remote write already accepted cannot be recalled
+by that fence. Close both upload switches, pause worker claims and paid work,
+drain web publishers and workers, then verify Storage writes have settled
+before starting cleanup. A lease expiry alone does not prove drain.
+
+With those conditions verified on an authorized disposable target, run
+`node worker/dist/index.js --cleanup-deletion=<reference>` with
+`CLIPCAPTIONS_PUBLICATION_DRAIN_CONFIRMED=true`. It removes at most ten exact
+keys per run with the Storage API. Successful removal is acknowledged only
+after the key is absent from the Storage catalog. Failed batches leave
+unconfirmed work and the access block intact. Repeat the same job on retry.
+When all keys are confirmed and the prefix is empty, the transaction removes
+project metadata, revisions, transcripts, jobs, staged chunks and publication
+rows. Account deletion also removes presets and then requests Auth deletion.
+The final acknowledgement independently checks that Auth no longer has the
+user. Database completion does not verify deletion of vendor copies, CDN
+copies, or scratch files on an unavailable worker host.
+
+### Restore reconciliation and rollback
+
+Retain a restricted record outside the restored backup boundary with deletion
+reference, user UUID, optional project UUID, state and timestamps. Export it
+from the private tombstone and account-block tables into an encrypted
+operator-controlled recovery ledger. Do not include paths, captions, media,
+email, or signed links. Owner approval is required for retention and access.
+A repeatable external export, replay implementation, and restore drill still
+need verification. After a restore, keep access, publication and jobs closed.
+Reapply restored-account blocks and replay deletion requests against every
+resource reintroduced by the backup. Reconcile Storage separately, verify
+Auth status and old link behavior, and compare the result against the external
+ledger before reopening access. Do not use a backup taken before deletion as
+the sole source of deletion state.
+
+Rollback requires both upload gates closed and workers drained. Roll back
+callers before removing the corresponding RPCs. Keep denied scopes and
+tombstones enforced during rollback. Do not drop the deletion migration or
+reinstall earlier worker claim code while any deletion is pending. If a full
+rollback is needed, first preserve the protected ledger and establish an
+equivalent access block independently.
+
+### Evidence and remaining rollout checks
+
+Embedded Postgres verified existing-identity suspension and direct project
+and Storage denial, wrong-owner deletion rejection, repeated deletion,
+active publication and export write fences, partial Storage acknowledgement,
+late key discovery, repeat cleanup, and Auth deletion as the last stage.
+Storage mutations and Auth deletion were simulated in the fixture. No real
+Supabase endpoint, deployed CDN, provider key, or worker containment runtime
+was exercised. No Storage throughput or WAL measurement was obtained.
+Two-account browser and TUS resume, owner edits and downloads, signed URL
+cache/expiry behavior after suspension/deletion, provider revocation, export
+aggregate limits, and decoder filesystem/network isolation remain separate
+staging checks.
+
+The public /report route publishes configured security and abuse email
+contacts only when CLIPCAPTIONS_REPORTING_APPROVED=true and the corresponding
+SECURITY_REPORT_EMAIL or ABUSE_REPORT_EMAIL is valid. Copyright uses the
+existing approved contact gate. The operator still needs monitored restricted
+inboxes, escalation and appeal workflows, and a security.txt contact and expiry.
+Public wording and launch settings remain pending owner approval.

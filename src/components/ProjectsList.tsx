@@ -2428,7 +2428,8 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                     )}
 
                     {/* Collapsible Technical Details */}
-                    <details
+                    <Link href={`/account/privacy?project=${selectedProject.id}`} className="block px-2 text-xs text-rose-200 underline">Delete project</Link>
+                  <details
                       data-testid="detail-panel-tech-details"
                       className="group rounded-xl border border-[#2E3342] bg-[#14161D]"
                     >
@@ -2736,6 +2737,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                 )}
 
                 <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#2E3342] pt-4">
+                  <Link href={`/account/privacy?project=${detailsProject.id}`} className="px-2 text-xs text-rose-200 underline">Delete project</Link>
                   {dState.editable && (
                     <button
                       type="button"

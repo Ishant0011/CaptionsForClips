@@ -48,6 +48,9 @@ export async function POST(request: NextRequest) {
 
 
 
+  const account = await supabase.rpc("current_account_active");
+  if (account.error) return noStoreJson({ error: "Could not verify account access." }, { status: 503 });
+  if (account.data !== true) return noStoreJson({ error: "Account access is blocked." }, { status: 403 });
   const rate = await checkRateLimit({
     policy: RATE_LIMIT_POLICIES.uploadInit,
     subjectKey: user.id,

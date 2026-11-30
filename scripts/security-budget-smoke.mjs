@@ -181,6 +181,82 @@ try {
   assert.equal(await rpc("public.expire_upload_publications()"),0);
   assert.equal(await cancel(expired),"cancelled");
   console.log("Publication fixture passed: crash-before-write reclaim, write-once intent, stale-token rejection, idempotent finalization, cancellation, held budgets and expiry.");
+  await db.exec(`
+    create table auth.users (id uuid primary key);
+    create table public.caption_revisions (id uuid primary key, user_id uuid, project_id uuid references public.projects on delete cascade);
+    create table public.export_jobs (id uuid primary key, user_id uuid, project_id uuid references public.projects on delete cascade, status text, format text, next_run_at timestamptz default now(), created_at timestamptz default now(),lease_expires_at timestamptz);
+    create table public.caption_presets (id uuid primary key,user_id uuid);
+    alter table public.projects add column active_revision_id uuid references public.caption_revisions(id) on delete set null;
+    alter table public.media_assets add foreign key(project_id) references public.projects on delete cascade;
+    alter table public.ingest_jobs add foreign key(project_id) references public.projects on delete cascade;
+    alter table public.projects enable row level security;
+    alter table public.media_assets enable row level security;
+    alter table public.export_jobs enable row level security;
+    grant select on public.projects,public.export_jobs to authenticated,anon;
+    create policy fixture_project_owner on public.projects for select to authenticated using (user_id=auth.uid());
+    create policy fixture_export_owner on public.export_jobs for select to authenticated using (user_id=auth.uid());
+    create policy fixture_storage_owner_read on storage.objects for select to authenticated using (split_part(name,'/',1)=auth.uid()::text);
+  `);
+  await db.query("insert into auth.users values ($1),($2)", [owner,other]);
+  await db.exec(readFileSync(new URL("../supabase/migrations/20261130000600_private_deletion.sql", import.meta.url), "utf8"));
+  await db.query("select set_config('test.uid',$1,false)", [owner]);
+  await db.exec("set role authenticated");
+  assert.equal(await rpc("public.current_account_active()"),true);
+  assert.ok((await db.query("select id from public.projects where id=$1",[transfer.projectId])).rows.length);
+  assert.ok((await db.query("select name from storage.objects where name=$1",[reserved.objectKey])).rows.length);
+  await db.exec("reset role");
+  await rpc("public.operator_set_account_suspended($1,true)",[owner]);
+  // Same session identity as before suspension.
+  await db.exec("set role authenticated");
+  assert.equal(await rpc("public.current_account_active()"),false);
+  assert.equal((await db.query("select id from public.projects")).rows.length,0);
+  assert.equal((await db.query("select name from storage.objects")).rows.length,0);
+  await db.exec("reset role");
+  assert.equal(await rpc("public.reserve_paid_work('gemini',$1,'suspended')",[owner]),"paused");
+  await rpc("public.operator_set_account_suspended($1,false)",[owner]);
+
+  const deleting = await allocation(owner, 70, 71, 72, 5);
+  await patch(deleting);
+  const publishing = await claimPublication(deleting);
+  assert.equal(await begin(deleting,publishing.token),true);
+  await db.query("insert into public.export_jobs(id,user_id,project_id,status,format) values ($1,$2,$3,'rendering','mp4')",[id(73),owner,deleting.projectId]);
+  assert.equal(await rpc("public.begin_private_deletion($1,$2)",[other,deleting.projectId]),null);
+  await db.query("insert into public.caption_revisions (id,user_id,project_id) values ($1,$2,$3)",[id(74),owner,deleting.projectId]);
+  await db.query("update public.projects set active_revision_id=$1 where id=$2",[id(74),deleting.projectId]);
+  const deletion = await rpc("public.begin_private_deletion($1,$2)",[owner,deleting.projectId]);
+  assert.deepEqual(await rpc("public.begin_private_deletion($1,$2)",[owner,deleting.projectId]),deletion);
+  assert.equal(await patch(deleting),null);
+  assert.equal(await finish(deleting,publishing.token),null);
+  await assert.rejects(db.query("update public.export_jobs set status='completed' where id=$1",[id(73)]), /blocked/);
+
+  // A late object is discovered after the operator drains writers.
+  const lateKey = owner + "/" + deleting.projectId + "/exports/late.mp4";
+  await put(lateKey);
+  await db.exec("update clipcaptions_private.upload_admission set enabled=false");
+  assert.deepEqual((await rpc("public.prepare_private_deletion_cleanup($1)",[deletion.id])).keys.sort(),[deleting.objectKey,lateKey].sort());
+  assert.equal(await rpc("public.record_private_object_removal($1,$2,true)",[deletion.id,lateKey]),false);
+  assert.equal(await rpc("public.record_private_object_removal($1,$2,true)",[deletion.id,deleting.objectKey]),true);
+  await rpc("public.record_private_object_removal($1,$2,false)",[deletion.id,lateKey]);
+  assert.equal(await rpc("public.finish_private_deletion_cleanup($1)",[deletion.id]),"failed");
+  // Simulate confirmed Storage API deletion in the synthetic catalog only.
+  await db.query("delete from storage.objects where name=$1",[lateKey]);
+  assert.equal(await rpc("public.record_private_object_removal($1,$2,true)",[deletion.id,lateKey]),true);
+  assert.equal(await rpc("public.finish_private_deletion_cleanup($1)",[deletion.id]),"completed");
+  assert.equal(await rpc("public.finish_private_deletion_cleanup($1)",[deletion.id]),"completed");
+
+  const account = await rpc("public.begin_private_deletion($1,null)",[other]);
+  assert.equal(await rpc("public.confirm_private_auth_deletion($1)",[account.id]),false);
+  const accountWork = await rpc("public.prepare_private_deletion_cleanup($1)",[account.id]);
+  for (const key of accountWork.keys) {
+    await db.query("delete from storage.objects where name=$1",[key]);
+    assert.equal(await rpc("public.record_private_object_removal($1,$2,true)",[account.id,key]),true);
+  }
+  assert.equal(await rpc("public.finish_private_deletion_cleanup($1)",[account.id]),"auth_pending");
+  assert.equal(await rpc("public.confirm_private_auth_deletion($1)",[account.id]),false);
+  await db.query("delete from auth.users where id=$1",[other]);
+  assert.equal(await rpc("public.confirm_private_auth_deletion($1)",[account.id]),true);
+  assert.equal(await rpc("public.confirm_private_auth_deletion($1)",[account.id]),true);
+  console.log("Deletion SQL fixture passed: existing identity suspension, wrong owner, idempotency, active-work fence, partial cleanup, and Auth last.");
   console.log("SQL fixture passed: closed gate, owner/path checks, expiry, byte accounting, idempotency, fair claiming, and retry charge.");
 } finally {
   await db.close();

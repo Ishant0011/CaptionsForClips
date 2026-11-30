@@ -106,6 +106,7 @@ export function AccountMenu({
           </div>
 
           <div className="border-t border-ink/8 pt-1">
+            <a href="/account/privacy" className="block rounded-lg px-3 py-2 text-sm hover:bg-panel">Account privacy</a>
             <form action="/auth/signout" method="post">
               <button
                 type="submit"

@@ -199,13 +199,14 @@ async function processIngestJob(
       abortController.signal
     );
 
-    const previewObjectKey = `${job.userId}/${job.projectId}/preview-${job.mediaAssetId}.${preview.extension}`;
+    if (leaseLost || !(await renewLease("transcoding", "Publishing preview"))) return;
+    const previewObjectKey = `${job.userId}/${job.projectId}/preview-${job.mediaAssetId}-${job.attemptToken}.${preview.extension}`;
     const previewBuffer = fs.readFileSync(preview.outputPath);
     const { error: uploadPreviewError } = await supabase.storage
       .from(job.bucketId)
       .upload(previewObjectKey, previewBuffer, {
         contentType: preview.mimeType,
-        upsert: true,
+        upsert: false,
       });
 
     if (uploadPreviewError) {
@@ -460,13 +461,13 @@ async function processExportJob(
     if (!okUpload) return;
 
     // Upload only the complete, verified artifact under strict owner-only prefix
-    const outputObjectKey = `${job.userId}/${job.projectId}/exports/${job.jobId}.${rendered.extension}`;
+    const outputObjectKey = `${job.userId}/${job.projectId}/exports/${job.jobId}-${job.attemptToken}.${rendered.extension}`;
     const outputBuffer = fs.readFileSync(rendered.outputPath);
     const { error: uploadError } = await supabase.storage
       .from(job.bucketId)
       .upload(outputObjectKey, outputBuffer, {
         contentType: rendered.mimeType,
-        upsert: true,
+        upsert: false,
       });
 
     if (uploadError) {
@@ -557,6 +558,43 @@ async function processExportJob(
 }
 
 async function main() {
+  const deletionJob = process.argv.find((arg) => arg.startsWith("--cleanup-deletion="))?.split("=")[1];
+  if (deletionJob) {
+    if (!/^[0-9a-f-]{36}$/i.test(deletionJob) ||
+        process.env.CLIPCAPTIONS_PUBLICATION_DRAIN_CONFIRMED !== "true" ||
+        process.env.CLIPCAPTIONS_UPLOADS_ENABLED === "true") {
+      throw new Error("Deletion cleanup requires a job ID, closed upload admission, and a confirmed writer drain.");
+    }
+    const config = loadWorkerConfig();
+    const admin = createClient(config.supabaseUrl, config.serviceRoleKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const prepared = await admin.rpc("prepare_private_deletion_cleanup", { p_job: deletionJob });
+    if (prepared.error || !prepared.data) throw new Error("Could not prepare deletion cleanup.");
+    const keys: string[] = prepared.data.keys ?? [];
+    let confirmed = 0;
+    for (const key of keys) {
+      const removed = await admin.storage.from("media").remove([key]);
+      const ack = await admin.rpc("record_private_object_removal", {
+        p_job: deletionJob, p_key: key, p_success: !removed.error,
+      });
+      if (!ack.error && ack.data === true) confirmed++;
+    }
+    const finished = await admin.rpc("finish_private_deletion_cleanup", { p_job: deletionJob });
+    if (finished.error || !finished.data) throw new Error("Could not verify deletion cleanup.");
+    if (finished.data === "auth_pending") {
+      // On retry the Auth user may already be absent. The database confirms
+      // actual absence independently of the provider response.
+      await admin.auth.admin.deleteUser(prepared.data.userId);
+      const ack = await admin.rpc("confirm_private_auth_deletion", { p_job: deletionJob });
+      if (ack.error || ack.data !== true) throw new Error("Auth deletion remains pending.");
+    }
+    log("info", "Private deletion cleanup batch", {
+      confirmed, state: finished.data === "auth_pending" ? "completed" : finished.data,
+    });
+    if (confirmed !== keys.length || !["completed", "auth_pending"].includes(finished.data)) process.exitCode = 1;
+    return;
+  }
   if (process.argv.includes("--cleanup-cancelled-uploads")) {
     if (process.env.CLIPCAPTIONS_PUBLICATION_DRAIN_CONFIRMED !== "true" ||
         process.env.CLIPCAPTIONS_UPLOADS_ENABLED === "true") {
