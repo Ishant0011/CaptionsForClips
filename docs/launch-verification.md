@@ -71,3 +71,42 @@ egress isolation still need validation. Add durable project/account deletion
 with tombstones, attempt fencing, retryable cleanup and redacted audit events
 before exposing Delete actions. Validate RLS and RPC execution under two
 ordinary staging accounts before widening access.
+
+## Direct Storage admission migration
+
+`20261130000100_storage_upload_admission.sql` adds a database switch and
+restrictive INSERT and UPDATE policies for authenticated writes to the
+private media bucket. The switch starts closed. Opening it in approved
+staging also requires the web endpoint switch. A write must still match
+the original owner policy and an exact, owner-scoped pending allocation
+created within 24 hours. The window is fixed for this review.
+
+Apply only in disposable staging and test anonymous, two ordinary accounts,
+fresh and expired allocations, and an in-flight TUS PATCH after closure.
+A policy check on a Storage object mutation does not establish when the
+Storage service authorizes or reauthorizes a resumable transfer, or how many
+bytes its staging layer accepts. Until those tests pass, keep the switch
+closed. The migration does not implement byte reservations or cover
+service-role writes. Keep the private schema out of exposed API schemas.
+
+For rollback, first stop admission and workers. Keep a separate
+infrastructure gate closed if removing these policies. Then drop
+`media_admission_insert` and `media_admission_update` on `storage.objects`,
+followed by the helper function and its configuration table. Do not drop
+the existing owner policies.
+
+## Boundary inventory and remaining evidence
+
+| Asset | Entry point and boundary | Source defense and unresolved evidence |
+| --- | --- | --- |
+| Projects and captions | Browser to Next.js and direct PostgREST | Server ownership checks and owner RLS coexist. Exercise anonymous, owner, unrelated, suspended and deleted accounts in staging. Audit function grants against the deployed catalog. |
+| Private bytes and egress | Browser TUS and signed Storage/CDN URLs | Private bucket, project-scoped object paths and pending allocations. Test direct TUS, replay and byte limits separately from API finalization. Measure signed-link expiry and CDN TTL separately. |
+| Session and recovery | Next.js and direct Supabase Auth endpoints | Route CSRF, return-path allowlist and request throttles. Confirm cookie refresh caching, logout, SMTP, bot controls and MFA in staging. |
+| Decoder and jobs | Storage download to worker and native media tools | Lease attempts, subprocess environment allowlist, local protocols and runtime limit. Worker coordinator and decoder still share an OS identity and filesystem. Verify container isolation, egress denial and resource limits before opening uploads. |
+| Provider data and credits | Worker to Deepgram and Next.js to AI Assist | Provider credentials are server-side and Deepgram opt-out is sent. Validate deployed region, retention, request logs and real quota enforcement. |
+| Deployments and previews | CI, hosting, Auth callback URLs and edge | Read-only CI permissions and local secret scans. Inventory deployed aliases, default hostnames, Supabase endpoints and preview access in dashboards. No app Realtime channel or Server Action was located in this source pass. |
+
+Map the deployed checks to ASVS authentication, authorization, file handling
+and configuration requirements, plus the API Security authorization and
+resource-consumption categories. Record measured results instead of treating
+static code inspection as staging evidence.
