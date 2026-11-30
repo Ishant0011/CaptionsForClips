@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Caption, Player, type Transport } from "./Player";
 import { finishedFile, mediaRoot, samples, styles, type CaptionStyle } from "./media";
 
 const camera = samples[3];
+const cameraPoster = { "--cp-preview-poster": `url(${mediaRoot + camera.poster})` } as CSSProperties;
+const exportPoster = { "--cp-preview-poster": `url(${mediaRoot + samples[8].poster})` } as CSSProperties;
 
 function EditorLink({ children = "Open sample editor" }: { children?: string }) {
   return <a className="cp-button" href="/studio">{children}</a>;
@@ -66,7 +68,7 @@ function Waveform({ onSeek }: { onSeek?: (time: number) => void }) {
 }
 
 // A single video element follows the two beats on phones, preserving its transport.
-function SharedPreview({ mobile, children }: { mobile: RefObject<HTMLDivElement | null>; children: ReactNode }) {
+function SharedPreview({ mobile, poster, children }: { mobile: RefObject<HTMLDivElement | null>; poster: CSSProperties; children: ReactNode }) {
   const desktop = useRef<HTMLDivElement>(null);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -95,7 +97,7 @@ function SharedPreview({ mobile, children }: { mobile: RefObject<HTMLDivElement 
     };
   }, [mobile]);
 
-  return <div className="cp-shared-preview cp-preview-slot" ref={desktop}>
+  return <div className="cp-shared-preview cp-preview-slot" style={poster} ref={desktop}>
     {host ? createPortal(children, host) : children}
 
   </div>;
@@ -138,7 +140,7 @@ function Workflow() {
         </li>)}</ol>
       </div>
       <div className="cp-workflow-preview">
-        <p>{steps[step][2]}</p>
+        <p key={step} data-preview-step>{steps[step][2]}</p>
         <Player sample={camera} label="Workflow sample" captions={step > 0} style={step === 2 ? "Kinetic" : "Clean"} />
         {step === 1 && <><p>{camera.cues[0].text}</p><Waveform /></>}
       </div>
@@ -177,7 +179,7 @@ function CameraDemo() {
   return <div className="cp-continuous cp-camera">
     <div className="cp-shell cp-continuous-grid">
       <section className="cp-editor-heading"><h2>Make the captions yours.</h2><p>Edit the prepared transcript and hear the original line.</p></section>
-      <SharedPreview mobile={mobilePreview}><Player sample={camera} label="Camera editor sample" style={style} cues={[cue, ...rest]} position={position} guides={guides} transport={player} /></SharedPreview>
+      <SharedPreview mobile={mobilePreview} poster={cameraPoster}><Player sample={camera} label="Camera editor sample" style={style} cues={[cue, ...rest]} position={position} guides={guides} transport={player} /></SharedPreview>
       <div className="cp-editor-text">
         <form onSubmit={(event) => {
           event.preventDefault();
@@ -213,7 +215,7 @@ function CameraDemo() {
       <section ref={placement} className="cp-placement">
         <h2>Keep the words in frame.</h2>
         <p>Move your captions inside the guides. Your edits carry through to this preview.</p>
-        <div ref={mobilePreview} className="cp-mobile-preview cp-preview-slot" />
+        <div ref={mobilePreview} className="cp-mobile-preview cp-preview-slot" style={cameraPoster} />
         <label htmlFor="cp-position">Caption position</label>
         <input id="cp-position" type="range" min="23" max="77" value={position} onChange={(event) => setPosition(event.currentTarget.valueAsNumber)} />
         <div className="cp-control-row">{([["Top", 23], ["Middle", 50], ["Bottom", 77]] as const).map(([label, value]) => (
@@ -252,10 +254,10 @@ function ExportDemo() {
         <p>Play the finished Short or download this prepared example with captions baked into the picture.</p>
         <Download />
       </section>
-      <SharedPreview mobile={mobilePreview}><Player sample={samples[8]} label="Finished ceramics Short" baked /></SharedPreview>
+      <SharedPreview mobile={mobilePreview} poster={exportPoster}><Player sample={samples[8]} label="Finished ceramics Short" baked /></SharedPreview>
       <section className="cp-placement" id="platforms"><h2>One export. Three feeds.</h2>
         <ol><li>YouTube Shorts</li><li>Instagram Reels</li><li>TikTok</li></ol>
-        <div ref={mobilePreview} className="cp-mobile-preview cp-preview-slot" />
+        <div ref={mobilePreview} className="cp-mobile-preview cp-preview-slot" style={exportPoster} />
         <Download />
       </section>
     </div>

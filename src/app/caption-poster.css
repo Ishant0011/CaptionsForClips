@@ -228,3 +228,29 @@
   .cp-compare-demo .cp-button{margin:0 0 12px}
 }
 @media(prefers-reduced-motion:reduce){.cp::after{display:none}}
+
+.cp-header > .cp-shell,.cp-hero-grid{width:calc(100% - clamp(32px,3.2vw,48px))}
+.cp-hero-grid{grid-template-rows:1fr 1fr minmax(84px,.55fr);padding:14px 0 22px;column-gap:clamp(22px,2.5vw,40px)}
+.cp-hero-player{width:clamp(210px,calc((100svh - 181px)*.5625),390px)}
+.cp-hero p,.cp-hero .cp-actions{align-self:start}
+.cp-light-layer{background:radial-gradient(ellipse 37% 49%,#ff75377a,#df552f35 47%,transparent 76%);translate:var(--spot-x,0px) var(--spot-y,0px);transition:translate 250ms ease-out}
+.cp-glass-layer{inset:1.5% clamp(16px,1.6vw,24px) 4%;translate:var(--glass-x,0px) var(--glass-y,0px);transition:translate 550ms ease-out}
+.cp-hero .cp-kinetic>span{padding:.2em .28em;background:#170d08d9;border-radius:.12em}
+.cp-kinetic [data-active]{scale:none}
+.cp-kinetic [data-active]::after{content:"";position:absolute;inset:auto 0 -.045em;height:.065em;background:#ffad70;border-radius:1em}
+.cp-hero .cp-kinetic{font-size:11cqw}
+.cp-workflow-preview [data-preview-step]{animation:cp-stage-entry .43s ease-out both}
+@keyframes cp-stage-entry{from{opacity:.4;translate:0 9px}to{opacity:1;translate:0}}
+@media(max-width:900px) and (min-width:701px){.cp-hero-player{width:min(30vw,calc((100svh - 181px)*.5625))}}
+@media(max-width:700px){
+  .cp-header > .cp-shell,.cp-hero-grid{width:calc(100% - clamp(24px,7vw,32px))}
+  .cp-hero-grid{min-height:calc(100svh - 57px);gap:9px;padding:15px 0 13px}
+  .cp-hero h1{width:min(100%,405px);grid-template-columns:54% 46%;column-gap:0;font-size:clamp(2.4rem,11.65vw,4.3rem)}
+  .cp-hero h1 span:nth-child(odd){padding-inline-end:.14em}
+  .cp-hero p,.cp-hero .cp-actions{align-self:center}
+  .cp-hero-player{width:clamp(182px,calc((100svh - 320px)*.5625),min(72vw,290px))}
+  .cp-preview-slot:not(:has(.cp-player)){background:var(--cp-preview-poster) center top / 100% auto no-repeat}
+}
+@media(prefers-reduced-motion:reduce),(pointer:coarse){
+  .cp-light-layer,.cp-glass-layer{translate:none}
+}
