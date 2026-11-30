@@ -271,3 +271,34 @@
 @keyframes cp-mark-lines{0%,37%{opacity:0;scale:.15 1}56%,100%{opacity:1;scale:1 1}}
 @keyframes cp-mark-chip{0%,58%{opacity:0;scale:.45}72%{opacity:1;scale:1.14}84%,100%{opacity:1;scale:1}}
 @media(max-width:350px){.cp-header .cp-caption-mark{width:20px;height:20px}}
+
+.cp-header > .cp-shell {padding-inline-start:clamp(0px,4.8vw,76px)}
+.cp-hero h1 span {position:relative;isolation:isolate}
+.cp-hero h1 span::before {
+  content:"";position:absolute;z-index:-1;inset:-70% -13%;
+  background:radial-gradient(ellipse at var(--inner-edge,82%) 55%,#ec703957,transparent 69%);
+  pointer-events:none;
+}
+.cp-hero h1 span:nth-child(even){--inner-edge:18%}
+.cp-hero-player::before {
+  content:"";position:absolute;z-index:-1;inset:-7%;
+  background:radial-gradient(ellipse,#df6f423b,transparent 72%);pointer-events:none;
+}
+.cp-original canvas{display:block;width:100%;height:100%;background-size:cover}
+.cp-faq,.cp-close{padding-block:clamp(56px,7vw,96px)}
+.cp-close h2{text-shadow:0 0 42px #fa884e9e}
+@media(max-width:700px){.cp-header > .cp-shell{padding-inline-start:0}}
+.cp .cp-gallery-poster{display:block;width:100%;padding:0;overflow:hidden;position:relative;aspect-ratio:9/16;container-type:inline-size}
+.cp-gallery-poster img{display:block;width:100%;height:100%;object-fit:cover}
+.cp-platform-guide{position:absolute;inset:0;pointer-events:none;animation:cp-guide-enter .3s ease both}
+.cp-platform-guide i,.cp-platform-guide b{position:absolute;background:#201510ac;border:1px solid #fff9;border-radius:100px}
+.cp-platform-guide i{right:4%;width:9%;aspect-ratio:1;bottom:28%}
+.cp-platform-guide i:nth-child(2){bottom:35%}
+.cp-platform-guide i:nth-child(3){bottom:42%}
+.cp-platform-guide b{left:5%;right:22%;height:3%;bottom:10%}
+.cp-platform-guide b:last-child{right:45%;bottom:15%}
+.cp-platform-guide[data-platform="1"]{translate:0 -5%}
+.cp-platform-guide[data-platform="2"]{translate:0 4%}
+@keyframes cp-guide-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.cp-demos :is(.cp-section,.cp-continuous,.cp-gallery-card){position:relative}
+.cp-demos [data-lit]::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--section-light-x) var(--section-light-y),#ff9b651c,transparent 230px)}

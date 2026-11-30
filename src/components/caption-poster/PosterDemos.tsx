@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type R
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Caption, Player, type Transport } from "./Player";
-import { finishedFile, mediaRoot, samples, styles, type CaptionStyle } from "./media";
+import { finishedFile, mediaRoot, samples, type CaptionStyle } from "./media";
 
 const camera = samples[3];
 const cameraPoster = { "--cp-preview-poster": `url(${mediaRoot + camera.poster})` } as CSSProperties;
@@ -29,29 +29,6 @@ function Rail({ name, children }: { name: string; children: ReactNode }) {
     </div>
     <div ref={rail} className="cp-rail">{children}</div>
   </div>;
-}
-
-function StyleDemo() {
-  const [style, setStyle] = useState<CaptionStyle>("Soft Editorial");
-  const sample = samples[2];
-  return <section className="cp-section cp-light cp-styles" id="styles">
-    <div className="cp-shell cp-split">
-      <div className="cp-style-copy"><h2>One clip. Your style.</h2>
-        <p>Choose a caption treatment to preview it on the same clip.</p>
-        <Rail name="caption treatment">
-          {styles.map((item) => <button type="button" key={item} className="cp-style-card" aria-pressed={item === style}
-            onClick={() => setStyle(item)}>
-            <span className="cp-thumbnail" style={{ backgroundImage: `url(${mediaRoot + sample.poster})` }}>
-              <Caption cue={sample.cues[0]} style={item} time={0.9} />
-            </span>
-            <span>{item}</span>
-          </button>)}
-        </Rail>
-        <EditorLink />
-      </div>
-      <div className="cp-style-preview"><Player sample={sample} label="Coffee sample" style={style} /></div>
-    </div>
-  </section>;
 }
 
 const cameraPeaks = [
@@ -102,54 +79,8 @@ function SharedPreview({ mobile, poster, children }: { mobile: RefObject<HTMLDiv
 
   </div>;
 }
-const steps = [
-  ["Upload a clip", "Start with a prepared camera clip.", "Raw footage"],
-  ["Generate captions", "See the words and waveform from the sample audio.", "Timed transcript"],
-  ["Make it yours", "Preview a caption treatment on the same footage.", "Styled output"],
-];
-
-function Workflow() {
-  const root = useRef<HTMLElement>(null);
-  const manual = useRef(false);
-  const [step, setStep] = useState(0);
-  useEffect(() => {
-    const element = root.current;
-    if (!element || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let frame = 0;
-    function update() {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        if (manual.current || !element) return;
-        const bounds = element.getBoundingClientRect();
-        const progress = (innerHeight * 0.72 - bounds.top) / bounds.height;
-        setStep(progress < 0.38 ? 0 : progress < 0.72 ? 1 : 2);
-      });
-    }
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => { window.removeEventListener("scroll", update); cancelAnimationFrame(frame); };
-  }, []);
-  return <section ref={root} className="cp-section cp-workflow" id="how-it-works">
-    <div className="cp-shell cp-split">
-      <div><h2>From upload to captioned Short.</h2>
-        <ol>{steps.map(([title, copy], index) => <li key={title}>
-          <button type="button" aria-pressed={step === index} onClick={() => { manual.current = true; setStep(index); }}>
-            <strong>{title}</strong><span>{copy}</span>
-          </button>
-        </li>)}</ol>
-      </div>
-      <div className="cp-workflow-preview">
-        <p key={step} data-preview-step>{steps[step][2]}</p>
-        <Player sample={camera} label="Workflow sample" captions={step > 0} style={step === 2 ? "Kinetic" : "Clean"} />
-        {step === 1 && <><p>{camera.cues[0].text}</p><Waveform /></>}
-      </div>
-    </div>
-  </section>;
-}
-
 const initialText = "Take too steps back.";
-const editorStyles = ["Clean", "Highlight", "Boxed", "Kinetic"] as const;
+const editorStyles = ["Clean", "Highlight", "Quiet Serif", "Editorial Stack"] as const;
 
 function CameraDemo() {
   const player = useRef<Transport>(null);
@@ -178,7 +109,7 @@ function CameraDemo() {
 
   return <div className="cp-continuous cp-camera">
     <div className="cp-shell cp-continuous-grid">
-      <section className="cp-editor-heading"><h2>Make the captions yours.</h2><p>Edit the prepared transcript and hear the original line.</p></section>
+      <section className="cp-editor-heading" id="how-it-works"><h2>Make the captions yours.</h2><p>ClipCaptions turns speech into a timed transcript. Try a style, correct a word, then position the captions on this same clip.</p></section>
       <SharedPreview mobile={mobilePreview} poster={cameraPoster}><Player sample={camera} label="Camera editor sample" style={style} cues={[cue, ...rest]} position={position} guides={guides} transport={player} /></SharedPreview>
       <div className="cp-editor-text">
         <form onSubmit={(event) => {
@@ -229,12 +160,19 @@ function CameraDemo() {
 const galleryStyles = ["Bold Stack", "Neon Trace", "Quiet Serif", "Editorial Stack"] as const;
 
 function Gallery() {
+  const [selection, setSelection] = useState(0);
   return <section className="cp-section cp-gallery" id="gallery">
     <div className="cp-shell">
       <h2>See the styles in motion.</h2>
       <Rail name="gallery card">
         {galleryStyles.map((style, index) => <article className="cp-gallery-card" key={style}>
-          <Player sample={samples[index + 4]} label={style + " example"} style={style} gallery />
+          {selection === index ? <Player sample={samples[index + 4]} label={style + " example"} style={style} gallery /> : (
+            <button className="cp-gallery-poster" type="button" aria-label={`Select ${style}`} onClick={() => setSelection(index)}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- local, sized poster */}
+              <img src={mediaRoot + samples[index + 4].poster} alt="" loading="lazy" width={540} height={960} />
+              <Caption cue={samples[index + 4].cues[0]} style={style} time={samples[index + 4].posterTime} />
+            </button>
+          )}
           <h3>{style}</h3>
         </article>)}
       </Rail>
@@ -247,6 +185,8 @@ function Download() {
 }
 
 function ExportDemo() {
+  const platforms = ["YouTube Shorts", "Instagram Reels", "TikTok"];
+  const [platform, setPlatform] = useState(0);
   const mobilePreview = useRef<HTMLDivElement>(null);
   return <div className="cp-continuous cp-export">
     <div className="cp-shell cp-continuous-grid">
@@ -254,9 +194,10 @@ function ExportDemo() {
         <p>Play the finished Short or download this prepared example with captions baked into the picture.</p>
         <Download />
       </section>
-      <SharedPreview mobile={mobilePreview} poster={exportPoster}><Player sample={samples[8]} label="Finished ceramics Short" baked /></SharedPreview>
+      <SharedPreview mobile={mobilePreview} poster={exportPoster}><Player sample={samples[8]} label="Finished ceramics Short" baked platform={platform} /></SharedPreview>
       <section className="cp-placement" id="platforms"><h2>One export. Three feeds.</h2>
-        <ol><li>YouTube Shorts</li><li>Instagram Reels</li><li>TikTok</li></ol>
+        <p>Choose a placement guide to see where app controls can cover the video.</p>
+        <ol>{platforms.map((name, index) => <li key={name}><button type="button" aria-pressed={platform === index} onClick={() => setPlatform(index)}>{name}</button></li>)}</ol>
         <div ref={mobilePreview} className="cp-mobile-preview cp-preview-slot" style={exportPoster} />
         <Download />
       </section>
@@ -265,7 +206,30 @@ function ExportDemo() {
 }
 
 export function PosterDemos() {
-  return <>
+  const pending = useRef(0);
+  const illuminated = useRef<HTMLElement | null>(null);
+  function clearLight() {
+    cancelAnimationFrame(pending.current);
+    pending.current = 0;
+    illuminated.current?.removeAttribute("data-lit");
+    illuminated.current = null;
+  }
+  useEffect(() => () => cancelAnimationFrame(pending.current), []);
+  return <div className="cp-demos" onPointerLeave={clearLight} onPointerMove={(event) => {
+    if (event.pointerType !== "mouse" || !matchMedia("(prefers-reduced-motion:no-preference)").matches) return;
+    const target = (event.target as HTMLElement).closest<HTMLElement>(".cp-gallery-card, .cp-section, .cp-continuous");
+    if (!target) return;
+    clearLight();
+    const { clientX, clientY } = event;
+    pending.current = requestAnimationFrame(() => {
+      pending.current = 0;
+      const bounds = target.getBoundingClientRect();
+      target.style.setProperty("--section-light-x", `${clientX - bounds.left}px`);
+      target.style.setProperty("--section-light-y", `${clientY - bounds.top}px`);
+      target.dataset.lit = "";
+      illuminated.current = target;
+    });
+  }}>
     <section className="cp-section cp-compare-demo" id="compare">
       <div className="cp-shell cp-split">
         <div><h2>Watch it on mute.</h2>
@@ -275,10 +239,8 @@ export function PosterDemos() {
         <Player sample={samples[1]} label="Street comparison" style="Highlight" compare />
       </div>
     </section>
-    <StyleDemo />
-    <Workflow />
     <CameraDemo />
     <Gallery />
     <ExportDemo />
-  </>;
+  </div>;
 }

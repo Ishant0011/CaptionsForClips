@@ -20,13 +20,13 @@ export function Caption({ cue, style, time, position = 77 }: {
 
 export type Transport = { seek: (time: number) => void; replay: (start: number, end: number) => void };
 
-export function Player({ sample, label, style = "Clean", captions = true, cues = sample.cues, position, hero = false, compare = false, gallery = false, baked = false, guides = false, transport, onSeek }: {
+export function Player({ sample, label, style = "Clean", captions = true, cues = sample.cues, position, hero = false, compare = false, gallery = false, baked = false, guides = false, platform, transport, onSeek }: {
   sample: Sample; label: string; style?: CaptionStyle; captions?: boolean; cues?: Cue[];
   position?: number; hero?: boolean; compare?: boolean; gallery?: boolean; baked?: boolean;
-  guides?: boolean; transport?: Ref<Transport>; onSeek?: (time: number) => void;
+  guides?: boolean; platform?: number; transport?: Ref<Transport>; onSeek?: (time: number) => void;
 }) {
   const main = useRef<HTMLVideoElement>(null);
-  const mirror = useRef<HTMLVideoElement>(null);
+  const mirror = useRef<HTMLCanvasElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const attempted = useRef(false);
   const stopped = useRef<number | null>(null);
@@ -43,13 +43,12 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
     ? cues.find((item) => item.text === sample.initialCaption) ?? cues[0]
     : cues.find((item) => item.start <= time && time < item.end);
 
-  function sync(force = false) {
+  function paintOriginal() {
     const video = main.current;
-    const other = mirror.current;
-    if (!video || !other || !other.getClientRects().length) return;
-    if (force || Math.abs(video.currentTime - other.currentTime) > 0.08) other.currentTime = video.currentTime;
-    if (video.paused) other.pause();
-    else if (other.paused) void other.play().catch(() => undefined);
+    const canvas = mirror.current;
+    if (!video || !canvas?.getClientRects().length || video.readyState < 2) return;
+    canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.dataset.hasFrame = "true";
   }
 
   function activate(video: HTMLVideoElement) {
@@ -68,7 +67,7 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
     main.current.currentTime = value;
     setTime(value);
     setEnded(false);
-    sync(true);
+
   }
 
   function play() {
@@ -83,15 +82,16 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
 
   useEffect(() => {
     const video = main.current;
-    if (!hero || !playing || !video?.requestVideoFrameCallback) return;
+    if (!(hero || compare) || !playing || !video?.requestVideoFrameCallback) return;
     let frameId = 0;
     const updateCaption = (_now: number, media: VideoFrameCallbackMetadata) => {
       setTime(media.mediaTime);
+      if (compare) paintOriginal();
       frameId = video.requestVideoFrameCallback(updateCaption);
     };
     frameId = video.requestVideoFrameCallback(updateCaption);
     return () => video.cancelVideoFrameCallback(frameId);
-  }, [hero, playing]);
+  }, [hero, compare, playing]);
 
   useEffect(() => {
     const video = main.current;
@@ -140,15 +140,15 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
     </div>}
     <div className="cp-video-grid">
       {compare && <div className="cp-original"><span className="cp-frame-label">Original</span><div className="cp-frame">
-        <video ref={mirror} src={source} poster={poster} preload="none" muted playsInline aria-hidden="true" />
+        <canvas ref={mirror} width={360} height={640} aria-hidden="true" style={{ backgroundImage: `url(${poster})` }} />
       </div></div>}
       <div className="cp-main-video">
         {compare && <span className="cp-frame-label">Captioned</span>}
         <div className="cp-frame">
           <video ref={main} src={source} poster={poster} preload="none" muted={muted} playsInline aria-label={label}
-            onPlay={() => { setPlaying(true); setEnded(false); setTime(main.current?.currentTime ?? 0); sync(true); }}
-            onPlaying={() => sync(true)} onWaiting={() => mirror.current?.pause()}
-            onPause={() => { setPlaying(false); sync(true); }}
+            onPlay={() => { setPlaying(true); setEnded(false); setTime(main.current?.currentTime ?? 0); }}
+            onLoadedData={paintOriginal} onSeeked={paintOriginal}
+            onPause={() => { setPlaying(false); }}
             onEnded={() => { stopped.current = null; setEnded(true); }}
             onError={() => setFailed(true)}
             onTimeUpdate={(event) => {
@@ -160,8 +160,9 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
                 video.currentTime = end;
               }
               setTime(video.currentTime);
-              sync();
+              if (!video.requestVideoFrameCallback) paintOriginal();
             }} />
+          {platform !== undefined && <div key={platform} className="cp-platform-guide" data-platform={platform} aria-hidden="true"><i /><i /><i /><b /><b /></div>}
           {guides && <div className="cp-guides" role="img" aria-label="Caption safe area" />}
           {!baked && captions && <div className={compare && !captioned ? "cp-desktop-caption" : undefined}><Caption cue={cue} style={style} time={displayTime} position={position} /></div>}
         </div>
@@ -169,7 +170,7 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
     </div>
     <div className="cp-transport">
       <button type="button" aria-label={failed ? "Retry" : playing ? "Pause" : ended ? "Replay" : "Play"} onClick={() => {
-        if (failed) { setFailed(false); main.current?.load(); mirror.current?.load(); }
+        if (failed) { setFailed(false); main.current?.load(); }
         if (playing) { main.current?.pause(); return; }
         stopped.current = null;
         if (ended) seek(0);
