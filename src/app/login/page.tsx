@@ -1,3 +1,4 @@
+import "@/components/studio-workspace.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -52,8 +53,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   }
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#09090B] text-[#F5F5F3]">
-      <header className="relative z-10 border-b border-[#2B2C31] bg-[#070709]/95 backdrop-blur-md">
+    <div className="workspace-tone relative min-h-screen overflow-x-clip bg-[#101116] text-[#F3F1F7]">
+      <header className="relative z-10 border-b border-[#2E3342] bg-[#101116]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <Link href="/" aria-label="ClipCaptions home">
             <ClipCaptionsLockup markSize={28} />
@@ -61,7 +62,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
           <Link
             href="/"
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#2B2C31] bg-[#141416] px-3.5 py-1.5 text-xs font-semibold text-[#B6B7BE] transition hover:border-[#50515B] hover:text-[#F5F5F3]"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#2E3342] bg-[#191C24] px-3.5 py-1.5 text-xs font-semibold text-[#B6B7BE] transition hover:border-[#50515B] hover:text-[#F3F1F7]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Home</span>
