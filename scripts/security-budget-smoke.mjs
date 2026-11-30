@@ -85,6 +85,41 @@ try {
   await db.exec("reset role");
   assert.ok(await allocation(owner, 13, 23, 33, 10));
 
+  for (const name of ["20261130000300_bounded_ingress.sql", "20261130000400_paid_work_budgets.sql"]) {
+    await db.exec(readFileSync(new URL("../supabase/migrations/" + name, import.meta.url), "utf8"));
+  }
+  const bounded = await allocation(other, 14, 24, 34, 5);
+  const step = async (user, mode, offset, bytes) => (await db.query(
+    "select public.bounded_upload_step($1,$2,$3,$4,$5) as result",
+    [user, bounded.assetId, mode, offset, bytes === null ? null : Buffer.from(bytes).toString("base64")],
+  )).rows[0].result;
+  await db.exec("set role authenticated");
+  await assert.rejects(put(bounded.objectKey), /row-level security/);
+  await db.exec("reset role");
+  assert.equal(await step(owner, "head", 0, null), null);
+  await assert.rejects(step(other, "patch", 0, "123456"), /Invalid chunk length/);
+  const chunks = await Promise.all([
+    step(other, "patch", 0, "12345"),
+    step(other, "patch", 0, "54321"),
+  ]);
+  assert.equal(chunks.filter((chunk) => chunk.conflict).length, 1);
+  assert.equal((await step(other, "head", 0, null)).offset, 5);
+  assert.equal(Buffer.from((await step(other, "read", 0, null)).chunk, "base64").toString(), "12345");
+  await db.exec("update clipcaptions_private.upload_admission set enabled=false");
+  assert.equal(await step(other, "head", 0, null), null);
+  await db.query("update clipcaptions_private.upload_reservations set reserved_at=now()-interval '25 hours' where asset_id=$1", [bounded.assetId]);
+  assert.equal((await db.query("select public.prune_expired_upload_chunks() as count")).rows[0].count, 1);
+  assert.equal((await db.query("select public.prune_expired_upload_chunks() as count")).rows[0].count, 0);
+
+  const paid = async (user, key) => (await db.query("select public.reserve_paid_work('gemini',$1,$2) as result", [user,key])).rows[0].result;
+  assert.equal(await paid(owner,"one"),"paused");
+  await db.exec("update clipcaptions_private.paid_work_limits set enabled=true, account_daily_attempts=1, global_daily_attempts=2 where kind='gemini'");
+  assert.equal(await paid(owner,"one"),"reserved");
+  assert.equal(await paid(owner,"one"),"duplicate");
+  assert.equal(await paid(owner,"two"),"limited");
+  assert.equal(await paid(other,"two"),"reserved");
+  assert.equal(await paid(id(3),"three"),"limited");
+
   console.log("SQL fixture passed: closed gate, owner/path checks, expiry, byte accounting, idempotency, fair claiming, and retry charge.");
 } finally {
   await db.close();

@@ -234,6 +234,16 @@ async function processIngestJob(
       abortController.signal
     );
 
+    if (config.transcriptionAdapter === "deepgram" ||
+        (config.transcriptionAdapter === "auto" && config.deepgramApiKey)) {
+      const reservation = await supabase.rpc("reserve_paid_work", {
+        p_kind: "deepgram", p_user: job.userId, p_key: job.attemptToken,
+      });
+      if (reservation.error || reservation.data !== "reserved") {
+        throw new WorkerError("provider_failure", "Transcription is currently limited.", false);
+      }
+    }
+    if (leaseLost) return;
     const transcript = await transcribeAudio({
       originalFilename: job.originalFilename,
       wavPath,
@@ -365,6 +375,13 @@ async function processExportJob(
   }, heartbeatIntervalMs);
 
   try {
+    const reservation = await supabase.rpc("reserve_paid_work", {
+      p_kind: "export", p_user: job.userId, p_key: job.attemptToken,
+    });
+    if (reservation.error || reservation.data !== "reserved") {
+      throw new RenderError("render_failed", "Export processing is currently limited.", false);
+    }
+    if (leaseLost) return;
     log("info", "Claimed export job", {
       jobId: job.jobId,
       projectId: job.projectId,

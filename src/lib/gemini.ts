@@ -5,12 +5,6 @@ import { GoogleGenAI } from "@google/genai";
 export const GEMINI_CAPTION_MODEL =
   process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
 
-const FALLBACK_CAPTION_MODELS = [
-  "gemini-3.5-flash-lite",
-  "gemini-3.1-flash-lite",
-  "gemini-4-hydrogen",
-] as const;
-
 const GEMINI_REQUEST_TIMEOUT_MS = 18_000;
 
 export type GeminiErrorCode =
@@ -83,7 +77,7 @@ function classifyGeminiError(err: unknown): GeminiServiceError {
   );
 }
 
-async function createInteractionWithFallback(
+async function createReservedInteraction(
   client: GoogleGenAI,
   params: {
     system_instruction: string;
@@ -95,50 +89,18 @@ async function createInteractionWithFallback(
     };
   }
 ): Promise<{ outputText: string | null | undefined; modelUsed: string }> {
-  const candidates = Array.from(
-    new Set<string>([GEMINI_CAPTION_MODEL, ...FALLBACK_CAPTION_MODELS])
-  );
-  let lastErr: GeminiServiceError | null = null;
-
-  for (const model of candidates) {
-    try {
-      const interaction = await Promise.race([
-        client.interactions.create({
-          model,
-          store: false,
-          system_instruction: params.system_instruction,
-          input: params.input,
-          response_format: params.response_format,
-        }),
-        new Promise<never>((_, reject) =>
-          setTimeout(
-            () => reject(new Error("Gemini request timed out")),
-            GEMINI_REQUEST_TIMEOUT_MS
-          )
-        ),
-      ]);
-      return { outputText: interaction.output_text, modelUsed: model };
-    } catch (err) {
-      const classified = classifyGeminiError(err);
-      lastErr = classified;
-      if (
-        classified.code === "model_unavailable" ||
-        classified.code === "timeout"
-      ) {
-        continue;
-      }
-      throw classified;
-    }
+  try {
+    const interaction = await client.interactions.create({
+      model: GEMINI_CAPTION_MODEL,
+      store: false,
+      system_instruction: params.system_instruction,
+      input: params.input,
+      response_format: params.response_format,
+    });
+    return { outputText: interaction.output_text, modelUsed: GEMINI_CAPTION_MODEL };
+  } catch (error) {
+    throw classifyGeminiError(error);
   }
-
-  throw (
-    lastErr ??
-    new GeminiServiceError(
-      "model_unavailable",
-      503,
-      "No Gemini caption model is available right now."
-    )
-  );
 }
 
 function parseTimestampToSeconds(ts: string): number | null {
@@ -215,7 +177,7 @@ function getGeminiClient(): GoogleGenAI {
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not configured on this server.");
   }
-  return new GoogleGenAI({ apiKey });
+  return new GoogleGenAI({ apiKey, httpOptions: { timeout: GEMINI_REQUEST_TIMEOUT_MS, retryOptions: { attempts: 1 } } });
 }
 
 function formatMsTimestamp(ms: number): string {
@@ -313,7 +275,7 @@ export async function runGeminiPolishCaptions(input: {
     required: ["summary", "cues"],
   };
 
-  const { outputText, modelUsed } = await createInteractionWithFallback(client, {
+  const { outputText, modelUsed } = await createReservedInteraction(client, {
     system_instruction: [
       "You are an expert short-form video caption editor for Subtide Studio.",
       "Polish the provided time-synced caption cues for readability, punctuation, capitalization, and spelling.",
@@ -387,7 +349,7 @@ export async function runGeminiTranslateCaptions(input: {
     required: ["summary", "cues"],
   };
 
-  const { outputText, modelUsed } = await createInteractionWithFallback(client, {
+  const { outputText, modelUsed } = await createReservedInteraction(client, {
     system_instruction: [
       "You are a professional subtitle translator for Subtide Studio.",
       `Translate every caption cue naturally into ${targetLanguage} while matching the speaker's tone and pacing for short-form video subtitles.`,
@@ -486,7 +448,7 @@ export async function runGeminiSocialKit(input: {
     required: ["hooks", "description", "hashtags", "chapters"],
   };
 
-  const { outputText, modelUsed } = await createInteractionWithFallback(client, {
+  const { outputText, modelUsed } = await createReservedInteraction(client, {
     system_instruction: [
       "You are a short-form video strategist and copywriter for Subtide Studio.",
       "From the timestamped transcript, generate a high-performing Social Post Kit for Reels, Shorts, TikTok, and YouTube.",

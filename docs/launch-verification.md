@@ -181,3 +181,85 @@ approved retention decision. The earlier Storage gate stays in place.
 Deletion, account suspension, restore reconciliation, reporting, and owner
 policy approvals remain open. Decoder OS containment still depends on a
 confirmed deployment runtime.
+
+## Bounded ingress and paid-work review
+
+The browser now uses a same-origin resumable upload URL and cookie session.
+The new ingress migration denies browser-role INSERT and UPDATE on the private
+media bucket, even when the legacy upload switch is on. The route accepts at
+most one 1 MiB chunk per request, counts actual streamed bytes and verifies
+the expected offset. Under an asset row lock, the service-only database RPC
+rechecks the owner, active reservation, offset and exact expected chunk length.
+A competing write at the old offset receives the committed offset. An
+interruption can resume by querying HEAD on the same allocation. No signed
+Storage or TUS URL is persisted by the browser client.
+
+The chunks are private Postgres rows with no ordinary-role access. Finalization
+requires all bytes and uses a create-only streaming write to the existing private
+Storage bucket, then checks the stored size and uses the existing finalize RPC.
+A completed transition removes the chunk rows. The expired-chunk RPC is an
+operator-run bounded batch. It prunes staged database bytes only. Storage API
+cleanup of abandoned published objects, cancel/release, and a durable
+publication lease or reconciliation job are still needed. An expired transfer
+cannot append chunks, but a service-role publication already in flight can
+still leave an object. Simultaneous publication attempts and aggregate ingress
+request memory need staging tests and limits. This design adds Postgres
+write-ahead-log and backup load that must be measured before launch.
+
+The web switch and database switch both start closed. The DB switch is read on
+each chunk RPC, so a later request can be refused without a web restart after
+the DB setting changes. A PATCH already past the DB check can commit its
+bounded chunk. The stream checks the switch on each chunk read. A finalization
+already past its last read is not recalled. These are source boundaries.
+Measure actual propagation, stream cancellation, and retained bytes in staging.
+
+The paid-work migration adds independent default-disabled controls for Gemini,
+Deepgram, and export rendering. The service-only RPC serializes reservations
+by work kind. It charges each admitted call or render attempt up front against
+rolling daily account and global counts, including uncertain outcomes. Gemini
+suppresses identical validated payloads in the same two-minute bucket and uses
+one configured model with SDK retries disabled. Deepgram uses one request per
+admitted ingest attempt. Worker keys use the existing attempt UUID. A denied
+worker attempt fails with a limited-work error and does not automatically
+retry. The 180-second ingest budget still bounds admitted clip-duration
+allowances, not provider billing or wall time. Exports retain existing render
+timeouts, bounded output and thread configuration. Separate aggregate CPU,
+memory and concurrency isolation are still launch prerequisites. Pending
+queued exports are allowed to exist while render admission is paused.
+
+Local embedded Postgres applies the four migrations to synthetic schema/roles.
+It covers direct-write denial at the database policy, oversize chunks, stale
+offset replay, byte integrity on readback, default paid pause, up-front charge,
+duplicate denial, small per-account/global cutoff, and repeated expired cleanup.
+A shared database connection is used and does not prove independent-session
+races. No live Supabase Storage/TUS, CDN, provider key revocation, or decoder OS
+tests were performed. Test app HEAD/PATCH and Storage direct paths using two
+disposable accounts, then test the service-role streaming publication against
+the configured Storage service before enabling either upload gate.
+
+### Rollback order
+
+Keep both upload gates and all paid rows disabled. Drain workers and reconcile
+in-flight database chunks and published Storage objects. Revert the callers
+before dropping the paid admission RPC or bounded ingress RPCs. Keep an
+independent infrastructure upload block when removing direct-write denials.
+Remove the finalized-chunk cleanup trigger before its helper, and archive or
+remove private chunks and ledgers according to an approved retention plan.
+Apply migrations only in explicitly authorized staging first.
+
+### Owner dashboard checklist
+
+| Dashboard | Setting and reason | Verification |
+| --- | --- | --- |
+| Supabase | Require admin MFA, confirm Auth redirects, SMTP and abuse controls, private bucket and allowed types/size, restricted API schemas, service key inventory | Use disposable Auth and Storage sessions for two-account access, resume, direct denial and signed link/cache checks. Review Security Advisor and verify leaked-key rotation separately from user sessions. |
+| GitHub | Protect the default branch and enable available secret scanning and push protection | Confirm required review and checks on a test branch, and confirm fork PR jobs have no deployment credentials. |
+| Hosting and worker platform | Restrict preview access, separate staging and production secret stores, set request/memory/disk/process limits and decoder network/filesystem isolation | Check alternate hostnames and preview credential defaults. Measure upload buffering and prove the decoder cannot read other jobs or reach the network on the intended runtime. |
+| Deepgram and Google AI | Confirm region, retention, scopes, budget alerts and any enforceable provider cap | Inspect staging request logs for Deepgram opt-out, exercise an app cutoff with small allowances and revoke a disposable provider key in its vendor console. Measure rejection and in-flight behavior. Treat alerts as notifications until a hard cap is demonstrated. |
+| Owner and legal reviewers | Approve retention, disclosure, Terms acceptance, eligibility, and monitored copyright, abuse and security contacts | Review internal drafts and signed-off retention schedules before publication. Deletion, suspension, restore reconciliation, abuse/security reporting and alert delivery remain open. |
+
+Runtime secrets include the server and worker Supabase service-role key, the
+worker Deepgram key, and the web Gemini key. The service-role key can bypass
+RLS. None of these should appear in browser or preview configuration. Rotate
+them through the corresponding dashboard and redeploy consumers after staging
+verification. The source-level subprocess allowlist excludes these names.
+No production secret values or provider credentials were loaded for this pass.
