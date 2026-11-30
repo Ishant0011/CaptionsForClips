@@ -254,3 +254,20 @@
 @media(prefers-reduced-motion:reduce),(pointer:coarse){
   .cp-light-layer,.cp-glass-layer{translate:none}
 }
+
+.cp-caption-mark{display:block;flex:none;width:25px;height:25px;overflow:visible}
+.cp-mark-corners,.cp-mark-wave,.cp-mark-lines{fill:none;stroke-linecap:round;stroke-width:2}
+.cp-mark-corners,.cp-mark-wave{stroke:var(--coral)}
+.cp-mark-lines{stroke:var(--ink);transform-origin:9px 16px}
+.cp-mark-wave{opacity:0;transform-origin:center}
+.cp-mark-chip{fill:var(--coral);transform-origin:17px 19px}
+.cp-mark-chip path{stroke:#2b1410;stroke-width:1.3;stroke-linecap:round}
+@media(prefers-reduced-motion:no-preference){
+  .cp-caption-mark[data-intro] .cp-mark-wave{animation:cp-mark-wave 1.8s ease both}
+  .cp-caption-mark[data-intro] .cp-mark-lines{animation:cp-mark-lines 1.8s ease both}
+  .cp-caption-mark[data-intro] .cp-mark-chip{animation:cp-mark-chip 1.8s ease both}
+}
+@keyframes cp-mark-wave{0%,48%,100%{opacity:0;scale:1 .45}15%,32%{opacity:1;scale:1 1}23%{scale:1 .65}}
+@keyframes cp-mark-lines{0%,37%{opacity:0;scale:.15 1}56%,100%{opacity:1;scale:1 1}}
+@keyframes cp-mark-chip{0%,58%{opacity:0;scale:.45}72%{opacity:1;scale:1.14}84%,100%{opacity:1;scale:1}}
+@media(max-width:350px){.cp-header .cp-caption-mark{width:20px;height:20px}}

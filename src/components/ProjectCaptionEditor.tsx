@@ -1545,6 +1545,8 @@ export function ProjectCaptionEditor({
 
   const isActivelyFollowing = followEnabled && !followSuspended;
 
+  const previewAspectRatio = mediaKind === "video" && videoDims ? videoDims.w / videoDims.h : 9 / 16;
+
   // Fit actual media cleanly between top bar and transport on desktop; compact & reachable on phone
   const stageSizeClasses = useMemo(() => {
     if (viewMode === "timeline") {
@@ -1997,7 +1999,7 @@ export function ProjectCaptionEditor({
                 data-orientation={isLandscapeVideo ? "landscape" : "portrait"}
                 data-mobile-expanded={previewExpanded ? "true" : "false"}
                 data-captions-visible={showCaptionsOverlay ? "true" : "false"}
-                className={`studio-stage-container relative overflow-hidden rounded-[1.15rem] border border-white/12 bg-page shadow-[0_22px_56px_rgba(0,0,0,0.55)] transition-[width,max-width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${stageSizeClasses}`}
+                className={`studio-video-stage relative overflow-hidden rounded-[1.15rem] border border-white/12 bg-page shadow-[0_22px_56px_rgba(0,0,0,0.55)] transition-[width,max-width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${stageSizeClasses}`}
               >
                 {mediaKind === "video" ? (
                   <video
@@ -2089,31 +2091,37 @@ export function ProjectCaptionEditor({
                   </div>
                 )}
 
-                {showSafeArea && (
-                  <div
-                    aria-hidden="true"
-                    data-testid="editor-safe-area-guide"
-                    className="pointer-events-none absolute inset-0 z-10"
-                  >
-                    <div className="absolute inset-x-0 top-0 h-[12%] border-b border-dashed border-accent/65 bg-accent/10" />
-                    {!isLandscapeVideo && (
-                      <div className="absolute bottom-0 right-0 top-[12%] w-[16%] border-l border-dashed border-accent/65 bg-accent/10" />
-                    )}
-                    <div className="absolute inset-x-0 bottom-0 h-[18%] border-t border-dashed border-accent/65 bg-accent/10" />
-                  </div>
-                )}
+                <div
+                  className="studio-caption-frame"
+                  style={{ "--studio-media-ratio": previewAspectRatio } as React.CSSProperties}
+                >
+                  {showSafeArea && (
+                    <div
+                      aria-hidden="true"
+                      data-testid="editor-safe-area-guide"
+                      className="pointer-events-none absolute inset-0 z-10"
+                    >
+                      <div className="absolute inset-x-0 top-0 h-[12%] border-b border-dashed border-accent/65 bg-accent/10" />
+                      {!isLandscapeVideo && (
+                        <div className="absolute bottom-0 right-0 top-[12%] w-[16%] border-l border-dashed border-accent/65 bg-accent/10" />
+                      )}
+                      <div className="absolute inset-x-0 bottom-0 h-[18%] border-t border-dashed border-accent/65 bg-accent/10" />
+                    </div>
+                  )}
 
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-page/85 via-page/30 to-transparent" />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-page/85 via-page/30 to-transparent" />
 
-                {showCaptionsOverlay &&
-                  (mediaKind === "audio" || isMediaReady || Boolean(posterUrl)) && (
-                  <EditorCaptionOverlay
-                    activeCue={activeCue}
-                    activeWord={activeWord}
-                    style={style}
-                    currentTimeMs={currentTimeMs}
-                  />
-                )}
+                  {showCaptionsOverlay &&
+                    (mediaKind === "audio" || isMediaReady || Boolean(posterUrl)) && (
+                    <EditorCaptionOverlay
+                      activeCue={activeCue}
+                      activeWord={activeWord}
+                      style={style}
+                      currentTimeMs={currentTimeMs}
+                    />
+                  )}
+
+                </div>
 
                 {!isPlaying && viewMode === "editor" && (
                   <div

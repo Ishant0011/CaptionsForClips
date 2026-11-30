@@ -35,3 +35,14 @@
   }
   .studio-workspace [data-appearance-collapsed="true"] :is([data-testid="desktop-task-tabs"],[data-testid="panel-style"],[data-testid="panel-timing"]) { display: none }
 }
+
+.studio-video-stage { container-type: size }
+.studio-caption-frame {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100%, calc(100cqh * var(--studio-media-ratio)));
+  height: min(100%, calc(100cqw / var(--studio-media-ratio)));
+  container-type: size;
+  pointer-events: none;
+}

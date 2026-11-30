@@ -83,6 +83,18 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
 
   useEffect(() => {
     const video = main.current;
+    if (!hero || !playing || !video?.requestVideoFrameCallback) return;
+    let frameId = 0;
+    const updateCaption = (_now: number, media: VideoFrameCallbackMetadata) => {
+      setTime(media.mediaTime);
+      frameId = video.requestVideoFrameCallback(updateCaption);
+    };
+    frameId = video.requestVideoFrameCallback(updateCaption);
+    return () => video.cancelVideoFrameCallback(frameId);
+  }, [hero, playing]);
+
+  useEffect(() => {
+    const video = main.current;
     const target = frame.current;
     if (!video || !target) return;
     const observer = new IntersectionObserver(([entry]) => {

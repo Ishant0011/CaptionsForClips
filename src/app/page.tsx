@@ -24,6 +24,20 @@ const faq = [
   ["privacy", "How is my footage handled?", "Uploads and rendered exports use private storage. The app checks project ownership before issuing short-lived media links. The homepage demos use prepared samples."],
 ] as const;
 
+function CaptionMark({ animate = false }: { animate?: boolean }) {
+  return (
+    <svg className="cp-caption-mark" data-intro={animate || undefined} viewBox="0 0 32 32" width="25" height="25" aria-hidden="true">
+      <path className="cp-mark-corners" d="M4 10V6a2 2 0 0 1 2-2h4m12 0h4a2 2 0 0 1 2 2v4m0 12v4a2 2 0 0 1-2 2h-4m-12 0H6a2 2 0 0 1-2-2v-4" />
+      <path className="cp-mark-wave" d="M9 14v4m3-7v10m4-12v14m4-12v10m3-7v4" />
+      <path className="cp-mark-lines" d="M9 12h14M9 19h5" />
+      <g className="cp-mark-chip">
+        <rect x="17" y="16.5" width="8" height="5.5" rx="1.2" />
+        <path d="M19 19.25h4" />
+      </g>
+    </svg>
+  );
+}
+
 export default async function HomePage() {
   const user = await getVerifiedUser();
   const website = { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: getPublicOrigin(), description: SITE_DESCRIPTION };
@@ -33,7 +47,7 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(website).replace(/</g, "\\u003c") }} />
       <header className="cp-header">
         <nav className="cp-shell" aria-label="Main navigation">
-          <Link className="cp-brand" href="/" prefetch={false}><span aria-hidden="true">≋</span> ClipCaptions</Link>
+          <Link className="cp-brand" href="/" prefetch={false}><CaptionMark animate />ClipCaptions</Link>
           <div className="cp-nav">
             <a href="#how-it-works">How it works</a>
             {user ? <><a className="cp-nav-action" href="/projects">Projects</a>{user.email && <AccountMenu userEmail={user.email} compactMobile />}</> : <a className="cp-nav-action" href="/login?mode=signin">Sign in</a>}
@@ -65,7 +79,7 @@ export default async function HomePage() {
         </section>
       </main>
       <footer className="cp-footer cp-shell">
-        <Link className="cp-brand" href="/" prefetch={false}><span aria-hidden="true">≋</span> ClipCaptions</Link>
+        <Link className="cp-brand" href="/" prefetch={false}><CaptionMark />ClipCaptions</Link>
         <nav aria-label="Footer navigation">
           <a href="/upload">Upload</a><a href="/studio">Sample Studio</a>
           {user && <a href="/projects">Projects</a>}

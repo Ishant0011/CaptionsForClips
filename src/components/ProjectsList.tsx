@@ -335,6 +335,52 @@ function getProjectState(project: ProjectWithMedia): ProjectStateInfo {
   };
 }
 
+function ProjectPoster({ src, compact = false, onError }: {
+  src?: string | null;
+  compact?: boolean;
+  onError?: () => void;
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [state, setState] = useState<"waiting" | "ready" | "unavailable">(src ? "waiting" : "unavailable");
+
+  useEffect(() => {
+    if (state !== "waiting") return;
+    const checkFrame = () => {
+      if ((videoRef.current?.readyState ?? 0) >= HTMLMediaElement.HAVE_CURRENT_DATA) setState("ready");
+    };
+    checkFrame();
+    const interval = window.setInterval(checkFrame, 200);
+    const timer = window.setTimeout(() => setState((value) => value === "waiting" ? "unavailable" : value), 6000);
+    return () => { window.clearInterval(interval); window.clearTimeout(timer); };
+  }, [state]);
+
+  return <>
+    {state !== "ready" && <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#170F0D] text-[#BE9F90]">
+      <Film aria-hidden="true" className={compact ? "h-4 w-4" : "h-7 w-7"} />
+      <span className={compact ? "sr-only" : "text-xs"}>{state === "waiting" ? "Loading preview…" : "Preview unavailable"}</span>
+    </div>}
+    {src && state !== "unavailable" && <video
+      ref={videoRef}
+      src={src}
+      muted
+      playsInline
+      preload="metadata"
+      aria-hidden="true"
+      onLoadedMetadata={(event) => {
+        const video = event.currentTarget;
+        if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) setState("ready");
+        else video.currentTime = Math.min(.1, Number.isFinite(video.duration) ? video.duration / 2 : .1);
+      }}
+      onLoadedData={() => setState("ready")}
+      onSeeked={(event) => {
+        if (event.currentTarget.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) setState("ready");
+      }}
+      onError={() => { setState("unavailable"); onError?.(); }}
+      className={`h-full w-full object-cover object-[50%_20%] ${state === "ready" ? "" : "opacity-0"}`}
+    />}
+  </>;
+}
+
 export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
   const router = useRouter();
   const [projects, setProjects] = useState<ProjectWithMedia[]>(initialProjects);
@@ -373,10 +419,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
   const [failedThumbIds, setFailedThumbIds] = useState<Record<string, boolean>>(
     {}
   );
-  const [loadedThumbIds, setLoadedThumbIds] = useState<Record<string, boolean>>(
-    {}
-  );
-  const [newlyReadyIds, setNewlyReadyIds] = useState<Record<string, boolean>>(
+ const [newlyReadyIds, setNewlyReadyIds] = useState<Record<string, boolean>>(
     {}
   );
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -1515,47 +1558,12 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                         Audio clip
                       </span>
                     </div>
-                  ) : project.thumbnail_url && !failedThumbIds[project.id] ? (
-                    <>
-                      {!loadedThumbIds[project.id] && (
-                        <div
-                          aria-hidden="true"
-                          className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[#170F0D]"
-                        >
-                          <Film className="h-6 w-6 text-[#765B51]" />
-                          <span className="text-[11px] text-[#BE9F90]">
-                            Loading preview...
-                          </span>
-                        </div>
-                      )}
-                      <video
-                        src={`${project.thumbnail_url}#t=0.1`}
-                        muted
-                        playsInline
-                        preload="metadata"
-                        onLoadedData={() =>
-                          setLoadedThumbIds((p) =>
-                            p[project.id] ? p : { ...p, [project.id]: true }
-                          )
-                        }
-                        onError={() =>
-                          setFailedThumbIds((p) => ({
-                            ...p,
-                            [project.id]: true,
-                          }))
-                        }
-                        className={`h-full w-full object-cover object-[50%_20%] transition-opacity duration-200 motion-reduce:transition-none ${
-                          loadedThumbIds[project.id] ? "opacity-100" : "opacity-0"
-                        }`}
-                      />
-                    </>
                   ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#170F0D]">
-                      <Film className="h-7 w-7 text-[#765B51]" />
-                      <span className="text-xs text-[#BE9F90]">
-                        {failedThumbIds[project.id] ? "Preview expired or unavailable" : "No preview available"}
-                      </span>
-                    </div>
+                    <ProjectPoster
+                      key={project.thumbnail_url}
+                      src={failedThumbIds[project.id] ? null : project.thumbnail_url}
+                      onError={() => setFailedThumbIds((previous) => ({ ...previous, [project.id]: true }))}
+                    />
                   )}
 
                   {/* Top-left Status Badge */}
@@ -1813,7 +1821,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                   </div>
 
                   {/* Single Clear Primary Next Action */}
-                  <div className="mt-4 pt-3 border-t border-[#49352F]">
+                  {(state.editable || state.canStartOrRetry) && <div className="mt-4 pt-3 border-t border-[#49352F]">
                     {state.editable ? (
                       <button
                         type="button"
@@ -1848,15 +1856,8 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                           {isStarting ? "Starting..." : state.actionLabel}
                         </span>
                       </button>
-                    ) : (
-                      <div className="flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-[#49352F] bg-[#170F0D] px-4 py-2 text-xs font-medium text-[#BE9F90]">
-                        {state.kind === "processing" && (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FBBF24]" />
-                        )}
-                        <span>{state.label}</span>
-                      </div>
-                    )}
-                  </div>
+                    ) : null}
+                  </div>}
                 </div>
               </article>
             );
@@ -1920,24 +1921,13 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                       <div className="flex h-full w-full items-center justify-center">
                         <AudioLines className="h-4 w-4 text-[#FF876E]" />
                       </div>
-                    ) : project.thumbnail_url && !failedThumbIds[project.id] ? (
-                      <video
-                        src={project.thumbnail_url}
-                        muted
-                        playsInline
-                        preload="metadata"
-                        onError={() =>
-                          setFailedThumbIds((p) => ({
-                            ...p,
-                            [project.id]: true,
-                          }))
-                        }
-                        className="h-full w-full object-cover object-[50%_20%]"
-                      />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center">
-                        <Film className="h-4 w-4 text-[#765B51]" />
-                      </div>
+                      <ProjectPoster
+                        key={project.thumbnail_url}
+                        src={failedThumbIds[project.id] ? null : project.thumbnail_url}
+                        compact
+                        onError={() => setFailedThumbIds((previous) => ({ ...previous, [project.id]: true }))}
+                      />
                     )}
                   </div>
 
