@@ -2,6 +2,78 @@
 
 Run these checks on a dedicated staging deployment with disposable media and two ordinary accounts. Keep production upload access and migrations unchanged during review.
 
+## ClipCaptions Staging results
+
+The operator applied the 16 migrations from `security/public-launch` at
+`a2e5b4f` to ClipCaptions Staging (`bomxxiahhqbpfqptnbsp`). The staging
+SQL Editor returned `migration_count = 16`, `latest_migration = 20261130000600`,
+`stored_gate_closed = true`, and `effective_gate_closed = true`.
+The migration source declares `enabled default false`. The deployed column
+default was not included in the SQL Editor results.
+
+The checks below used the configured HTTPS origin for that exact Supabase
+project, two disposable Auth accounts, and synthetic 24-byte pending
+allocations. Local configuration had uploads disabled and the worker pause
+flag set. These checks reached hosted Supabase. The deployed web gate and
+worker runtime state were not independently verified.
+
+| Check | Staging result |
+| --- | --- |
+| Anonymous access to synthetic project and asset rows | Passed. PostgREST rejected both reads with HTTP 401 and SQLSTATE `42501`. |
+| Two-account isolation | Passed for PostgREST reads in both directions. Each authenticated account could see its own project and asset and could not see the other account's rows. |
+| Closed database admission | Passed. The service-side bounded-upload HEAD RPC returned `null` for both valid owner allocations. |
+| Direct write to the private media bucket | Passed. The anonymous client and the signed-in allocation owner both received HTTP 403 for the synthetic write. |
+| Direct-delete diagnostics | Direct deletes of the two synthetic projects returned a foreign-key violation (`23503`), and Auth deletion returned HTTP 500. The publication migration defines a non-cascading foreign key from publication rows to assets. The supported cleanup removes those publication rows before deleting projects. |
+
+### Authenticated deletion and closure follow-up
+
+The loopback-only app used the verified staging Auth and database. No new
+fixtures were created. The anonymous deletion request returned `401`, an
+incorrect confirmation returned `400`, and the other account's attempt to
+delete the first account's project returned `404`.
+
+| Flow | Result |
+| --- | --- |
+| Delete project | The owner session submitted an authenticated API request with `DELETE PROJECT`. The request returned `202`, status returned `200` with a pending job, and a repeated POST returned the same job. The existing owner session could no longer read its project or media row. |
+| Delete account | The second account signed in with a fresh password session and submitted an authenticated API request with `DELETE ACCOUNT`. The request returned `202`, status returned `200` with a pending job, and a repeated POST returned the same job. The existing session could no longer read its project or media row. |
+| Cleanup and remaining fixtures | Both jobs remain pending. Two disposable Auth accounts, two projects, and their pending asset records remain. The project deletion is scoped to the first project and leaves its Auth account by design. No cleanup or direct-delete retry was run. |
+| Effective database admission | Rechecked before tombstoning. The hosted bounded-upload HEAD RPC returned `null` for both pending owner allocations. |
+| App upload routes | The loopback app returned private, non-cacheable `503` responses for upload init and completion POSTs and chunk HEAD and PATCH. |
+| Hosted rollout | The only configured app URL was localhost. Hosted app deployment and route responses, the staging worker's runtime state, and drain of staging publishers and workers remain unverified. Local worker pause was configured. |
+
+The operator cleanup component is the one-shot worker command
+`node worker/dist/index.js --cleanup-deletion=<reference>`. It runs before
+the queue pause check and can complete with the normal worker paused. First
+confirm the hosted web gate is closed, all staging worker replicas are
+paused or stopped, and active publishers and workers have drained. Then set
+`CLIPCAPTIONS_PUBLICATION_DRAIN_CONFIRMED=true` for that one-shot process
+and use the private references from authenticated deletion status. Verify
+`completed` for both jobs, project and asset absence, and Auth absence for
+the account deletion. If complete teardown of the first disposable account
+is needed, submit its own authenticated account-deletion request after
+verifying project-only deletion.
+
+The deployed column default still needs a staging SQL Editor or verified
+database connection. The staging API credentials used here do not expose
+the private catalog setting. Run this read-only query in the SQL Editor for
+`bomxxiahhqbpfqptnbsp`:
+
+```sql
+select
+  exists (
+    select 1 from information_schema.columns
+    where table_schema = 'clipcaptions_private'
+      and table_name = 'upload_admission'
+      and column_name = 'enabled'
+      and column_default = 'false'
+  ) as defaults_closed,
+  clipcaptions_private.upload_admission_open() is false as effective_gate_closed;
+```
+
+No gate settings were changed. See the
+[staging upload and rendering plan](staging-gate-test-plan.md) for tests
+that require separate approval.
+
 ## Existing control paths to verify
 
 - Session verification uses Supabase Auth. Project, revision, export and media access should be tested with both accounts and an expired session.
