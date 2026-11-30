@@ -1,0 +1,180 @@
+"use client";
+
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type Ref } from "react";
+import { Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { finishedFile, mediaRoot, styleClass, type Sample, type Cue, type CaptionStyle } from "./media";
+
+let audible: HTMLVideoElement | undefined;
+let galleryPlaying: HTMLVideoElement | undefined;
+
+export function Caption({ cue, style, time, position = 77 }: {
+  cue?: Cue; style: CaptionStyle; time: number; position?: number;
+}) {
+  if (!cue) return null;
+  return <span aria-hidden="true" className={styleClass(style)} style={{ "--caption-y": `${position}%` } as CSSProperties}>
+    <span key={cue.id}>{cue.words.map((word, index) => (
+      <Fragment key={index}><span data-active={time >= word.start && time < word.end || undefined}>{word.text}</span>{index < cue.words.length - 1 ? " " : ""}</Fragment>
+    ))}</span>
+  </span>;
+}
+
+export type Transport = { seek: (time: number) => void; replay: (start: number, end: number) => void };
+
+export function Player({ sample, label, style = "Clean", captions = true, cues = sample.cues, position, hero = false, compare = false, gallery = false, baked = false, guides = false, transport, onSeek }: {
+  sample: Sample; label: string; style?: CaptionStyle; captions?: boolean; cues?: Cue[];
+  position?: number; hero?: boolean; compare?: boolean; gallery?: boolean; baked?: boolean;
+  guides?: boolean; transport?: Ref<Transport>; onSeek?: (time: number) => void;
+}) {
+  const main = useRef<HTMLVideoElement>(null);
+  const mirror = useRef<HTMLVideoElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const attempted = useRef(false);
+  const stopped = useRef<number | null>(null);
+  const [time, setTime] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const [ended, setEnded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [captioned, setCaptioned] = useState(true);
+  const source = mediaRoot + (baked ? finishedFile : sample.filename);
+  const poster = mediaRoot + sample.poster;
+  const displayTime = time ?? sample.posterTime;
+  const cue = time === null
+    ? cues.find((item) => item.text === sample.initialCaption) ?? cues[0]
+    : cues.find((item) => item.start <= time && time < item.end);
+
+  function sync(force = false) {
+    const video = main.current;
+    const other = mirror.current;
+    if (!video || !other || !other.getClientRects().length) return;
+    if (force || Math.abs(video.currentTime - other.currentTime) > 0.08) other.currentTime = video.currentTime;
+    if (video.paused) other.pause();
+    else if (other.paused) void other.play().catch(() => undefined);
+  }
+
+  function activate(video: HTMLVideoElement) {
+    if (!video.muted) {
+      if (audible !== video) audible?.pause();
+      audible = video;
+    }
+    if (gallery) {
+      if (galleryPlaying !== video) galleryPlaying?.pause();
+      galleryPlaying = video;
+    }
+  }
+
+  function seek(value: number) {
+    if (!main.current) return;
+    main.current.currentTime = value;
+    setTime(value);
+    setEnded(false);
+    sync(true);
+  }
+
+  function play() {
+    const video = main.current;
+    if (!video) return;
+    attempted.current = true;
+    activate(video);
+    void video.play().catch((error: DOMException) => {
+      if (error.name === "NotSupportedError" || video.error) setFailed(true);
+    });
+  }
+
+  useEffect(() => {
+    const video = main.current;
+    const target = frame.current;
+    if (!video || !target) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+      if (!entry.isIntersecting) video.pause();
+      if (hero && entry.intersectionRatio >= 0.55 && !attempted.current) {
+        attempted.current = true;
+        if (!saveData && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          video.muted = true;
+          void video.play().catch(() => undefined);
+        }
+      }
+    }, { threshold: [0, 0.55] });
+    observer.observe(target);
+    const pauseHidden = () => { if (document.hidden) video.pause(); };
+    document.addEventListener("visibilitychange", pauseHidden);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", pauseHidden);
+      if (audible === video) audible = undefined;
+      if (galleryPlaying === video) galleryPlaying = undefined;
+    };
+  }, [hero]);
+
+  useEffect(() => {
+    if (!transport) return;
+    const api = {
+      seek(value: number) { stopped.current = null; seek(value); },
+      replay(start: number, end: number) { seek(start); stopped.current = end; play(); },
+    };
+    if (typeof transport === "function") {
+      transport(api);
+      return () => { transport(null); };
+    }
+    transport.current = api;
+    return () => { transport.current = null; };
+  });
+
+  return <div ref={frame} className={`cp-player${compare ? " cp-compare-player" : ""}`} aria-label={label}>
+    {compare && <div className="cp-mobile-toggle" aria-label="Comparison view">
+      <button type="button" aria-pressed={!captioned} onClick={() => setCaptioned(false)}>Original</button>
+      <button type="button" aria-pressed={captioned} onClick={() => setCaptioned(true)}>Captioned</button>
+    </div>}
+    <div className="cp-video-grid">
+      {compare && <div className="cp-original"><span className="cp-frame-label">Original</span><div className="cp-frame">
+        <video ref={mirror} src={source} poster={poster} preload="none" muted playsInline aria-hidden="true" />
+      </div></div>}
+      <div className="cp-main-video">
+        {compare && <span className="cp-frame-label">Captioned</span>}
+        <div className="cp-frame">
+          <video ref={main} src={source} poster={poster} preload="none" muted={muted} playsInline aria-label={label}
+            onPlay={() => { setPlaying(true); setEnded(false); setTime(main.current?.currentTime ?? 0); sync(true); }}
+            onPlaying={() => sync(true)} onWaiting={() => mirror.current?.pause()}
+            onPause={() => { setPlaying(false); sync(true); }}
+            onEnded={() => { stopped.current = null; setEnded(true); }}
+            onError={() => setFailed(true)}
+            onTimeUpdate={(event) => {
+              const video = event.currentTarget;
+              if (stopped.current !== null && video.currentTime >= stopped.current) {
+                const end = stopped.current;
+                stopped.current = null;
+                video.pause();
+                video.currentTime = end;
+              }
+              setTime(video.currentTime);
+              sync();
+            }} />
+          {guides && <div className="cp-guides" role="img" aria-label="Caption safe area" />}
+          {!baked && captions && <div className={compare && !captioned ? "cp-desktop-caption" : undefined}><Caption cue={cue} style={style} time={displayTime} position={position} /></div>}
+        </div>
+      </div>
+    </div>
+    <div className="cp-transport">
+      <button type="button" aria-label={failed ? "Retry" : playing ? "Pause" : ended ? "Replay" : "Play"} onClick={() => {
+        if (failed) { setFailed(false); main.current?.load(); mirror.current?.load(); }
+        if (playing) { main.current?.pause(); return; }
+        stopped.current = null;
+        if (ended) seek(0);
+        play();
+      }}>{playing ? <Pause /> : ended || failed ? <RotateCcw /> : <Play />}</button>
+      <input type="range" aria-label={`Seek ${label}`} min="0" max={sample.seconds} step="0.01" value={time ?? 0}
+        onChange={(event) => { attempted.current = true; stopped.current = null; seek(event.currentTarget.valueAsNumber); onSeek?.(event.currentTarget.valueAsNumber); }} />
+      <button type="button" aria-label={muted ? "Unmute" : "Mute"} onClick={() => {
+        const video = main.current;
+        if (!video) return;
+        attempted.current = true;
+        video.muted = !muted;
+        if (playing) activate(video);
+        setMuted(!muted);
+      }}>{muted ? <VolumeX /> : <Volume2 />}</button>
+    </div>
+    {failed && <p role="status">Playback unavailable. Use Retry to load the clip again.</p>}
+    <details className="cp-transcript"><summary>Transcript</summary><p>{cues.map((item) => item.text).join(" ")}</p></details>
+  </div>;
+}
