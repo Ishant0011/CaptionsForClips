@@ -432,3 +432,135 @@ SECURITY_REPORT_EMAIL or ABUSE_REPORT_EMAIL is valid. Copyright uses the
 existing approved contact gate. The operator still needs monitored restricted
 inboxes, escalation and appeal workflows, and a security.txt contact and expiry.
 Public wording and launch settings remain pending owner approval.
+
+## Worker image and runtime acceptance
+
+### Source review
+
+Starting point was `5c33b5e278de94de916f69f32cbfa0b9af90910f` on
+`security/public-launch`. The documented deployment artifact is the Linux
+Docker worker. The provider, architecture and runtime policy for the intended
+host were unavailable. The image keeps Debian Bookworm and uses the official
+Node.js 24.22.3 LTS image. CI uses the same Node release and pnpm 10.11.0.
+Separate frozen, script-disabled pnpm installs build the worker and supply the
+runtime dependency tree. Bundled Windows media binaries and TypeScript stay
+outside the final image. The production resolver runs version preflights for
+`/usr/bin/ffmpeg` and `/usr/bin/ffprobe` before creating the worker client.
+The render preflight checks the actual libass complex-shaper log.
+
+Node 20 is EOL. The selected Node 24 release includes the November 2026
+security fixes. Debian Bookworm lists FFmpeg `7:5.1.9-0+deb12u1` at review
+time, with unresolved issues including CVE-2026-137911. Review Debian's
+fixed/open status for the exact package revision and architecture, including
+distribution patches and native shaping dependencies, before approving the
+artifact. The tracker lists the libass security revision
+`1:0.17.1-1+deb12u1` and open Bookworm HarfBuzz issues including
+CVE-2026-22693. [Node release schedule](https://nodejs.org/en/about/previous-releases)
+· [Node security release](https://nodejs.org/en/blog/release/v24.22.3)
+· [FFmpeg advisories](https://ffmpeg.org/security.html)
+· [Debian FFmpeg tracker](https://security-tracker.debian.org/tracker/source-package/ffmpeg)
+· [Debian libass tracker](https://security-tracker.debian.org/tracker/source-package/libass)
+· [Debian HarfBuzz tracker](https://security-tracker.debian.org/tracker/source-package/harfbuzz)
+· [Debian FriBidi tracker](https://security-tracker.debian.org/tracker/source-package/fribidi)
+
+The coordinator downloads media and writes it into per-job scratch directories, then starts the
+native tools with an allowlisted environment and local media protocols. The
+coordinator and tools share the same OS identity and filesystem, and the
+coordinator needs network access. Per-process timeouts, output limits and
+thread settings constrain individual operations. The export admission RPC
+serializes reservations by work kind and counts rolling attempts globally
+and per account. Each worker awaits its current job before claiming again.
+These controls leave cross-worker active concurrency, aggregate resources,
+filesystem visibility and OS-level decoder egress as launch blockers.
+
+### Local checks
+
+Windows used Node.js 26.13.1 and installed dependencies. Web lint, typecheck
+and build with placeholder public configuration passed. Worker typecheck,
+build and synthetic media/provider smoke passed. The English and Hindi
+render smoke checked readable fonts, the active FriBidi/HarfBuzz shaper,
+Devanagari clusters in ASS, and visible captions on synthetic exports.
+The local binaries reported FFmpeg 6.1.1 from Gyan and FFprobe 4.0.2.
+The production resolver rejected an absent approved binary and a PATH-based
+override on Windows. The local checks used npm to run the package scripts
+because pnpm was unavailable on PATH. The secret scan passed with zero findings.
+The embedded-Postgres fixture passed the upload, publication, suspension
+and deletion checks, plus sequential default pause, duplicate detection,
+per-account and global export cutoff and re-pause. The fixture uses one
+connection. It provides no independent-session or hosted Storage evidence.
+
+### Built image
+
+Docker and a usable WSL installation were unavailable here. The final image,
+its digest and installed native package revisions, actual executable paths
+in Linux, production tree audit comparison, and rendered image smoke remain
+unverified. The CI image job resolves and logs the base digest, builds from
+the repository root, compares the installed runtime package set to a separate
+frozen production install audited in CI, and logs the build metadata, image
+ID, binary paths, versions, package ownership and hashes. Attach the CI run,
+revision, selected platform, manifest digest and config image ID to the
+release record. Confirm the deployed digest matches the tested artifact.
+APT resolves packages from the current Bookworm repositories. The JS tree
+is lockfile-reproducible. A full native rebuild requires the recorded base
+digest and a dated Debian package snapshot or retained package artifacts.
+
+### Deployment containment
+
+Host verification is pending provider and runtime access. For every check
+record the tested image digest, architecture, host/runtime version, worker
+replica and concurrency settings, isolation policy and actual resource caps.
+Run these tests with synthetic jobs and credential canaries on disposable
+infrastructure.
+
+- Require a separate per-job process boundary with a private filesystem and
+  process view, immutable runtime resources, no mounts from other jobs and no
+  access to coordinator credentials or its process metadata. Verify own job
+  reads and writes, denial for sibling and coordinator canary files, and
+  absence of canary credentials in the decoder environment and process view.
+- Require OS-enforced egress denial for the decoder. Verify blocked DNS and
+  TCP to a controlled listener during local decoding while the coordinator
+  retains only its required service access. Local protocol flags and a
+  network-disabled whole-container smoke cover different boundaries.
+- Confirm hard limits for CPU, memory, scratch bytes and inodes, PIDs and
+  elapsed time. Exercise each bound with controlled loads. Record enforcement,
+  termination and scratch cleanup after normal exit, timeout, abort and
+  resource-limit kill. Verify that a failed job leaves the coordinator and
+  other jobs operational.
+- Start concurrent exports across independent sessions, accounts and worker
+  replicas with staging-only low limits. Record admitted DB reservations,
+  actual render starts and peak concurrent jobs, CPU, RSS, scratch usage and
+  PIDs. Verify the shared cutoff under contention and a separate enforced
+  fleet-level active resource/concurrency ceiling, including retries and
+  replica changes. A platform without per-job isolation and a fleet ceiling
+  needs an isolated decoder job runtime and a shared admission mechanism
+  before public uploads can open.
+
+### Hosted staging acceptance
+
+No confirmed disposable hosted deployment, account access, provider console
+or isolated restore target was available. Keep the public upload gates closed.
+Use two ordinary disposable accounts, an anonymous client and synthetic media
+on an owner-authorized staging deployment. Record the web revision, worker
+digest, migration versions, cache configuration, UTC timestamps and redacted
+outcomes.
+
+- Verify owner upload, ingest, caption edit, export and private playback.
+  Repeat direct access and mutation attempts anonymously and from the second
+  account. Interrupt and resume with HEAD, cancel staged and publishing
+  uploads, and exercise uncertainty before dispatch and after accepted
+  Storage publication. Check one object and one ingest job on recovery.
+- Play links before expiry. Compare a previously played URL through a warm
+  cache and a fresh client after expiry, suspension and deletion. Record
+  status, age and cache directives without retaining URLs. Alternate the two
+  sessions and an anonymous client through the deployed cache and verify no
+  cross-session response or Set-Cookie replay.
+- Set a small app paid-work allowance and observe denial before another
+  provider call. Separately issue and revoke a disposable provider key and
+  verify the provider rejects a fresh request after revocation. Capture timing
+  and status without recording credentials.
+- Complete deletion through Storage, metadata and Auth, including retry
+  after partial cleanup and late-write reconciliation. Restore a pre-deletion
+  backup into an isolated target with the gates closed and workers paused.
+  Replay the external restricted ledger twice, verify access blocks and
+  cleanup against the restored Auth and Storage inventories, and document
+  any gaps in the replay tooling.

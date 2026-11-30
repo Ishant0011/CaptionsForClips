@@ -24,12 +24,12 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 10
+          version: 10.11.0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24.22.3
           cache: pnpm
 
       - name: Run redacted secret scan (working tree, Docker context, Git history)
@@ -47,6 +47,42 @@ jobs:
       - name: Worker dependency audit (high/critical)
         if: ${{ !cancelled() }}
         run: pnpm --dir worker audit --audit-level=high
+
+      - name: Audit and verify final worker image
+        run: |
+          prod_dir="$(mktemp -d)"
+          cp worker/package.json worker/pnpm-lock.yaml "$prod_dir/"
+          pnpm --dir "$prod_dir" install --prod --frozen-lockfile --ignore-scripts
+          pnpm --dir "$prod_dir" audit --prod --audit-level=high
+          export LC_ALL=C
+          find "$prod_dir/node_modules/.pnpm" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort > "$prod_dir/audited"
+
+          base_tag=node:24.22.3-bookworm-slim
+          base_digest="$(docker buildx imagetools inspect --format '{{json .Manifest.Digest}}' "$base_tag" | jq -er 'select(test("^sha256:[a-f0-9]{64}$"))')"
+          base_image="$base_tag@$base_digest"
+          echo "Worker base image: $base_image"
+          docker buildx build --load --build-arg NODE_IMAGE="$base_image" \
+            --metadata-file "$prod_dir/build.json" -f worker/Dockerfile -t clipcaptions-worker:ci .
+          cat "$prod_dir/build.json"
+          image="$(docker image inspect --format '{{.Id}}' clipcaptions-worker:ci)"
+          echo "Tested worker image ID: $image"
+          docker run --rm --network none --entrypoint node "$image" -e \
+            'for (const entry of require("node:fs").readdirSync("node_modules/.pnpm", { withFileTypes: true })) if (entry.isDirectory()) console.log(entry.name)' \
+            | sort > "$prod_dir/image"
+          diff -u "$prod_dir/audited" "$prod_dir/image"
+
+          docker run --rm --network none --entrypoint sh "$image" -ec '
+            node -p "JSON.stringify({node: process.version, path: process.execPath, arch: process.arch})"
+            cat /etc/os-release
+            dpkg-query -S /usr/bin/ffmpeg /usr/bin/ffprobe
+            dpkg-query -W ffmpeg libass9 libharfbuzz0b libfribidi0
+            /usr/bin/ffmpeg -version
+            /usr/bin/ffprobe -version
+            sha256sum "$(command -v node)" /usr/bin/ffmpeg /usr/bin/ffprobe
+          '
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,nodev,size=256m \
+            --cap-drop ALL --security-opt no-new-privileges --cpus 2 --memory 1g --pids-limit 128 \
+            "$image" node dist/smoke-hindi-render.js
 
       - name: Lint & Typecheck (web + worker)
         run: |

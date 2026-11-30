@@ -62,7 +62,7 @@ Add automatic captions to your videos. ClipCaptions is a word-synced caption edi
    pnpm --dir worker start
    ```
 
-   *(Or run via Docker: `docker build -t clipcaptions-worker ./worker && docker run --rm --env-file .env.local clipcaptions-worker`.)*
+   *(Or build the Node.js 24 LTS worker image from the repository root with `docker build -f worker/Dockerfile -t clipcaptions-worker .`. See the [worker guide](worker/README.md) for image checks.)*
 
 ## Optional Social Login (Google & Discord)
 

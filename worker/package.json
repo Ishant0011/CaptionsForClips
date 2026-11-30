@@ -7,15 +7,15 @@
     "typecheck": "tsc --noEmit",
     "start": "node dist/index.js",
     "smoke:hindi": "node dist/smoke-hindi-render.js",
-    "test:hindi": "node scripts/smoke-hindi-render.mjs"
+    "test:hindi": "node dist/smoke-hindi-render.js"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.119.2",
-    "ffmpeg-static": "^5.3.0",
-    "ffprobe-static": "^3.1.0"
+    "@supabase/supabase-js": "^2.119.2"
   },
   "devDependencies": {
     "@types/node": "^22.15.18",
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
     "typescript": "^5.8.3"
   },
   "pnpm": {

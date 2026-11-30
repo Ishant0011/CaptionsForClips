@@ -199,6 +199,17 @@ try {
   `);
   await db.query("insert into auth.users values ($1),($2)", [owner,other]);
   await db.exec(readFileSync(new URL("../supabase/migrations/20261130000600_private_deletion.sql", import.meta.url), "utf8"));
+  const reserveExport = (user, attempt) =>
+    rpc("public.reserve_paid_work('export',$1,$2)", [user, attempt]);
+  assert.equal(await reserveExport(owner, "first"), "paused");
+  await db.exec("update clipcaptions_private.paid_work_limits set enabled=true, account_daily_attempts=1, global_daily_attempts=2 where kind='export'");
+  assert.equal(await reserveExport(owner, "first"), "reserved");
+  assert.equal(await reserveExport(owner, "first"), "duplicate");
+  assert.equal(await reserveExport(owner, "second"), "limited");
+  assert.equal(await reserveExport(other, "first"), "reserved");
+  assert.equal(await reserveExport(id(3), "first"), "limited");
+  await db.exec("update clipcaptions_private.paid_work_limits set enabled=false where kind='export'");
+  assert.equal(await reserveExport(other, "cutoff"), "paused");
   await db.query("select set_config('test.uid',$1,false)", [owner]);
   await db.exec("set role authenticated");
   assert.equal(await rpc("public.current_account_active()"),true);

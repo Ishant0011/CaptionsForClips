@@ -623,21 +623,32 @@ export async function verifyFfmpegComplexShaping(
 ): Promise<boolean> {
   const cached = ffmpegShapingCache.get(ffmpegPath);
   if (cached !== undefined) return cached;
+  const probeDir = fs.mkdtempSync(path.join(cwd, "ass-shaping-"));
   try {
-    const { stdout, stderr } = await runProcess(
+    const script = buildAssScript({
+      width: 64,
+      height: 64,
+      style: null,
+      cues: [{ start_ms: 0, end_ms: 1000, text: "क्षि" }],
+      fontName: "sans-serif",
+    });
+    fs.writeFileSync(path.join(probeDir, "probe.ass"), script);
+    const { stderr } = await runProcess(
       ffmpegPath,
-      ["-version"],
+      [
+        "-hide_banner", "-loglevel", "info", "-f", "lavfi", "-i", "color=s=64x64",
+        "-vf", "ass=probe.ass:shaping=complex", "-frames:v", "1", "-f", "null", "-",
+      ],
       10_000,
-      cwd
+      probeDir
     );
-    const combined = `${stdout}\n${stderr}`;
-    const ok =
-      combined.includes("--enable-libass") &&
-      combined.includes("--enable-libharfbuzz");
+    const ok = /Shaper:.*FriBidi.*HarfBuzz[^\n]*\(COMPLEX\)/i.test(stderr);
     ffmpegShapingCache.set(ffmpegPath, ok);
     return ok;
   } catch {
     return false;
+  } finally {
+    fs.rmSync(probeDir, { recursive: true, force: true });
   }
 }
 

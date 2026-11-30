@@ -1,8 +1,44 @@
 import fs from "fs";
 import path from "path";
 import os from "os";
-import ffmpegStatic from "ffmpeg-static";
-import ffprobeStatic from "ffprobe-static";
+import { execFileSync } from "child_process";
+import { buildMinimalToolEnv } from "./security";
+
+export function resolveMediaBinaries() {
+  if (process.env.NODE_ENV !== "production") {
+    const bundledFfmpeg = () => require("ffmpeg-static") as string | null;
+    const bundledFfprobe = () => require("ffprobe-static") as { path?: string };
+    return {
+      ffmpegPath: process.env.FFMPEG_PATH?.trim() || bundledFfmpeg() || "ffmpeg",
+      ffprobePath: process.env.FFPROBE_PATH?.trim() || bundledFfprobe()?.path || "ffprobe",
+    };
+  }
+
+  const ffmpegPath = "/usr/bin/ffmpeg";
+  const ffprobePath = "/usr/bin/ffprobe";
+  for (const [variable, approvedPath] of [
+    ["FFMPEG_PATH", ffmpegPath],
+    ["FFPROBE_PATH", ffprobePath],
+  ]) {
+    const configuredPath = process.env[variable]?.trim();
+    if (configuredPath && configuredPath !== approvedPath) {
+      throw new Error(`Production ${variable} must resolve to ${approvedPath}.`);
+    }
+    try {
+      if (fs.realpathSync(approvedPath) !== approvedPath) {
+        throw new Error("Unexpected executable path");
+      }
+      execFileSync(approvedPath, ["-version"], {
+        env: buildMinimalToolEnv(),
+        stdio: "ignore",
+        timeout: 5000,
+      });
+    } catch {
+      throw new Error(`Required production executable failed preflight: ${approvedPath}.`);
+    }
+  }
+  return { ffmpegPath, ffprobePath };
+}
 
 export type TranscriptionAdapterMode = "auto" | "deepgram" | "fixture";
 
@@ -45,8 +81,10 @@ function loadEnvFileIfPresent(filePath: string) {
 
 export function loadWorkerConfig(argv: string[] = process.argv.slice(2)): WorkerConfig {
   // Load root .env.local if running natively from repo root or worker/
-  loadEnvFileIfPresent(path.resolve(process.cwd(), ".env.local"));
-  loadEnvFileIfPresent(path.resolve(process.cwd(), "..", ".env.local"));
+  if (process.env.NODE_ENV !== "production") {
+    loadEnvFileIfPresent(path.resolve(process.cwd(), ".env.local"));
+    loadEnvFileIfPresent(path.resolve(process.cwd(), "..", ".env.local"));
+  }
 
   const supabaseUrl = (
     process.env.SUPABASE_URL ||
@@ -68,13 +106,7 @@ export function loadWorkerConfig(argv: string[] = process.argv.slice(2)): Worker
 
   const deepgramApiKey = process.env.DEEPGRAM_API_KEY?.trim() || null;
 
-  const ffmpegPath =
-    process.env.FFMPEG_PATH?.trim() ||
-    (typeof ffmpegStatic === "string" && ffmpegStatic ? ffmpegStatic : "ffmpeg");
-
-  const ffprobePath =
-    process.env.FFPROBE_PATH?.trim() ||
-    (ffprobeStatic?.path ? ffprobeStatic.path : "ffprobe");
+  const { ffmpegPath, ffprobePath } = resolveMediaBinaries();
 
   const workerId =
     process.env.WORKER_ID?.trim() ||
