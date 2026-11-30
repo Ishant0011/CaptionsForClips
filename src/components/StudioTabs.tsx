@@ -74,7 +74,7 @@ export function StudioTabs({
           tabIndex={activeTab === "captions" ? 0 : -1}
           onClick={() => onChange("captions")}
           onKeyDown={(e) => handleKeyDown(e, "captions")}
-          className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+          className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
             activeTab === "captions"
               ? "bg-accent-soft text-accent-hover ring-1 ring-accent/40"
               : "text-ink-secondary hover:bg-elevated hover:text-ink"
@@ -106,7 +106,7 @@ export function StudioTabs({
           tabIndex={activeTab === "style" ? 0 : -1}
           onClick={() => onChange("style")}
           onKeyDown={(e) => handleKeyDown(e, "style")}
-          className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+          className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
             activeTab === "style"
               ? "bg-accent-soft text-accent-hover ring-1 ring-accent/40"
               : "text-ink-secondary hover:bg-elevated hover:text-ink"

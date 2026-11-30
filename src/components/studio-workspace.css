@@ -1,0 +1,37 @@
+﻿.studio-workspace {
+  --bg-page: #130d0b;
+  --bg-deep: #100b09;
+  --bg-inset: #170f0d;
+  --bg-panel: #211714;
+  --bg-elevated: #2c201c;
+  --bg-track: #49352f;
+  --border-divider: #49352f;
+  --border-interactive: #765b51;
+  --text-primary: #fff1e3;
+  --text-pure: #fff1e3;
+  --text-secondary: #e0c5b7;
+  --text-muted: #be9f90;
+  --accent: #ff876e;
+  --accent-hover: #ffad97;
+  --accent-soft: #ff876e25;
+  --accent-rgb: 255, 135, 110;
+  background-color: #130d0b;
+}
+.studio-workspace [data-active-cue="true"] {
+  box-shadow: inset 3px 0 #ffd3a5;
+}
+@media (min-width: 1024px) {
+  .studio-workspace [data-studio-view="editor"] {
+    grid-template-columns: minmax(235px, 25%) minmax(0, 1fr) minmax(275px, 27%);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .studio-workspace [data-studio-view="editor"] .studio-preview { grid-area: 1 / 2 / 3 / 3 }
+  .studio-workspace [data-studio-view="editor"] [data-testid="desktop-task-panel"] { display: contents }
+  .studio-workspace [data-testid="panel-captions"] { grid-area: 1 / 1 / 3 / 2 }
+  .studio-workspace [data-testid="desktop-task-tabs"] { grid-area: 1 / 3 }
+  .studio-workspace :is([data-testid="panel-style"], [data-testid="panel-timing"]) { grid-area: 2 / 3 }
+  .studio-workspace [data-appearance-collapsed="true"] {
+    grid-template-columns: minmax(235px, 25%) minmax(0, 1fr);
+  }
+  .studio-workspace [data-appearance-collapsed="true"] :is([data-testid="desktop-task-tabs"],[data-testid="panel-style"],[data-testid="panel-timing"]) { display: none }
+}

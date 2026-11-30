@@ -1,5 +1,7 @@
 "use client";
 
+import "./studio-workspace.css";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -196,12 +198,10 @@ export function ProjectCaptionEditor({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [previewExpanded, setPreviewExpanded] = useState(false);
   const [appearanceCollapsed, setAppearanceCollapsed] = useState(false);
-  const [desktopTask, setDesktopTask] = useState<"captions" | "style" | "timing">(
-    "captions"
-  );
+  const [desktopTask, setDesktopTask] = useState<"style" | "timing">("style");
   const [desktopTimelineDockOpen, setDesktopTimelineDockOpen] = useState(false);
 
-  const selectDesktopTask = useCallback((next: "captions" | "style" | "timing") => {
+  const selectDesktopTask = useCallback((next: "style" | "timing") => {
     setDesktopTask(next);
     setAppearanceCollapsed(false);
     if (next === "timing") {
@@ -1562,7 +1562,7 @@ export function ProjectCaptionEditor({
     }
     return previewExpanded
       ? "aspect-[9/16] w-[232px] sm:w-[276px] lg:h-[calc(100vh-190px)] lg:max-h-[680px] lg:w-auto"
-      : "aspect-[9/16] w-[144px] sm:w-[244px] lg:h-[calc(100vh-190px)] lg:max-h-[660px] lg:w-auto";
+      : "aspect-[9/16] w-[126px] sm:w-[244px] lg:h-[calc(100vh-190px)] lg:max-h-[660px] lg:w-auto";
   }, [desktopTimelineDockOpen, isLandscapeVideo, previewExpanded, viewMode]);
 
   return (
@@ -1570,10 +1570,10 @@ export function ProjectCaptionEditor({
       data-testid="caption-editor-root"
       data-view-mode={viewMode}
       data-timeline-dock-open={desktopTimelineDockOpen ? "true" : "false"}
-      className="min-h-screen overflow-x-clip bg-[#070709] text-ink lg:flex lg:h-screen lg:flex-col lg:overflow-hidden"
+      className="min-h-screen studio-workspace overflow-x-clip bg-page text-ink lg:flex lg:h-screen lg:flex-col lg:overflow-hidden"
     >
       {/* Compact Header */}
-      <header className="sticky top-0 z-30 shrink-0 border-b border-ink/10 bg-[#070709]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 shrink-0 border-b border-ink/10 bg-[#130D0B]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-1.5 sm:flex-nowrap sm:gap-3 sm:px-4 lg:px-5">
           <Link
             href={isSampleMode ? "/" : "/projects"}
@@ -1950,6 +1950,7 @@ export function ProjectCaptionEditor({
         {/* 2-AREA CANVAS-FIRST DESKTOP LAYOUT (~65% Canvas Left | ~35% Single Task Panel Right) */}
         <div
           data-testid="editor-canvas-first-layout"
+          data-studio-view={viewMode}
           data-desktop-task={desktopTask}
           data-appearance-collapsed={appearanceCollapsed ? "true" : "false"}
           className={
@@ -1965,10 +1966,10 @@ export function ProjectCaptionEditor({
              ================================================================= */}
           <section
             aria-label="Caption preview and playback"
-            className="order-1 flex min-w-0 flex-col lg:order-1 lg:min-h-0"
+            className="order-1 flex studio-preview min-w-0 flex-col lg:order-1 lg:min-h-0"
           >
             <div
-              className={`relative flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-ink/10 bg-[#0B0B0E] px-2.5 transition-[padding] duration-200 ${
+              className={`relative flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-ink/10 bg-[#170F0D] px-2.5 transition-[padding] duration-200 ${
                 viewMode === "timeline"
                   ? "py-2"
                   : "py-2 sm:px-4 lg:min-h-0 lg:py-2.5"
@@ -2433,14 +2434,13 @@ export function ProjectCaptionEditor({
               {/* Desktop 3-Task Switcher */}
               <div
                 role="tablist"
-                aria-label="Editor task"
+                aria-label="Appearance and timing"
                 data-testid="desktop-task-tabs"
-                className="hidden shrink-0 grid-cols-3 gap-1 rounded-xl border border-ink/10 bg-[#111215] p-1 lg:grid"
+                className="hidden shrink-0 grid-cols-2 gap-1 rounded-xl border border-ink/10 bg-[#211714] p-1 lg:grid"
               >
                 {(
                   [
-                    { id: "captions", label: "Captions", count: cues.length },
-                    { id: "style", label: "Style", count: null },
+                    { id: "style", label: "Appearance", count: null },
                     { id: "timing", label: "Timing", count: null },
                   ] as const
                 ).map((tab) => {
@@ -2456,7 +2456,7 @@ export function ProjectCaptionEditor({
                       onClick={() => selectDesktopTask(tab.id)}
                       className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                         isActive
-                          ? "bg-accent text-page shadow-[0_1px_8px_rgba(199,255,61,0.18)]"
+                          ? "bg-accent text-page shadow-[0_1px_8px_rgba(255,135,110,0.18)]"
                           : "text-ink-secondary hover:bg-page/60 hover:text-ink"
                       }`}
                     >
@@ -2485,9 +2485,9 @@ export function ProjectCaptionEditor({
                 data-testid="panel-captions"
                 className={`cc-panel-enter min-w-0 flex-1 flex-col lg:min-h-0 ${
                   mobileTab === "captions" ? "flex" : "hidden"
-                } ${desktopTask === "captions" ? "lg:flex" : "lg:hidden"}`}
+                } lg:flex`}
               >
-              <div className="flex flex-col rounded-2xl border border-ink/10 bg-[#111215] p-3 lg:h-full lg:min-h-0">
+              <div className="flex flex-col rounded-2xl border border-ink/10 bg-[#211714] p-3 lg:h-full lg:min-h-0">
                 {/* Transcript Header: Title, Visible Follow Playback Toggle, and Timeline Action */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
                   <div className="flex min-w-0 items-center gap-2">
@@ -2845,9 +2845,11 @@ export function ProjectCaptionEditor({
                     onScroll={handleTranscriptScroll}
                     onWheel={() => {
                       programmaticScrollUntilRef.current = 0;
+                      suspendFollowPlayback();
                     }}
                     onTouchMove={() => {
                       programmaticScrollUntilRef.current = 0;
+                      suspendFollowPlayback();
                     }}
                     className="studio-scroll relative mt-2 max-h-[340px] divide-y divide-ink/8 overflow-y-auto pr-1 sm:max-h-[420px] lg:max-h-none lg:min-h-0 lg:flex-1"
                   >
@@ -3331,7 +3333,7 @@ export function ProjectCaptionEditor({
                   desktopTask === "timing" ? "lg:flex" : "lg:hidden"
                 }`}
               >
-                <div className="flex flex-col gap-3 rounded-2xl border border-ink/10 bg-[#111215] p-3.5 lg:h-full">
+                <div className="flex flex-col gap-3 rounded-2xl border border-ink/10 bg-[#211714] p-3.5 lg:h-full">
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <h2 className="text-sm font-semibold tracking-tight text-ink">
@@ -3513,25 +3515,6 @@ export function ProjectCaptionEditor({
                             </button>
                           </div>
                         </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={handleSplitAtPlayhead}
-                          disabled={!canSplitAtPlayhead}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-ink/12 bg-page px-3 py-2 text-xs font-medium text-ink transition hover:border-ink/25 disabled:opacity-40"
-                        >
-                          Split at playhead
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleMergeSelectedWithNext}
-                          disabled={!canMergeSelected}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-ink/12 bg-page px-3 py-2 text-xs font-medium text-ink transition hover:border-ink/25 disabled:opacity-40"
-                        >
-                          Merge with next
-                        </button>
                       </div>
 
                       <p className="mt-auto text-[11px] text-ink-muted">
@@ -3728,7 +3711,7 @@ export function ProjectCaptionEditor({
         {viewMode === "editor" && (
           <div
             data-testid="desktop-timeline-dock-bar"
-            className="mt-2 hidden shrink-0 items-center justify-between gap-3 rounded-xl border border-ink/10 bg-[#111215] px-3 py-1.5 lg:flex"
+            className="mt-2 hidden shrink-0 items-center justify-between gap-3 rounded-xl border border-ink/10 bg-[#211714] px-3 py-1.5 lg:flex"
           >
             <button
               type="button"
