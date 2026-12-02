@@ -59,6 +59,7 @@ export interface CaptionStyleConfig {
   alignment?: CaptionAlignment;
   letterSpacing?: CaptionLetterSpacing;
   italic?: boolean;
+  kineticPreset?: "none" | "karaoke-fill" | "slide-up";
 }
 
 export interface RenderCaptionWord {
@@ -696,17 +697,64 @@ export function buildAssScript(params: {
 
   const events: string[] = [];
 
+  const kineticPreset: "none" | "karaoke-fill" | "slide-up" =
+    params.style?.kineticPreset === "karaoke-fill" ||
+    params.style?.kineticPreset === "slide-up"
+      ? params.style.kineticPreset
+      : "none";
+
   for (const cue of cues) {
     const useWordTiming =
       cue.timing_mode === "word" &&
       cue.words.length > 0 &&
       layout.emphasisMode !== "cue";
+
+    // Native ASS karaoke fill (\kf sweeps from secondary text color to primary accent color per word)
+    if (kineticPreset === "karaoke-fill" && useWordTiming) {
+      const startStr = formatAssTime(cue.start_ms);
+      const endStr = formatAssTime(cue.end_ms);
+      if (startStr !== endStr) {
+        const karaokeParts: string[] = [];
+        let cursorMs = cue.start_ms;
+        for (const w of cue.words) {
+          const ws = Math.max(cursorMs, Math.min(cue.end_ms, w.start_ms));
+          const we = Math.max(ws + 10, Math.min(cue.end_ms, w.end_ms));
+          if (ws > cursorMs) {
+            const gapCs = Math.max(1, Math.round((ws - cursorMs) / 10));
+            karaokeParts.push(`{\\k${gapCs}}`);
+          }
+          const durCs = Math.max(1, Math.round((we - ws) / 10));
+          const cased =
+            layout.casing === "uppercase"
+              ? w.text.toUpperCase()
+              : layout.casing === "lowercase"
+                ? w.text.toLowerCase()
+                : w.text;
+          const token = cased.replace(/[{}]/g, "");
+          karaokeParts.push(`{\\kf${durCs}}${token}`);
+          cursorMs = we;
+        }
+        const prefix = `{\\1c&H00${layout.accentAssBgr}&\\2c&H00${layout.textAssBgr}&}`;
+        events.push(
+          `Dialogue: 0,${startStr},${endStr},Caption,,0,0,0,,${prefix}${karaokeParts.join(" ")}`
+        );
+      }
+      continue;
+    }
+
+    const slidePrefix =
+      kineticPreset === "slide-up"
+        ? `{\\fad(${Math.min(140, Math.max(40, Math.round((cue.end_ms - cue.start_ms) * 0.25)))},40)}`
+        : "";
+
     if (!useWordTiming) {
       const startStr = formatAssTime(cue.start_ms);
       const endStr = formatAssTime(cue.end_ms);
       if (startStr !== endStr) {
         const text = formatStyledCueRun(cue, layout, null, cue.start_ms);
-        events.push(`Dialogue: 0,${startStr},${endStr},Caption,,0,0,0,,${text}`);
+        events.push(
+          `Dialogue: 0,${startStr},${endStr},Caption,,0,0,0,,${slidePrefix}${text}`
+        );
       }
       continue;
     }

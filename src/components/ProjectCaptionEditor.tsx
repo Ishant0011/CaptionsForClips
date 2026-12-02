@@ -77,6 +77,11 @@ import {
 } from "@/components/StudioPreviewGuides";
 import { StudioStylePanel } from "@/components/StudioStylePanel";
 import { StudioTabs, type StudioMobileTab } from "@/components/StudioTabs";
+import {
+  CAPTION_PACING_MODES,
+  previewPacingRegroup,
+  type CaptionPacingMode,
+} from "@/lib/caption-pacing";
 import type { GeminiCueUpdate } from "@/lib/gemini";
 import {
   formatResolutionTierLabel,
@@ -222,6 +227,8 @@ export function ProjectCaptionEditor({
   const [appearanceCollapsed, setAppearanceCollapsed] = useState(false);
   const [advancedToolsOpen, setAdvancedToolsOpen] = useState(false);
   const [findCaptionsOpen, setFindCaptionsOpen] = useState(false);
+  const [pacingOpen, setPacingOpen] = useState(false);
+  const [pacingMode, setPacingMode] = useState<CaptionPacingMode>("three-word");
   const [guideOpen, setGuideOpen] = useState(false);
   const guideTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [desktopTask, setDesktopTask] = useState<"captions" | "style" | "timing">("captions");
@@ -1548,6 +1555,26 @@ export function ProjectCaptionEditor({
     }
   };
 
+  const pacingPreview = useMemo(
+    () => (pacingOpen ? previewPacingRegroup(cues, pacingMode) : null),
+    [pacingOpen, cues, pacingMode]
+  );
+
+  const handleApplyPacing = () => {
+    if (!pacingPreview || !pacingPreview.changed) return;
+    recordUndoSnapshot({
+      cues: latestCuesRef.current,
+      style: latestStyleRef.current,
+    });
+    setCues(pacingPreview.regroupedCues);
+    latestCuesRef.current = pacingPreview.regroupedCues;
+    if (pacingPreview.regroupedCues[0]) {
+      setSelectedCueId(pacingPreview.regroupedCues[0].id);
+    }
+    setPacingOpen(false);
+    scheduleAutosave();
+  };
+
   const updateStyle = (patch: Partial<CaptionStyleConfig>) => {
     const coalesceKey =
       patch.verticalPosition !== undefined
@@ -2797,6 +2824,22 @@ export function ProjectCaptionEditor({
 
                     <button
                       type="button"
+                      data-testid="toggle-pacing-btn"
+                      aria-expanded={pacingOpen}
+                      onClick={() => setPacingOpen((v) => !v)}
+                      title="Regroup captions by pacing using word timestamps"
+                      className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${
+                        pacingOpen
+                          ? "border-accent/55 bg-accent-soft text-accent-hover"
+                          : "border-ink/12 bg-page text-ink-secondary hover:border-ink/25 hover:text-ink"
+                      }`}
+                    >
+                      <SlidersHorizontal className="h-3 w-3" />
+                      <span>Pacing</span>
+                    </button>
+
+                    <button
+                      type="button"
                       data-testid="follow-playback-toggle"
                       data-follow-state={
                         !followEnabled
@@ -2847,6 +2890,91 @@ export function ProjectCaptionEditor({
                     </button>
                   </div>
                 </div>
+
+                {/* One-Click Pacing Panel (preview before apply, single undoable action) */}
+                {pacingOpen && pacingPreview && (
+                  <div
+                    data-testid="caption-pacing-panel"
+                    className="rounded-xl border border-ink/12 bg-page p-3 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-ink">
+                        One-click pacing
+                      </span>
+                      <span className="font-mono text-[11px] text-ink-muted">
+                        {pacingPreview.beforeCount} &rarr;{" "}
+                        {pacingPreview.afterCount} cues
+                      </span>
+                    </div>
+
+                    <div
+                      role="radiogroup"
+                      aria-label="Caption pacing mode"
+                      className="mt-2 grid grid-cols-3 gap-1.5"
+                    >
+                      {CAPTION_PACING_MODES.map((m) => {
+                        const active = pacingMode === m.id;
+                        return (
+                          <button
+                            key={m.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            data-testid={`pacing-mode-${m.id}`}
+                            onClick={() => setPacingMode(m.id)}
+                            title={m.description}
+                            className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition ${
+                              active
+                                ? "border-accent bg-accent-soft text-accent-hover"
+                                : "border-ink/10 bg-inset text-ink-secondary hover:border-ink/25 hover:text-ink"
+                            }`}
+                          >
+                            {m.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {pacingPreview.skippedReason && (
+                      <p
+                        data-testid="pacing-skipped-note"
+                        className="mt-2 rounded-lg border border-amber-400/25 bg-amber-400/10 px-2.5 py-1.5 text-[11px] text-amber-200"
+                      >
+                        {pacingPreview.skippedReason}
+                      </p>
+                    )}
+
+                    <div className="mt-2 space-y-1 rounded-lg border border-ink/8 bg-inset px-2.5 py-2 text-[11px] text-ink-secondary">
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
+                        Preview
+                      </p>
+                      {pacingPreview.regroupedCues.slice(0, 3).map((c) => (
+                        <p key={c.id} className="truncate font-mono text-[11px]">
+                          {c.text.replace(/\n/g, " / ")}
+                        </p>
+                      ))}
+                    </div>
+
+                    <div className="mt-2.5 flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setPacingOpen(false)}
+                        className="rounded-lg border border-ink/12 px-2.5 py-1 text-[11px] font-medium text-ink-secondary hover:text-ink"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="apply-pacing-btn"
+                        disabled={!pacingPreview.changed}
+                        onClick={handleApplyPacing}
+                        className="rounded-lg bg-[#E8EBEF] px-3 py-1 text-[11px] font-semibold text-[#0D0F12] transition hover:bg-white disabled:opacity-45"
+                      >
+                        Apply pacing
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {/* Search Input (collapsed behind Find captions in simple mode until opened) */}
                 {(findCaptionsOpen || advancedToolsOpen || Boolean(searchQuery)) && (

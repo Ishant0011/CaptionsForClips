@@ -59,9 +59,24 @@ export function EditorCaptionOverlay({
     activeCue.words.length > 0 &&
     layout.emphasisMode !== "cue";
 
+  const cueDurationMs = Math.max(1, activeCue.end_ms - activeCue.start_ms);
+  const cueElapsedMs = Math.max(0, currentTimeMs - activeCue.start_ms);
+  const slideEntranceMs = Math.min(160, Math.max(60, cueDurationMs * 0.3));
+  const slideProgress =
+    layout.kineticPreset === "slide-up"
+      ? Math.max(0, Math.min(1, cueElapsedMs / slideEntranceMs))
+      : 1;
+
   const containerStyle = {
     bottom: `${layout.bottomPercent}%`,
   };
+  const slideWrapStyle =
+    layout.kineticPreset === "slide-up"
+      ? {
+          transform: `translateY(${Math.round((1 - slideProgress) * 32)}%)`,
+          opacity: Math.max(0.15, slideProgress),
+        }
+      : undefined;
   const responsiveFontSize =
     layout.fontSize === "sm"
       ? "min(4.6cqw, 8.8cqh)"
@@ -100,12 +115,66 @@ export function EditorCaptionOverlay({
     fontStyle: layout.italic ? ("italic" as const) : ("normal" as const),
   };
 
+  // Kinetic Karaoke Fill layout (playback-time-derived sweep per timed word)
+  if (layout.kineticPreset === "karaoke-fill" && useWordTiming) {
+    return (
+      <div
+        data-testid="editor-caption-overlay"
+        data-preset={layout.preset}
+        data-kinetic="karaoke-fill"
+        data-vertical-position={String(layout.bottomPercent)}
+        data-timing-mode="word"
+        style={containerStyle}
+        className={`pointer-events-none absolute inset-x-[3%] z-20 flex ${wrapperJustify}`}
+      >
+        <p
+          style={{
+            ...baseTypographyStyle,
+            maxWidth: `${layout.maxWidthPercent}%`,
+            backgroundColor: bgRgba,
+          }}
+          className={`flex flex-wrap items-center gap-x-[.24em] gap-y-[.10em] rounded-[.36em] px-[.28em] py-[.14em] font-extrabold leading-[1.15] ${
+            isLeft ? "justify-start text-left" : "justify-center text-center"
+          }`}
+        >
+          {activeCue.words.map((word) => {
+            const wDur = Math.max(1, word.end_ms - word.start_ms);
+            const pct =
+              currentTimeMs <= word.start_ms
+                ? 0
+                : currentTimeMs >= word.end_ms
+                  ? 100
+                  : Math.round(((currentTimeMs - word.start_ms) / wDur) * 100);
+            const isActive = activeWord?.id === word.id;
+            return (
+              <span
+                key={word.id}
+                data-active-word={isActive ? "true" : "false"}
+                style={{
+                  backgroundImage: `linear-gradient(90deg, ${layout.activeWordColor} ${pct}%, ${layout.textColor} ${pct}%)`,
+                  WebkitBackgroundClip: "text",
+                  backgroundClip: "text",
+                  color: "transparent",
+                  textShadow: pct === 0 ? textShadow : undefined,
+                }}
+                className="inline-block max-w-full break-words motion-reduce:transition-none"
+              >
+                {applyCaptionCasing(word.text, layout.casing)}
+              </span>
+            );
+          })}
+        </p>
+      </div>
+    );
+  }
+
   // Pill word-highlight layout
   if (layout.preset === "word-highlight" || layout.emphasisMode === "pill") {
     return (
       <div
         data-testid="editor-caption-overlay"
         data-preset={layout.preset}
+        data-kinetic={layout.kineticPreset}
         data-emphasis={layout.emphasisMode}
         data-alignment={layout.alignment}
         data-accent={layout.accent}
@@ -114,11 +183,12 @@ export function EditorCaptionOverlay({
         data-vertical-position={String(layout.bottomPercent)}
         data-timing-mode={useWordTiming ? "word" : "cue"}
         style={containerStyle}
-        className={`pointer-events-none absolute inset-x-[3%] z-20 flex ${wrapperJustify}`}
+        className={`pointer-events-none absolute inset-x-[3%] z-20 flex overflow-hidden ${wrapperJustify}`}
       >
         <p
           style={{
             ...baseTypographyStyle,
+            ...slideWrapStyle,
             maxWidth: `${layout.maxWidthPercent}%`,
           }}
           className={`flex flex-wrap items-center gap-x-[.24em] gap-y-[.10em] font-extrabold leading-[1.15] ${
