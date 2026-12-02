@@ -6,76 +6,22 @@ import { Play, X } from "lucide-react";
 import { MotionReveal } from "@/components/MotionReveal";
 import { dispatchHomePauseOthers } from "@/lib/home-studio-handoff";
 
-interface StyleExampleItem {
-  id: string;
-  title: string;
-  subtitle: string;
-  assetKind: string;
-  poster: string;
-  posterPosition?: string;
-  videoSrc: string;
-  sampleCaption: {
-    variant: "lime-pill" | "bold-caps" | "editorial-bar";
-    before: string;
-    active: string;
-    after: string;
-  };
-}
+const STYLE_EXAMPLES = [
+  { id: "stream", title: "Creator studio", subtitle: "Word-by-word emphasis", file: "studio-export", poster: "studio-gallery" },
+  { id: "street", title: "Skate session", subtitle: "Bold, high-contrast type", file: "skate-session" },
+  { id: "gaming", title: "Gaming creator", subtitle: "Punchy highlight captions", file: "gaming-creator" },
+  { id: "esports", title: "Esports team", subtitle: "Fast-cut display captions", file: "gaming-team" },
+  { id: "tutorial", title: "Coffee tutorial", subtitle: "Quiet editorial captions", file: "coffee-tutorial" },
+] as const;
 
-const STYLE_EXAMPLES: StyleExampleItem[] = [
-  {
-    id: "stream",
-    title: "Podcast highlight",
-    subtitle: "Word-timed emphasis lands right on the punchline.",
-    assetKind: "Animated style preview",
-    poster: "/home/use-case-podcast.jpg",
-    posterPosition: "object-[50%_22%]",
-    videoSrc: "/home/clip-podcast.mp4",
-    sampleCaption: {
-      variant: "lime-pill",
-      before: "WAIT UNTIL YOU",
-      active: "HEAR",
-      after: "THIS PART.",
-    },
-  },
-  {
-    id: "street",
-    title: "Street interview",
-    subtitle: "High-contrast display type stays sharp over busy motion.",
-    assetKind: "Animated style preview",
-    poster: "/home/use-case-reels.jpg",
-    posterPosition: "object-[50%_20%]",
-    videoSrc: "/home/clip-street.mp4",
-    sampleCaption: {
-      variant: "bold-caps",
-      before: "BEST THING YOU",
-      active: "LEARNED",
-      after: "THIS YEAR?",
-    },
-  },
-  {
-    id: "tutorial",
-    title: "Hands-on tutorial",
-    subtitle: "Clear lower-third steps make sense with sound off.",
-    assetKind: "Animated style preview",
-    poster: "/home/use-case-tutorial.jpg",
-    posterPosition: "object-center",
-    videoSrc: "/home/clip-tutorial.mp4",
-    sampleCaption: {
-      variant: "editorial-bar",
-      before: "Lock exposure",
-      active: "before",
-      after: "you hit record.",
-    },
-  },
-];
+type StyleExampleItem = (typeof STYLE_EXAMPLES)[number];
 
 export function HomeExamplesStrip() {
   const modalVideoRef = useRef<HTMLVideoElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<StyleExampleItem["id"] | null>(null);
   const openItem = STYLE_EXAMPLES.find((e) => e.id === selectedId) ?? null;
 
   const closeModal = useCallback(() => {
@@ -122,66 +68,21 @@ export function HomeExamplesStrip() {
         aria-label={`Watch ${item.title} example`}
         aria-pressed={isOpen}
         onClick={() => setSelectedId(item.id)}
-        className={`group flex flex-col overflow-hidden rounded-[1.5rem] border border-[#2B2C31] bg-[#141416] text-left transition hover:-translate-y-0.5 hover:border-[#50515B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DDF76A] ${
+        className={`group flex w-full flex-col overflow-hidden rounded-[1.5rem] border border-[#342842] bg-[#171020] text-left transition hover:-translate-y-0.5 hover:border-[#605071] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BBA0FF] ${
           isLead ? "h-full" : ""
         }`}
       >
         <div
-          className={`relative w-full overflow-hidden bg-[#070709] ${
-            isLead ? "aspect-[16/11] lg:aspect-auto lg:min-h-[340px] lg:flex-1" : "aspect-[16/9]"
-          }`}
+          className="relative aspect-[4/5] w-full overflow-hidden bg-[#0B0810]"
         >
           <Image
-            src={item.poster}
-            alt={item.title}
+            src={`/home/showcase/${"poster" in item ? item.poster : item.file}.webp`}
+            alt=""
             fill
-            sizes={isLead ? "(max-width: 1024px) 100vw, 60vw" : "(max-width: 1024px) 100vw, 38vw"}
-            className={`object-cover brightness-105 transition duration-300 group-hover:scale-[1.03] ${item.posterPosition ?? "object-center"}`}
+            sizes={isLead ? "(min-width: 1024px) 420px, 90vw" : "(min-width: 1024px) 230px, (min-width: 360px) 45vw, 90vw"}
+            className="object-cover transition duration-300 group-hover:scale-[1.025] motion-reduce:transition-none"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/85 via-[#070709]/10 to-transparent" />
-
-          <div className="pointer-events-none absolute inset-x-3 bottom-3.5 flex justify-center text-center">
-            {item.sampleCaption.variant === "lime-pill" && (
-              <span
-                style={{ fontFamily: '"Poppins", sans-serif' }}
-                className="text-sm font-extrabold uppercase tracking-tight text-[#F5F5F3]"
-              >
-                {item.sampleCaption.before}{" "}
-                <span className="rounded-md bg-[#DDF76A] px-1.5 py-0.5 text-[#111113]">
-                  {item.sampleCaption.active}
-                </span>{" "}
-                {item.sampleCaption.after}
-              </span>
-            )}
-            {item.sampleCaption.variant === "bold-caps" && (
-              <span
-                style={{ fontFamily: '"Bebas Neue", Impact, sans-serif' }}
-                className="text-lg font-bold uppercase tracking-wider text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"
-              >
-                {item.sampleCaption.before}{" "}
-                <span className="rounded bg-[#FACC15] px-1.5 py-0.5 text-[#111113]">
-                  {item.sampleCaption.active}
-                </span>{" "}
-                {item.sampleCaption.after}
-              </span>
-            )}
-            {item.sampleCaption.variant === "editorial-bar" && (
-              <span
-                style={{
-                  fontFamily: '"DM Serif Display", Georgia, serif',
-                }}
-                className="rounded-lg bg-[#070709]/85 px-3 py-1 text-sm text-[#F5F5F3]"
-              >
-                {item.sampleCaption.before}{" "}
-                <span className="border-b-2 border-[#DDF76A] pb-0.5 text-[#DDF76A]">
-                  {item.sampleCaption.active}
-                </span>{" "}
-                {item.sampleCaption.after}
-              </span>
-            )}
-          </div>
-
-          <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F3] px-3 py-1 text-xs font-semibold text-[#111113] shadow-sm transition group-hover:bg-[#DDF76A]">
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#F7F3FC] px-3 py-1 text-xs font-semibold text-[#111113] shadow-sm transition group-hover:bg-[#BBA0FF]">
             <Play className="h-3 w-3 fill-current" />
             <span>Watch</span>
           </span>
@@ -189,16 +90,14 @@ export function HomeExamplesStrip() {
 
         <div className="flex items-center justify-between gap-3 p-4 sm:px-5 sm:py-4">
           <div className="min-w-0">
-            <span className="block text-base font-bold text-[#F5F5F3]">
+            <span className="block text-base font-bold text-[#F7F3FC]">
               {item.title}
             </span>
-            <p className="mt-0.5 text-xs leading-snug text-[#B6B7BE] sm:text-sm">
+            <p className="mt-0.5 text-xs leading-snug text-[#C5BBD0] sm:text-sm">
               {item.subtitle}
             </p>
           </div>
-          <span className="shrink-0 text-[11px] font-medium text-[#93959F]">
-            {item.assetKind}
-          </span>
+
         </div>
       </button>
     );
@@ -212,18 +111,18 @@ export function HomeExamplesStrip() {
         data-testid="examples-decorative-layer"
         className="pointer-events-none absolute -inset-x-3 -inset-y-3 -z-10 hidden overflow-hidden lg:block"
       >
-        <div className="cc-hero-rule-mask absolute inset-x-0 top-0 h-px bg-[#F5F5F3]/[0.08]" />
-        <span className="absolute left-0 top-0 h-3.5 w-3.5 border-l border-t border-[#DDF76A]/25" />
-        <span className="absolute bottom-0 right-0 h-3.5 w-3.5 border-b border-r border-[#F5F5F3]/15" />
+        <div className="cc-hero-rule-mask absolute inset-x-0 top-0 h-px bg-[#F7F3FC]/[0.08]" />
+        <span className="absolute left-0 top-0 h-3.5 w-3.5 border-l border-t border-[#BBA0FF]/25" />
+        <span className="absolute bottom-0 right-0 h-3.5 w-3.5 border-b border-r border-[#F7F3FC]/15" />
       </div>
 
       {/* Editorial arrangement: 1 strong lead example + 2 supporting examples settling cleanly */}
-      <div className="relative z-10 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-6">
+      <div className="relative z-10 grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,0.83fr)_minmax(0,1.17fr)] lg:gap-5">
         <MotionReveal variant="rise">{renderCard(leadItem, true)}</MotionReveal>
         <MotionReveal
           variant="slide-right"
           delayMs={120}
-          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1"
+          className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-5"
         >
           {supportingItems.map((item) => renderCard(item, false))}
         </MotionReveal>
@@ -235,22 +134,22 @@ export function HomeExamplesStrip() {
           aria-modal="true"
           aria-labelledby="example-modal-title"
           data-testid="example-preview-modal"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#070709]/85 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0810]/85 p-4 backdrop-blur-md"
           onClick={(e) => {
             if (e.target === e.currentTarget) closeModal();
           }}
         >
-          <div className="w-full max-w-2xl overflow-hidden rounded-[1.75rem] border border-[#2B2C31] bg-[#141416] shadow-2xl">
-            <div className="flex items-center justify-between gap-3 border-b border-[#2B2C31] px-5 py-4">
+          <div className="w-full max-w-2xl overflow-hidden rounded-[1.75rem] border border-[#342842] bg-[#171020] shadow-2xl">
+            <div className="flex items-center justify-between gap-3 border-b border-[#342842] px-5 py-4">
               <div>
                 <h3
                   id="example-modal-title"
-                  className="text-base font-extrabold text-[#F5F5F3]"
+                  className="text-base font-extrabold text-[#F7F3FC]"
                 >
                   {openItem.title}
                 </h3>
-                <p className="text-xs text-[#93959F]">
-                  {openItem.subtitle} · {openItem.assetKind}
+                <p className="text-xs text-[#B6AAC6]">
+                  {openItem.subtitle}
                 </p>
               </div>
               <button
@@ -259,19 +158,19 @@ export function HomeExamplesStrip() {
                 data-testid="example-modal-close"
                 aria-label="Close example preview"
                 onClick={closeModal}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#2B2C31] bg-[#1C1D20] text-[#F5F5F3] transition hover:border-[#50515B] hover:bg-[#2B2C31]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#342842] bg-[#21182D] text-[#F7F3FC] transition hover:border-[#605071] hover:bg-[#342842]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="bg-[#070709] p-3 sm:p-4">
-              <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#070709]">
+            <div className="bg-[#0B0810] p-3 sm:p-4">
+              <div className="relative mx-auto aspect-[4/5] w-full max-w-[min(420px,50svh)] overflow-hidden rounded-xl bg-[#0B0810]">
                 <video
                   ref={modalVideoRef}
                   data-testid="example-modal-video"
-                  src={openItem.videoSrc}
-                  poster={openItem.poster}
+                  src={`/home/showcase/${openItem.file}.mp4`}
+                  poster={`/home/showcase/${"poster" in openItem ? openItem.poster : openItem.file}.webp`}
                   controls
                   autoPlay
                   playsInline
@@ -284,7 +183,7 @@ export function HomeExamplesStrip() {
               <button
                 type="button"
                 onClick={closeModal}
-                className="inline-flex min-h-[40px] items-center rounded-full bg-[#F5F5F3] px-4 py-2 text-xs font-semibold text-[#111113] transition hover:bg-white"
+                className="inline-flex min-h-[40px] items-center rounded-full bg-[#F7F3FC] px-4 py-2 text-xs font-semibold text-[#111113] transition hover:bg-white"
               >
                 Close
               </button>

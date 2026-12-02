@@ -37,8 +37,8 @@ const PHRASE_END_SEC = SAMPLE_CAPTIONS[1].end; // 7.12s
 
 const TIMING_STYLE = normalizeCaptionStyle({
   ...getHomeStyleTemplate("word-highlight").style,
-  activeWordColor: "#DDF76A",
-  highlightBgColor: "#DDF76A",
+  activeWordColor: "#BBA0FF",
+  highlightBgColor: "#BBA0FF",
   highlightBgOpacity: 100,
 });
 
@@ -175,13 +175,13 @@ export function HomeTimingDemo() {
     <div
       ref={sectionRef}
       data-testid="home-timing-demo"
-      className="mt-7 grid grid-cols-1 items-center gap-6 rounded-[2rem] border border-[#2B2C31] bg-[#141416] p-5 sm:p-7 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)] lg:gap-9"
+      className="mt-7 grid grid-cols-1 items-center gap-6 rounded-[2rem] border border-[#342842] bg-[#171020] p-5 sm:p-7 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)] lg:gap-9"
     >
       {/* Left: Compact square speaker frame — avoids repeating a full-height portrait section */}
       <div className="mx-auto w-full max-w-[210px] lg:mx-0 lg:max-w-none">
         <div
           style={{ containerType: "inline-size" }}
-          className="relative aspect-square w-full overflow-hidden rounded-2xl border border-[#2B2C31] bg-[#070709]"
+          className="relative aspect-square w-full overflow-hidden rounded-2xl border border-[#342842] bg-[#0B0810]"
         >
           <video
             ref={videoRef}
@@ -196,7 +196,7 @@ export function HomeTimingDemo() {
             onClick={() => void togglePlay()}
             className="h-full w-full cursor-pointer object-cover object-[50%_18%]"
           />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#070709]/85 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#0B0810]/85 to-transparent" />
           {activeCue && (
             <div className="pointer-events-none absolute inset-0 z-20">
               <EditorCaptionOverlay
@@ -219,16 +219,16 @@ export function HomeTimingDemo() {
             const cueIndex = TIMING_CUES.findIndex((c) => c.id === focalCue.id);
             const displayIndex = cueIndex >= 0 ? cueIndex + 1 : 1;
             return (
-              <div className="rounded-2xl border border-[#DDF76A]/45 bg-[#1C1D20] p-5 sm:p-6">
-                <div className="flex items-center justify-between text-xs font-mono text-[#93959F]">
+              <div className="rounded-2xl border border-[#BBA0FF]/45 bg-[#21182D] p-5 sm:p-6">
+                <div className="flex items-center justify-between text-xs font-mono text-[#B6AAC6]">
                   <span>
                     Line {displayIndex} of {TIMING_CUES.length} ·{" "}
                     {formatTime(focalCue.start_ms / 1000)} –{" "}
                     {formatTime(focalCue.end_ms / 1000)}
                   </span>
-                  <span className="text-[#DDF76A]">Word-synced</span>
+                  <span className="text-[#BBA0FF]">Word-synced</span>
                 </div>
-                <p className="mt-3 flex flex-wrap gap-x-2 gap-y-2 text-xl font-extrabold leading-snug text-[#F5F5F3] sm:text-3xl">
+                <p className="mt-3 flex flex-wrap gap-x-2 gap-y-2 text-xl font-extrabold leading-snug text-[#F7F3FC] sm:text-3xl">
                   {focalCue.words.map((w) => {
                     const isHot = activeWord?.id === w.id;
                     const isPast = currentTimeMs >= w.end_ms;
@@ -244,10 +244,10 @@ export function HomeTimingDemo() {
                         }}
                         className={`rounded-lg px-2 py-0.5 transition-colors duration-150 ${
                           isHot
-                            ? "bg-[#DDF76A] text-[#111113]"
+                            ? "bg-[#BBA0FF] text-[#111113]"
                             : isPast
-                              ? "text-[#F5F5F3]"
-                              : "text-[#93959F] hover:text-[#F5F5F3]"
+                              ? "text-[#F7F3FC]"
+                              : "text-[#B6AAC6] hover:text-[#F7F3FC]"
                         }`}
                       >
                         {w.text}
@@ -264,7 +264,7 @@ export function HomeTimingDemo() {
             type="button"
             data-testid="timing-play-btn"
             onClick={() => void togglePlay()}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#F5F5F3] px-5 py-2 text-sm font-semibold text-[#111113] transition hover:bg-white"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#F7F3FC] px-5 py-2 text-sm font-semibold text-[#111113] transition hover:bg-white"
           >
             {isPlaying ? (
               <>
@@ -283,9 +283,9 @@ export function HomeTimingDemo() {
             type="button"
             data-testid="timing-replay-btn"
             onClick={() => void replayPhrase()}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#50515B] bg-[#1C1D20] px-4 py-2 text-sm font-semibold text-[#F5F5F3] transition hover:bg-[#2B2C31]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#605071] bg-[#21182D] px-4 py-2 text-sm font-semibold text-[#F7F3FC] transition hover:bg-[#342842]"
           >
-            <RotateCcw className="h-4 w-4 text-[#DDF76A]" />
+            <RotateCcw className="h-4 w-4 text-[#BBA0FF]" />
             <span>Replay</span>
           </button>
 
@@ -294,16 +294,16 @@ export function HomeTimingDemo() {
             data-testid="timing-sound-btn"
             aria-label={isMuted ? "Turn sound on" : "Mute sound"}
             onClick={toggleSound}
-            className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-full border border-[#2B2C31] bg-[#1C1D20] text-[#F5F5F3] transition hover:border-[#50515B]"
+            className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-full border border-[#342842] bg-[#21182D] text-[#F7F3FC] transition hover:border-[#605071]"
           >
             {isMuted ? (
-              <VolumeX className="h-4 w-4 text-[#93959F]" />
+              <VolumeX className="h-4 w-4 text-[#B6AAC6]" />
             ) : (
-              <Volume2 className="h-4 w-4 text-[#DDF76A]" />
+              <Volume2 className="h-4 w-4 text-[#BBA0FF]" />
             )}
           </button>
 
-          <span className="ml-auto font-mono text-xs text-[#93959F]">
+          <span className="ml-auto font-mono text-xs text-[#B6AAC6]">
             {formatTime(currentTime)} / {formatTime(PHRASE_END_SEC)}
           </span>
         </div>

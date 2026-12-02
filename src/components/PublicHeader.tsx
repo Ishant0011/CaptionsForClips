@@ -4,11 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { FolderKanban, Menu, X } from "lucide-react";
 import { AccountMenu } from "@/components/AccountMenu";
-import { ClipCaptionsLockup } from "@/components/ClipCaptionsLogo";
+import styles from "@/app/home.module.css";
 
 interface PublicHeaderProps {
   userEmail: string | null;
-  variant?: "dark" | "ivory";
 }
 
 const NAV_LINKS = [
@@ -39,15 +38,20 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#2B2C31] bg-[#070709]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+    <header className={styles.header}>
+      <div className={styles.headerInner}>
         {/* Left: Brand */}
         <Link
           href="/"
           aria-label="ClipCaptions home"
           className="shrink-0 rounded-lg transition hover:opacity-90"
         >
-          <ClipCaptionsLockup markSize={28} />
+          <span className={styles.wordmark}>
+            <svg width="43" height="32" viewBox="0 0 43 32" fill="none" aria-hidden="true">
+              <path d="M10 4H7a3 3 0 0 0-3 3v18a3 3 0 0 0 3 3h3M33 4h3a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3h-3M14 11h15m-15 5h15m-15 5h15" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+            </svg>
+            ClipCaptions
+          </span>
         </Link>
 
         {/* Center: Desktop anchors */}
@@ -55,15 +59,9 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
           aria-label="Primary navigation"
           className="hidden items-center gap-1 lg:flex"
         >
-          {NAV_LINKS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#B6B7BE] transition hover:bg-[#1C1D20] hover:text-[#F5F5F3]"
-            >
-              {item.label}
-            </a>
-          ))}
+          <Link href="/#how-it-works" className="rounded-lg px-3 py-2 text-base font-semibold text-white hover:text-[#CEB5FF]">
+            How it works
+          </Link>
         </nav>
 
         {/* Right: Clear signed-out Sign in + Create account OR signed-in Projects + AccountMenu */}
@@ -74,32 +72,22 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
                 href="/projects"
                 prefetch={false}
                 data-testid="header-projects-link"
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#2B2C31] bg-[#141416] px-3.5 py-1.5 text-xs font-semibold text-[#F5F5F3] transition hover:border-[#50515B] hover:bg-[#1C1D20]"
+                className="hidden min-[480px]:inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#342842] bg-[#171020] px-3.5 py-1.5 text-xs font-semibold text-[#F7F3FC] transition hover:border-[#605071] hover:bg-[#21182D]"
               >
-                <FolderKanban className="h-3.5 w-3.5 text-[#DDF76A]" />
+                <FolderKanban className="h-3.5 w-3.5 text-[#BBA0FF]" />
                 <span>Projects</span>
               </Link>
               <AccountMenu userEmail={userEmail} compactMobile />
             </>
           ) : (
-            <>
-              <Link
-                href="/login?mode=signin"
-                prefetch={false}
-                data-testid="header-signin-link"
-                className="hidden min-h-[38px] items-center rounded-full px-3 py-1.5 text-xs font-semibold text-[#B6B7BE] transition hover:text-[#F5F5F3] sm:inline-flex sm:text-sm"
-              >
-                Sign in
-              </Link>
-              <Link
-                href="/login?mode=signup"
-                prefetch={false}
-                data-testid="header-signup-link"
-                className="inline-flex min-h-[38px] items-center rounded-full bg-[#F5F5F3] px-3.5 py-1.5 text-xs font-semibold text-[#111113] transition hover:bg-white sm:px-4"
-              >
-                Create account
-              </Link>
-            </>
+            <Link
+              href="/login?mode=signin"
+              prefetch={false}
+              data-testid="header-signin-link"
+              className={styles.signIn}
+            >
+              Sign in
+            </Link>
           )}
 
           {/* Mobile labeled Menu toggle */}
@@ -110,7 +98,7 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-drawer"
             onClick={() => setMenuOpen((v) => !v)}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#2B2C31] bg-[#141416] px-3 py-1.5 text-xs font-semibold text-[#F5F5F3] transition hover:border-[#50515B] hover:bg-[#1C1D20] lg:hidden"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#342842] bg-[#171020] px-3 py-1.5 text-xs font-semibold text-[#F7F3FC] transition hover:border-[#605071] hover:bg-[#21182D] lg:hidden"
           >
             {menuOpen ? (
               <>
@@ -132,7 +120,7 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
         <div
           id="mobile-nav-drawer"
           data-testid="mobile-nav-drawer"
-          className="border-t border-[#2B2C31] bg-[#070709] px-4 pb-4 pt-2 lg:hidden"
+          className="border-t border-[#342842] bg-[#0B0810] px-4 pb-4 pt-2 lg:hidden"
         >
           <nav
             aria-label="Mobile navigation"
@@ -145,7 +133,7 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
                 prefetch={false}
                 data-testid="mobile-signin-link"
                 onClick={() => setMenuOpen(false)}
-                className="mb-1 rounded-xl border border-[#50515B] bg-[#141416] px-3 py-2.5 text-center text-sm font-semibold text-[#F5F5F3] transition hover:bg-[#1C1D20]"
+                className="mb-1 rounded-xl border border-[#605071] bg-[#171020] px-3 py-2.5 text-center text-sm font-semibold text-[#F7F3FC] transition hover:bg-[#21182D]"
               >
                 Sign in
               </Link>
@@ -156,7 +144,7 @@ export function PublicHeader({ userEmail }: PublicHeaderProps) {
                 ref={userEmail && idx === 0 ? firstItemRef : undefined}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#F5F5F3] transition hover:bg-[#1C1D20]"
+                className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#F7F3FC] transition hover:bg-[#21182D]"
               >
                 {item.label}
               </a>
