@@ -130,12 +130,15 @@ export async function POST(
     );
   }
 
-  // New exports are strictly MP4-only
+  // Supported rendered video exports: burned-in MP4 and transparent ProRes 4444 MOV overlay
   const requestedFormat =
     body.format === undefined || body.format === null ? "mp4" : body.format;
-  if (requestedFormat !== "mp4") {
+  if (requestedFormat !== "mp4" && requestedFormat !== "mov_alpha") {
     return noStoreJson(
-      { error: "New exports support MP4 video only." },
+      {
+        error:
+          "Supported video export formats are mp4 and mov_alpha. Use /exports/srt for SRT captions.",
+      },
       { status: 400 }
     );
   }
@@ -221,6 +224,89 @@ export async function POST(
   }
 
   const admin = createSupabaseAdminClient();
+
+  if (requestedFormat === "mov_alpha") {
+    const movSelect =
+      "id, project_id, revision_id, revision_number, user_id, format, resolution_tier, status, stage_message, attempt_count, max_attempts, bucket_id, output_object_key, output_mime_type, output_filename, output_size_bytes, output_width, output_height, output_duration_ms, error_code, error_message, started_at, completed_at, created_at, updated_at";
+    const movTier = "original";
+
+    const { data: existingMov } = await admin
+      .from("export_jobs")
+      .select(movSelect)
+      .eq("project_id", project.id)
+      .eq("revision_id", revision.id)
+      .eq("format", "mov_alpha")
+      .eq("resolution_tier", movTier)
+      .maybeSingle();
+
+    if (existingMov) {
+      if (existingMov.status === "failed") {
+        const { data: retriedMov, error: retryErr } = await admin
+          .from("export_jobs")
+          .update({
+            status: "queued",
+            stage_message: "Queued for transparent overlay MOV render",
+            attempt_count: 0,
+            attempt_token: null,
+            worker_id: null,
+            lease_expires_at: null,
+            next_run_at: new Date().toISOString(),
+            error_code: null,
+            error_message: null,
+            completed_at: null,
+          })
+          .eq("id", existingMov.id)
+          .eq("user_id", user.id)
+          .select(movSelect)
+          .single();
+
+        if (retryErr || !retriedMov) {
+          return noStoreJson(
+            { error: "Failed to retry transparent overlay export." },
+            { status: 500 }
+          );
+        }
+
+        return noStoreJson(
+          { job: retriedMov as ExportJobRow, idempotent: false, retried: true },
+          { status: 201 }
+        );
+      }
+
+      return noStoreJson(
+        { job: existingMov as ExportJobRow, idempotent: true, retried: false },
+        { status: 200 }
+      );
+    }
+
+    const { data: insertedMov, error: insertErr } = await admin
+      .from("export_jobs")
+      .insert({
+        project_id: project.id,
+        revision_id: revision.id,
+        revision_number: revision.revision_number,
+        user_id: user.id,
+        format: "mov_alpha",
+        resolution_tier: movTier,
+        status: "queued",
+        stage_message: "Queued for transparent overlay MOV render",
+      })
+      .select(movSelect)
+      .single();
+
+    if (insertErr || !insertedMov) {
+      return noStoreJson(
+        { error: "Failed to create transparent overlay export job." },
+        { status: 500 }
+      );
+    }
+
+    return noStoreJson(
+      { job: insertedMov as ExportJobRow, idempotent: false, retried: false },
+      { status: 201 }
+    );
+  }
+
   const { data: rpcData, error: rpcError } = await admin.rpc(
     "request_export_job",
     {

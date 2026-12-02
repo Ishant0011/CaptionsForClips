@@ -437,15 +437,32 @@ async function processExportJob(
     const okUpload = await renewLease("Uploading completed export");
     if (!okUpload) return;
 
-    // Upload only the complete, verified artifact under strict owner-only prefix
+    // Upload only the complete, verified artifact under strict owner-only prefix.
+    // Retry transient storage/proxy errors (e.g. Cloudflare HTTP 520 on large 4K files)
+    // in-place so a completed render is not discarded.
     const outputObjectKey = `${job.userId}/${job.projectId}/exports/${job.jobId}.${rendered.extension}`;
     const outputBuffer = fs.readFileSync(rendered.outputPath);
-    const { error: uploadError } = await supabase.storage
-      .from(job.bucketId)
-      .upload(outputObjectKey, outputBuffer, {
-        contentType: rendered.mimeType,
-        upsert: true,
-      });
+    let uploadError: { message: string } | null = null;
+    for (let uploadAttempt = 1; uploadAttempt <= 3; uploadAttempt++) {
+      if (leaseLost) return;
+      const res = await supabase.storage
+        .from(job.bucketId)
+        .upload(outputObjectKey, outputBuffer, {
+          contentType: rendered.mimeType,
+          upsert: true,
+        });
+      uploadError = res.error;
+      if (!uploadError) break;
+      if (uploadAttempt < 3) {
+        log("warn", "Transient export upload error; retrying upload in-place", {
+          jobId: job.jobId,
+          uploadAttempt,
+          sizeBytes: outputBuffer.length,
+          error: uploadError.message,
+        });
+        await new Promise((r) => setTimeout(r, uploadAttempt * 2000));
+      }
+    }
 
     if (uploadError) {
       throw new RenderError(
