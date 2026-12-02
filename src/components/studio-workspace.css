@@ -1,28 +1,28 @@
 :is(.studio-workspace,.workspace-tone) {
-  --bg-page: #100c0b;
-  --bg-deep: #100c0b;
-  --bg-inset: #15100e;
-  --bg-panel: #1a1412;
-  --bg-elevated: #231b18;
-  --bg-track: #2f2420;
-  --border-divider: #352924;
+  --bg-page: #100d0b;
+  --bg-deep: #100d0b;
+  --bg-inset: #14100d;
+  --bg-panel: #171310;
+  --bg-elevated: #211a16;
+  --bg-track: #2d221c;
+  --border-divider: #3a2b24;
   --border-interactive: #5e4940;
-  --text-primary: #fff3e3;
-  --text-pure: #fff3e3;
-  --text-secondary: #e2d4c6;
-  --text-muted: #baa99b;
-  --accent: #ff795f;
-  --accent-hover: #ff9c80;
-  --accent-soft: #ff795f25;
-  --accent-rgb: 255, 121, 95;
-  background-color: #100c0b;
+  --text-primary: #fff2e4;
+  --text-pure: #fff2e4;
+  --text-secondary: #dfd0c4;
+  --text-muted: #c9b9ac;
+  --accent: #ff7658;
+  --accent-hover: #ff947a;
+  --accent-soft: #ff765826;
+  --accent-rgb: 255, 118, 88;
+  background-color: #100d0b;
 }
 .studio-workspace [data-active-cue="true"] {
-  box-shadow: inset 3px 0 #ff795f;
+  box-shadow: inset 3px 0 #ff7658;
 }
 @media (min-width: 1024px) {
   .studio-workspace [data-studio-view="editor"] {
-    grid-template-columns: 76px minmax(275px, 27%) minmax(0, 1fr) minmax(220px, 23%);
+    grid-template-columns: 62px minmax(256px, 290px) minmax(0, 1fr) minmax(285px, 340px);
     grid-template-rows: auto minmax(0, 1fr);
   }
   .studio-workspace [data-studio-view="editor"] .studio-preview { grid-area: 1 / 3 / 3 / 4 }
@@ -31,7 +31,7 @@
   .studio-workspace :is([data-testid="panel-style"], [data-testid="panel-timing"]) { grid-area: 2 / 2 }
   .studio-workspace [data-testid="panel-captions"] { grid-area: 1 / 4 / 3 / 5 }
   .studio-workspace [data-appearance-collapsed="true"] {
-    grid-template-columns: 76px minmax(0, 1fr) minmax(220px, 23%);
+    grid-template-columns: 62px minmax(0, 1fr) minmax(285px, 340px);
   }
   .studio-workspace [data-appearance-collapsed="true"] .studio-preview { grid-area: 1 / 2 / 3 / 3 }
   .studio-workspace [data-appearance-collapsed="true"] [data-testid="panel-captions"] { grid-area: 1 / 3 / 3 / 4 }
