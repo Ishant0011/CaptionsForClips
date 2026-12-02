@@ -59,7 +59,9 @@ export interface CaptionStyleConfig {
   alignment?: CaptionAlignment;
   letterSpacing?: CaptionLetterSpacing;
   italic?: boolean;
-  kineticPreset?: "none" | "karaoke-fill" | "slide-up";
+  kineticPreset?: "none" | "karaoke-fill" | "slide-up" | "typewriter" | "blur-pop";
+  bilingualEnabled?: boolean;
+  bilingualSize?: "sm" | "md";
 }
 
 export interface RenderCaptionWord {
@@ -77,6 +79,8 @@ export interface RenderCaptionCue {
   text: string;
   words: RenderCaptionWord[];
   timing_mode: "word" | "cue";
+  wordEffects?: Record<string, { effect: "accent" | "pop" | "emoji"; emoji?: string }>;
+  translation?: string | null;
 }
 
 export type ExportResolutionTier =
@@ -421,6 +425,12 @@ function hydrateCues(rawCues: unknown): RenderCaptionCue[] {
         text: typeof c.text === "string" ? c.text : "",
         words,
         timing_mode: timingMode,
+        ...(c.wordEffects && typeof c.wordEffects === "object"
+          ? { wordEffects: c.wordEffects }
+          : {}),
+        ...(typeof c.translation === "string" && c.translation.trim()
+          ? { translation: c.translation.trim().slice(0, 240) }
+          : {}),
       };
     })
     .filter((c) => c.end_ms > c.start_ms && c.text.trim().length > 0)
@@ -697,11 +707,32 @@ export function buildAssScript(params: {
 
   const events: string[] = [];
 
-  const kineticPreset: "none" | "karaoke-fill" | "slide-up" =
+  const kineticPreset:
+    | "none"
+    | "karaoke-fill"
+    | "slide-up"
+    | "typewriter"
+    | "blur-pop" =
     params.style?.kineticPreset === "karaoke-fill" ||
-    params.style?.kineticPreset === "slide-up"
+    params.style?.kineticPreset === "slide-up" ||
+    params.style?.kineticPreset === "typewriter" ||
+    params.style?.kineticPreset === "blur-pop"
       ? params.style.kineticPreset
       : "none";
+  const bilingualEnabled = Boolean(params.style?.bilingualEnabled);
+  const bilingualFontSize = Math.max(
+    18,
+    Math.round(fontSize * (params.style?.bilingualSize === "md" ? 0.76 : 0.64))
+  );
+
+  const appendBilingualAss = (cue: RenderCaptionCue, primary: string): string => {
+    if (!bilingualEnabled || !cue.translation?.trim()) return primary;
+    const cleanTrans = cue.translation
+      .trim()
+      .replace(/[{}]/g, "")
+      .replace(/\r?\n/g, "\\N");
+    return `${primary}\\N{\\fs${bilingualFontSize}\\1c&H00E2E8F0&}${cleanTrans}`;
+  };
 
   for (const cue of cues) {
     const useWordTiming =
@@ -730,22 +761,63 @@ export function buildAssScript(params: {
               : layout.casing === "lowercase"
                 ? w.text.toLowerCase()
                 : w.text;
-          const token = cased.replace(/[{}]/g, "");
+          const fx = cue.wordEffects?.[w.id];
+          const emojiSuffix = fx?.effect === "emoji" && fx.emoji ? ` ${fx.emoji}` : "";
+          const token = `${cased}${emojiSuffix}`.replace(/[{}]/g, "");
           karaokeParts.push(`{\\kf${durCs}}${token}`);
           cursorMs = we;
         }
         const prefix = `{\\1c&H00${layout.accentAssBgr}&\\2c&H00${layout.textAssBgr}&}`;
         events.push(
-          `Dialogue: 0,${startStr},${endStr},Caption,,0,0,0,,${prefix}${karaokeParts.join(" ")}`
+          `Dialogue: 0,${startStr},${endStr},Caption,,0,0,0,,${appendBilingualAss(cue, `${prefix}${karaokeParts.join(" ")}`)}`
         );
       }
       continue;
     }
 
+    // Progressive word-by-word Typewriter reveal
+    if (kineticPreset === "typewriter" && useWordTiming) {
+      for (let wi = 0; wi < cue.words.length; wi++) {
+        const w = cue.words[wi];
+        const nextW = cue.words[wi + 1];
+        const segStart = Math.max(cue.start_ms, w.start_ms);
+        const segEnd = nextW
+          ? Math.max(segStart + 20, Math.min(cue.end_ms, nextW.start_ms))
+          : cue.end_ms;
+        const startStr = formatAssTime(segStart);
+        const endStr = formatAssTime(segEnd);
+        if (startStr === endStr) continue;
+        const revealed = cue.words
+          .slice(0, wi + 1)
+          .map((rw) => {
+            const cased =
+              layout.casing === "uppercase"
+                ? rw.text.toUpperCase()
+                : layout.casing === "lowercase"
+                  ? rw.text.toLowerCase()
+                  : rw.text;
+            const fx = cue.wordEffects?.[rw.id];
+            const emojiSuffix = fx?.effect === "emoji" && fx.emoji ? ` ${fx.emoji}` : "";
+            return `${cased}${emojiSuffix}`.replace(/[{}]/g, "");
+          })
+          .join(" ");
+        events.push(
+          `Dialogue: 0,${startStr},${endStr},Caption,,0,0,0,,${appendBilingualAss(cue, revealed)}`
+        );
+      }
+      continue;
+    }
+
+    const entranceMs = Math.min(
+      160,
+      Math.max(40, Math.round((cue.end_ms - cue.start_ms) * 0.25))
+    );
     const slidePrefix =
       kineticPreset === "slide-up"
-        ? `{\\fad(${Math.min(140, Math.max(40, Math.round((cue.end_ms - cue.start_ms) * 0.25)))},40)}`
-        : "";
+        ? `{\\fad(${entranceMs},40)}`
+        : kineticPreset === "blur-pop"
+          ? `{\\blur6\\fscx92\\fscy92\\t(0,${entranceMs},\\blur0\\fscx100\\fscy100)}`
+          : "";
 
     if (!useWordTiming) {
       const startStr = formatAssTime(cue.start_ms);
@@ -753,7 +825,7 @@ export function buildAssScript(params: {
       if (startStr !== endStr) {
         const text = formatStyledCueRun(cue, layout, null, cue.start_ms);
         events.push(
-          `Dialogue: 0,${startStr},${endStr},Caption,,0,0,0,,${slidePrefix}${text}`
+          `Dialogue: 0,${startStr},${endStr},Caption,,0,0,0,,${appendBilingualAss(cue, `${slidePrefix}${text}`)}`
         );
       }
       continue;

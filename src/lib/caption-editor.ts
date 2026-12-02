@@ -24,7 +24,19 @@ export type CaptionEmphasisMode =
   | "cue";
 export type CaptionAlignment = "center" | "left";
 export type CaptionLetterSpacing = "tight" | "normal" | "wide";
-export type CaptionKineticPreset = "none" | "karaoke-fill" | "slide-up";
+export type CaptionKineticPreset =
+  | "none"
+  | "karaoke-fill"
+  | "slide-up"
+  | "typewriter"
+  | "blur-pop";
+
+export interface PowerWordEffect {
+  effect: "accent" | "pop" | "emoji";
+  emoji?: string;
+}
+
+export const POWER_WORD_EMOJIS = ["🔥", "✨", "💡", "🎯", "🚀", "👏"] as const;
 export type CaptionTemplateCategory =
   | "Clean"
   | "Creator"
@@ -94,6 +106,8 @@ export interface CaptionStyleConfig {
   letterSpacing?: CaptionLetterSpacing;
   italic?: boolean;
   kineticPreset?: CaptionKineticPreset;
+  bilingualEnabled?: boolean;
+  bilingualSize?: "sm" | "md";
 }
 
 export interface SavedCaptionPresetRow {
@@ -107,6 +121,10 @@ export interface SavedCaptionPresetRow {
 
 export interface EditorCue extends NormalizedCaptionCue {
   timing_mode: "word" | "cue";
+  /** Optional per-word emphasis/emoji keyed by word.id; pruned if word is removed. */
+  wordEffects?: Record<string, PowerWordEffect>;
+  /** Optional secondary translated caption line linked to this cue's timing. */
+  translation?: string | null;
 }
 
 export interface CaptionLayoutMetrics {
@@ -146,6 +164,8 @@ export interface CaptionLayoutMetrics {
   assSpacing: number;
   italic: boolean;
   kineticPreset: CaptionKineticPreset;
+  bilingualEnabled: boolean;
+  bilingualSize: "sm" | "md";
 }
 
 export const CAPTION_ACCENTS: Record<
@@ -892,9 +912,13 @@ export function computeCaptionLayout(
     italic,
     kineticPreset:
       style?.kineticPreset === "karaoke-fill" ||
-      style?.kineticPreset === "slide-up"
+      style?.kineticPreset === "slide-up" ||
+      style?.kineticPreset === "typewriter" ||
+      style?.kineticPreset === "blur-pop"
         ? style.kineticPreset
         : "none",
+    bilingualEnabled: Boolean(style?.bilingualEnabled),
+    bilingualSize: style?.bilingualSize === "md" ? "md" : "sm",
   };
 }
 
@@ -926,6 +950,8 @@ export function normalizeCaptionStyle(
     letterSpacing: layout.letterSpacing,
     italic: layout.italic,
     kineticPreset: layout.kineticPreset,
+    bilingualEnabled: layout.bilingualEnabled,
+    bilingualSize: layout.bilingualSize,
   };
 }
 
@@ -1085,9 +1111,24 @@ export function validateCaptionStyle(
     s.kineticPreset !== undefined &&
     s.kineticPreset !== "none" &&
     s.kineticPreset !== "karaoke-fill" &&
-    s.kineticPreset !== "slide-up"
+    s.kineticPreset !== "slide-up" &&
+    s.kineticPreset !== "typewriter" &&
+    s.kineticPreset !== "blur-pop"
   ) {
     return { ok: false, error: "Invalid kinetic preset." };
+  }
+  if (
+    s.bilingualEnabled !== undefined &&
+    typeof s.bilingualEnabled !== "boolean"
+  ) {
+    return { ok: false, error: "Invalid bilingual toggle." };
+  }
+  if (
+    s.bilingualSize !== undefined &&
+    s.bilingualSize !== "sm" &&
+    s.bilingualSize !== "md"
+  ) {
+    return { ok: false, error: "Invalid bilingual font size." };
   }
   return {
     ok: true,
@@ -1401,6 +1442,30 @@ export function editSingleWordInCue(
   });
 }
 
+function sanitizeWordEffects(
+  raw: unknown,
+  words: NormalizedCaptionWord[]
+): Record<string, PowerWordEffect> | undefined {
+  if (!raw || typeof raw !== "object" || words.length === 0) return undefined;
+  const validIds = new Set(words.map((w) => w.id));
+  const out: Record<string, PowerWordEffect> = {};
+  for (const [wordId, val] of Object.entries(raw as Record<string, unknown>)) {
+    if (!validIds.has(wordId) || !val || typeof val !== "object") continue;
+    const v = val as Partial<PowerWordEffect>;
+    if (v.effect === "accent" || v.effect === "pop") {
+      out[wordId] = { effect: v.effect };
+    } else if (
+      v.effect === "emoji" &&
+      typeof v.emoji === "string" &&
+      v.emoji.trim().length > 0 &&
+      v.emoji.trim().length <= 8
+    ) {
+      out[wordId] = { effect: "emoji", emoji: v.emoji.trim() };
+    }
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 export function hydrateEditorCues(rawCues: unknown): EditorCue[] {
   if (!Array.isArray(rawCues)) return [];
 
@@ -1413,6 +1478,11 @@ export function hydrateEditorCues(rawCues: unknown): EditorCue[] {
         : words.length > 0
           ? "word"
           : "cue";
+    const wordEffects = sanitizeWordEffects(c.wordEffects, words);
+    const translation =
+      typeof c.translation === "string" && c.translation.trim()
+        ? c.translation.trim().slice(0, 240)
+        : undefined;
 
     return {
       id: typeof c.id === "string" && c.id ? c.id : `cue-${idx + 1}`,
@@ -1421,6 +1491,8 @@ export function hydrateEditorCues(rawCues: unknown): EditorCue[] {
       text: typeof c.text === "string" ? c.text : "",
       words,
       timing_mode: timingMode,
+      ...(wordEffects ? { wordEffects } : {}),
+      ...(translation ? { translation } : {}),
     };
   });
 }
@@ -1609,6 +1681,12 @@ export function validateCaptionRevisionInput(input: {
       }
     }
 
+    const wordEffects = sanitizeWordEffects(raw.wordEffects, words);
+    const translation =
+      typeof raw.translation === "string" && raw.translation.trim()
+        ? raw.translation.trim().slice(0, 240)
+        : undefined;
+
     normalizedCues.push({
       id: typeof raw.id === "string" && raw.id ? raw.id : `cue-${i + 1}`,
       start_ms: startMs,
@@ -1616,6 +1694,8 @@ export function validateCaptionRevisionInput(input: {
       text,
       words,
       timing_mode: timingMode,
+      ...(wordEffects ? { wordEffects } : {}),
+      ...(translation ? { translation } : {}),
     });
   }
 

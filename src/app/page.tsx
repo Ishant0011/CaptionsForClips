@@ -5,6 +5,7 @@ import { HOMEPAGE_TITLE, SITE_DESCRIPTION, SITE_NAME, getPublicOrigin } from "@/
 import { getVerifiedUser } from "@/lib/supabase/server";
 import { HeroPoster } from "@/components/caption-poster/HeroPoster";
 import { PosterDemos } from "@/components/caption-poster/PosterDemos";
+import { HomeLiveHookDemo } from "@/components/HomeLiveHookDemo";
 import manifest from "@/components/caption-poster/manifest.json";
 import "./caption-poster.css";
 
@@ -57,6 +58,9 @@ export default async function HomePage() {
       <main>
         <HeroPoster />
         <PosterDemos />
+        <div className="cp-shell pb-10">
+          <HomeLiveHookDemo />
+        </div>
         <section id="faq" className="cp-section cp-faq">
           <div className="cp-shell cp-split">
             <h2>Before you upload.</h2>
