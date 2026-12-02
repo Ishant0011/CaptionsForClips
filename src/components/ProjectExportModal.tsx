@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Clock,
   Download,
+  FileCode2,
   Film,
   Loader2,
   RefreshCw,
@@ -20,7 +21,16 @@ import {
   type ExportJobRow,
   type ExportResolutionTier,
 } from "@/lib/exports";
+import {
+  FCPXML_SCHEMA_VERSION,
+  SUPPORTED_FRAME_RATES,
+  type SupportedFrameRateKey,
+} from "@/lib/fcpxml";
 import { formatBytes } from "@/lib/uploads";
+
+const FCPXML_EXPORT_ENABLED =
+  process.env.NEXT_PUBLIC_FCPXML_EXPORT_ENABLED === "true";
+const FCPXML_FRAME_RATE_LIST = Object.values(SUPPORTED_FRAME_RATES);
 
 interface ProjectExportModalProps {
   open: boolean;
@@ -177,6 +187,8 @@ export function ProjectExportModal({
   const [requestingTier, setRequestingTier] =
     useState<ExportResolutionTier | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [fcpxmlFps, setFcpxmlFps] = useState<SupportedFrameRateKey>("29.97");
+  const [exportingFcpxml, setExportingFcpxml] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
@@ -310,9 +322,67 @@ export function ProjectExportModal({
     }
   };
 
+  const downloadFcpxml = async () => {
+    if (
+      !FCPXML_EXPORT_ENABLED ||
+      hasUnsavedChanges ||
+      saveStatus !== "saved" ||
+      !savedRevisionId
+    ) {
+      return;
+    }
+
+    setExportingFcpxml(true);
+    setError(null);
+
+    try {
+      const params = new URLSearchParams({
+        revisionId: savedRevisionId,
+        fps: fcpxmlFps,
+      });
+      const res = await fetch(
+        `/api/projects/${projectId}/exports/fcpxml?${params.toString()}`,
+        { cache: "no-store" }
+      );
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(
+          (typeof data.error === "string" && data.error) ||
+            "Could not generate Final Cut Pro XML (.fcpxml). Try saving again or use SRT export."
+        );
+        return;
+      }
+
+      const xmlText = await res.text();
+      const disposition = res.headers.get("Content-Disposition") ?? "";
+      const filenameMatch = disposition.match(/filename="([^"]+)"/i);
+      const filename =
+        filenameMatch?.[1] || `clipcaptions-rev${savedRevisionNumber}.fcpxml`;
+
+      const blob = new Blob([xmlText], {
+        type: "application/xml;charset=utf-8",
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.rel = "noopener noreferrer";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setError("Network error while exporting Final Cut Pro XML (.fcpxml).");
+    } finally {
+      setExportingFcpxml(false);
+    }
+  };
+
   if (!open) return null;
 
-  const canExportCurrentDraft = !hasUnsavedChanges && Boolean(savedRevisionId);
+  const canExportCurrentDraft =
+    !hasUnsavedChanges && saveStatus === "saved" && Boolean(savedRevisionId);
   const queuedSeconds =
     selectedTierJob?.status === "queued"
       ? Math.max(
@@ -639,6 +709,119 @@ export function ProjectExportModal({
             )}
           </div>
         )}
+
+        {/* Final Cut Pro XML (.fcpxml) Caption-Only Project Export */}
+        <div
+          data-testid="export-fcpxml-card"
+          className="mt-4 rounded-xl border border-ink/12 bg-inset p-3.5"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-2.5">
+            <div className="flex min-w-0 items-start gap-2.5">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink/12 bg-panel text-accent">
+                <FileCode2 className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-sm font-semibold text-ink">
+                    Final Cut Pro XML (.fcpxml)
+                  </p>
+                  <span className="rounded bg-elevated px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink-secondary">
+                    FCPXML v{FCPXML_SCHEMA_VERSION}
+                  </span>
+                  {!FCPXML_EXPORT_ENABLED && (
+                    <span
+                      data-testid="export-fcpxml-gated-badge"
+                      className="rounded-full border border-amber-400/35 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold text-amber-200"
+                    >
+                      Gated for Mac FCP review
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                  Open a caption-only project in Final Cut Pro. Edit the caption
+                  text and timing there, and add your original video separately.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <p className="mt-2 text-[11px] leading-relaxed text-ink-muted">
+            ClipCaptions fonts, word animations, and visual presets are not
+            carried into XML. Use MP4 for the exact burned-in look, or SRT if
+            importing captions into an existing Final Cut project.
+          </p>
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-ink/8 pt-3">
+            <label className="inline-flex items-center gap-2 text-[11px] text-ink-secondary">
+              <span className="font-medium text-ink">Timeline rate</span>
+              <select
+                aria-label="Final Cut Pro timeline frame rate"
+                data-testid="export-fcpxml-fps"
+                value={fcpxmlFps}
+                disabled={!FCPXML_EXPORT_ENABLED || exportingFcpxml}
+                onChange={(e) =>
+                  setFcpxmlFps(e.target.value as SupportedFrameRateKey)
+                }
+                className="rounded-lg border border-ink/15 bg-panel px-2.5 py-1.5 font-mono text-[11px] text-ink outline-none focus:border-accent disabled:opacity-50"
+              >
+                {FCPXML_FRAME_RATE_LIST.map((spec) => (
+                  <option key={spec.key} value={spec.key}>
+                    {spec.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <button
+              type="button"
+              data-testid="export-download-fcpxml"
+              disabled={
+                !FCPXML_EXPORT_ENABLED ||
+                !canExportCurrentDraft ||
+                exportingFcpxml
+              }
+              onClick={() => void downloadFcpxml()}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-ink/15 bg-elevated px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-accent/55 hover:text-accent-hover disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              {exportingFcpxml ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5" />
+              )}
+              <span>
+                {FCPXML_EXPORT_ENABLED
+                  ? "Export XML for Final Cut Pro (.fcpxml)"
+                  : "Final Cut Pro XML (.fcpxml)"}
+              </span>
+            </button>
+          </div>
+
+          {!FCPXML_EXPORT_ENABLED ? (
+            <p className="mt-2.5 rounded-lg border border-amber-400/25 bg-amber-400/10 px-2.5 py-2 text-[11px] leading-relaxed text-amber-200">
+              XML download is gated until native Mac Final Cut Pro import
+              verification passes. MP4 export above remains fully available.
+            </p>
+          ) : (
+            <ol className="mt-2.5 list-decimal space-y-1 border-t border-ink/8 pl-4 pt-2.5 text-[11px] leading-relaxed text-ink-muted">
+              <li>
+                In Final Cut Pro, choose{" "}
+                <span className="font-medium text-ink-secondary">
+                  File &rarr; Import &rarr; XML...
+                </span>{" "}
+                and select the downloaded{" "}
+                <code className="font-mono text-ink-secondary">.fcpxml</code>{" "}
+                file.
+              </li>
+              <li>
+                Open the imported caption-only project from the event browser.
+              </li>
+              <li>
+                Add your original video clip beneath the caption lane to align
+                footage with the editable captions.
+              </li>
+            </ol>
+          )}
+        </div>
 
         {/* Export History (Other Tiers + Earlier Revisions + Preserved Legacy SRT/MOV Artifacts) */}
         {historyJobs.length > 0 && (

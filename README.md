@@ -8,6 +8,7 @@ ClipCaptions is a word-synced caption editor and export studio for vertical shor
 2. **Review and style captions in Studio**: Edit cue text and word timing, search and jump by timestamp, toggle safe-area guides, and switch presets or typography in the editor (`/studio` for the local sample, `/projects/[id]/editor` for private projects).
 3. **Export in supported formats**:
    - **Burned-in MP4**: H.264/AAC video with styled captions rendered onto the video and source audio preserved (9:16 portrait stage for audio-only uploads).
+   - **Final Cut Pro XML (`.fcpxml`)** *(gated for review)*: Deterministic [FCPXML v1.11](https://developer.apple.com/documentation/professional_video_applications/fcpxml_reference) caption-only project (`iTT` caption lane) with editable caption text and timing, generated directly from the saved caption revision with zero paid APIs or render workers. Users supply their original video in Final Cut Pro; ClipCaptions fonts, word animations, and visual presets are not carried into XML. Set `NEXT_PUBLIC_FCPXML_EXPORT_ENABLED=true` after native Mac Final Cut Pro `File -> Import -> XML` verification passes (verify serializer fixtures with `node scripts/verify-fcpxml.mjs`).
    - **SRT subtitles**: Deterministic UTF-8 SubRip files preserving multiline cues, Unicode text, exact timing, and gaps.
    - **Transparent MOV**: Apple ProRes 4444 (`yuva444p10le`) with real alpha, captions only, no audio, and full clip duration for external compositing.
 
@@ -86,6 +87,7 @@ Run the same checks enforced by [`.github/workflows/security-gate.yml`](.github/
 
 ```bash
 pnpm security:scan                              # Redacted secret scan (working tree, Docker context, Git history)
+node scripts/verify-fcpxml.mjs                  # Deterministic FCPXML v1.11 fixture & schema checks
 pnpm audit --audit-level=high                   # High/critical dependency audit
 pnpm lint                                       # Next.js ESLint checks
 pnpm typecheck                                  # Next.js TypeScript strict typecheck
