@@ -33,14 +33,14 @@
 .cp-hero h1{display:contents}
 .cp-hero h1 span{display:block;white-space:nowrap;text-transform:uppercase;font:700 clamp(4rem,8.4vw,8rem)/.82 Poster,Impact,sans-serif;letter-spacing:-.045em;transform:skewX(-7deg);animation:cp-arrive 670ms ease-out both;text-shadow:0 .12em .5em #15090680}
 .cp-hero h1 span:nth-child(1){grid-area:1/1;justify-self:end}
-.cp-hero h1 span:nth-child(2){grid-area:1/3;animation-delay:75ms}
-.cp-hero h1 span:nth-child(3){grid-area:2/1;justify-self:end;animation-delay:150ms}
-.cp-hero h1 span:nth-child(4){grid-area:2/3;animation-delay:225ms}
+.cp-hero h1 span:nth-child(2){grid-area:1/3;animation-delay:55ms}
+.cp-hero h1 span:nth-child(3){grid-area:2/1;justify-self:end;animation-delay:110ms}
+.cp-hero h1 span:nth-child(4){grid-area:2/3;animation-delay:165ms}
 .cp-hero p{grid-area:3/1;justify-self:end;max-width:25ch;margin:0;color:#ffe0c6}
 .cp-actions{display:flex;flex-wrap:wrap;gap:8px}
 .cp-hero .cp-actions{grid-area:3/3}
 .cp-hero-player{grid-area:1/2/4/3;width:clamp(230px,calc((100svh - 198px)*.5625),345px);position:relative}
-.cp-hero-player .cp-frame::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border:1px solid #ffe2ac;clip-path:inset(0 100% 0 0);animation:cp-sweep 1100ms 180ms ease-out}
+.cp-hero-player .cp-frame::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border:1px solid #ffe2ac;clip-path:inset(0 100% 0 0);animation:cp-sweep 900ms 140ms ease-out}
 .cp-section{padding:clamp(64px,9vw,134px) 0;border-top:1px solid #b7614850}
 .cp :is(section,details)[id]{scroll-margin-top:82px}
 .cp-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,6vw,90px);align-items:center}
