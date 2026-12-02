@@ -1072,18 +1072,18 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
           <Link
             href="/upload"
             data-testid="empty-new-project-btn"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FFF3E3] px-5 py-2.5 text-sm font-semibold text-[#210C07] transition hover:bg-white"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF7658] px-5 py-2.5 text-sm font-semibold text-[#20110C] transition hover:bg-[#FF947A]"
           >
             <Plus className="h-4 w-4" />
-            <span>New project</span>
+            <span>Add captions</span>
           </Link>
           <Link
             href="/studio"
             data-testid="empty-sample-studio-link"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#5E4940] bg-[#231B18] px-4 py-2.5 text-sm font-semibold text-[#FFF3E3] transition hover:bg-[#352924]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#5E4940] bg-[#211A16] px-4 py-2.5 text-sm font-semibold text-[#FFF2E4] transition hover:border-[#FF7658]/60 hover:bg-[#2B221D]"
           >
-            <Play className="h-4 w-4 fill-current text-[#FF795F]" />
-            <span>Try the public sample</span>
+            <Play className="h-4 w-4 fill-current text-[#FF7658]" />
+            <span>Try a sample</span>
           </Link>
         </div>
       </div>
@@ -1091,7 +1091,68 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
   }
 
   return (
-    <div data-testid="projects-workspace" data-view-mode={viewMode}>
+    <div
+      data-testid="projects-workspace"
+      data-view-mode={viewMode}
+      className="lg:grid lg:grid-cols-[216px_minmax(0,1fr)] lg:items-start lg:gap-5"
+    >
+      {/* Slim desktop library sidebar */}
+      <aside
+        aria-label="Library navigation"
+        className="hidden lg:sticky lg:top-20 lg:flex lg:flex-col lg:gap-1.5 lg:rounded-2xl lg:border lg:border-[#3A2B24] lg:bg-[#171310] lg:p-3"
+      >
+        <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9B9AC]">
+          Library
+        </p>
+        {(
+          [
+            { id: "all", label: "All projects", count: projects.length },
+            { id: "starred", label: "Starred", count: starredIds.length },
+            {
+              id: "ready",
+              label: "Ready",
+              count: projects.filter((p) => p.status === "ready").length,
+            },
+          ] as const
+        ).map((item) => {
+          const active = statusFilter === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setStatusFilter(item.id)}
+              className={`flex min-h-[38px] items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition ${
+                active
+                  ? "border-l-2 border-[#FF7658] bg-[#211A16] text-[#FFF2E4]"
+                  : "border-l-2 border-transparent text-[#C9B9AC] hover:bg-[#211A16]/60 hover:text-[#FFF2E4]"
+              }`}
+            >
+              <span>{item.label}</span>
+              <span className="font-mono text-[11px] tabular-nums text-[#A69589]">
+                {item.count}
+              </span>
+            </button>
+          );
+        })}
+
+        <div className="my-2 border-t border-[#3A2B24]" />
+        <Link
+          href="/upload"
+          className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-[#FF7658] px-3 py-1.5 text-xs font-semibold text-[#20110C] transition hover:bg-[#FF947A]"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          <span>Add captions</span>
+        </Link>
+        <Link
+          href="/studio"
+          className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-[#3A2B24] bg-[#211A16] px-3 py-1.5 text-xs font-semibold text-[#FFF2E4] transition hover:border-[#FF7658]/60"
+        >
+          <Play className="h-3 w-3 fill-current text-[#FF7658]" />
+          <span>Try a sample</span>
+        </Link>
+      </aside>
+
+      <div className="min-w-0">
       {/* Polite screen-reader announcements for filter/search/completion */}
       <div aria-live="polite" className="sr-only">
         {liveAnnouncement}
@@ -1141,56 +1202,74 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
         </div>
       )}
 
-      {/* 1. COMPACT SINGLE TITLE ROW: Projects + Inline Continue Chip (desktop) + New Project */}
-      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5">
+      {/* 1. COMPACT HEADING + SINGLE ROW OF SHORT ACTION CARDS */}
+      <div className="mb-3 flex items-center justify-between gap-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <h1 className="text-xl font-extrabold tracking-tight text-[#FFF3E3] sm:text-2xl">
+          <h1 className="text-xl font-extrabold tracking-tight text-[#FFF2E4] sm:text-2xl">
             Projects
           </h1>
-          <span className="rounded-full border border-[#352924] bg-[#1A1412] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#A69589]">
+          <span className="rounded-full border border-[#3A2B24] bg-[#171310] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#C9B9AC]">
             {projects.length}
           </span>
-
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/studio"
-            data-testid="projects-try-sample-btn"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#352924] bg-[#1A1412] px-3.5 py-1.5 text-xs font-semibold text-[#FFF3E3] transition hover:border-[#FF795F]/60 hover:bg-[#231B18] sm:px-4 sm:text-sm"
-          >
-            <Play className="h-3.5 w-3.5 fill-current text-[#FF795F]" />
-            <span>Try a sample</span>
-          </Link>
-
-          <Link
-            href="/upload"
-            data-testid="new-project-header-btn"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#FF795F] px-4 py-1.5 text-xs font-semibold text-[#210C07] shadow-sm transition hover:bg-[#FF9C80] sm:px-5 sm:text-sm"
-          >
-            <Plus className="h-4 w-4" />
-            <span>New project</span>
-          </Link>
         </div>
       </div>
 
-      {/* Resume the last editable project in the unfiltered library. */}
-      {continueProject && (
-        <button
-          type="button"
-          data-testid="projects-continue-btn"
-          onClick={() => navigateToEditor(continueProject.id)}
-          className="mb-3 flex w-full items-center justify-between gap-2 rounded-xl border border-[#352924] bg-[#1A1412] px-3 py-2 text-left transition hover:border-[#FF795F]/55 min-h-[44px]"
+      <div className="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <Link
+          href="/upload"
+          data-testid="new-project-header-btn"
+          className="group flex min-h-[68px] items-center gap-3 rounded-xl border border-[#FF7658]/50 bg-[#FF7658] px-3.5 py-2.5 text-[#20110C] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#FF947A]"
         >
-          <span className="min-w-0 truncate text-xs text-[#D8C8BC]">
-            <span className="font-semibold text-[#FF795F]">Continue editing:</span>{" "}
-            <span className="font-medium text-[#FFF3E3]">
-              {continueProject.title}
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#20110C]/15">
+            <Plus className="h-4 w-4" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-bold leading-tight">
+              Add captions
+            </span>
+            <span className="mt-0.5 block truncate text-[11px] text-[#20110C]/80">
+              Upload a clip to generate timed captions
             </span>
           </span>
-          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#FF795F]" />
-        </button>
-      )}
+        </Link>
+
+        {continueProject && (
+          <button
+            type="button"
+            data-testid="projects-continue-btn"
+            onClick={() => navigateToEditor(continueProject.id)}
+            className="group flex min-h-[68px] items-center justify-between gap-3 rounded-xl border border-[#3A2B24] bg-[#171310] px-3.5 py-2.5 text-left transition hover:-translate-y-0.5 hover:border-[#FF7658]/60 hover:bg-[#211A16]"
+          >
+            <span className="min-w-0">
+              <span className="block text-sm font-bold leading-tight text-[#FFF2E4]">
+                Continue editing
+              </span>
+              <span className="mt-0.5 block truncate text-[11px] text-[#C9B9AC]">
+                {continueProject.title}
+              </span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-[#FF7658] transition group-hover:translate-x-0.5" />
+          </button>
+        )}
+
+        <Link
+          href="/studio"
+          data-testid="projects-try-sample-btn"
+          className="group flex min-h-[68px] items-center gap-3 rounded-xl border border-[#3A2B24] bg-[#171310] px-3.5 py-2.5 text-left transition hover:-translate-y-0.5 hover:border-[#FF7658]/60 hover:bg-[#211A16]"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#3A2B24] bg-[#211A16] text-[#FF7658]">
+            <Play className="h-3.5 w-3.5 fill-current" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-bold leading-tight text-[#FFF2E4]">
+              Try a sample
+            </span>
+            <span className="mt-0.5 block truncate text-[11px] text-[#C9B9AC]">
+              Open the local sample editor right away
+            </span>
+          </span>
+        </Link>
+      </div>
 
       {/* 2. COMPACT UNIFIED SEARCH, FILTERS, SORT, VIEW & STATUS TOOLBAR */}
       <div
@@ -1490,7 +1569,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
           <button
             type="button"
             onClick={clearFilters}
-            className="mt-4 inline-flex min-h-[40px] items-center rounded-full bg-[#FFF3E3] px-4 py-2 text-xs font-semibold text-[#210C07] transition hover:bg-white"
+            className="mt-4 inline-flex min-h-[40px] items-center rounded-xl bg-[#FF7658] px-4 py-2 text-xs font-semibold text-[#20110C] transition hover:bg-[#FF947A]"
           >
             Show all projects
           </button>
@@ -2774,6 +2853,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
           </div>
         );
       })()}
+      </div>
     </div>
   );
 }

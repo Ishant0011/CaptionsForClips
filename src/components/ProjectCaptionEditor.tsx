@@ -9,6 +9,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   AudioLines,
+  BookOpen,
   Captions,
   CaptionsOff,
   Check,
@@ -34,6 +35,7 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
+  SlidersHorizontal,
   Sparkles,
   Undo2,
   Upload,
@@ -60,6 +62,7 @@ import {
 import { AccountMenu } from "@/components/AccountMenu";
 import { ClipCaptionsMark } from "@/components/ClipCaptionsLogo";
 import { EditorCaptionOverlay } from "@/components/EditorCaptionOverlay";
+import { EditorGuideTour } from "@/components/EditorGuideTour";
 import { EditorTimeline } from "@/components/EditorTimeline";
 import { GeminiCaptionAssistantModal } from "@/components/GeminiCaptionAssistantModal";
 import { ProjectExportModal } from "@/components/ProjectExportModal";
@@ -68,6 +71,7 @@ import { StudioTabs, type StudioMobileTab } from "@/components/StudioTabs";
 import type { GeminiCueUpdate } from "@/lib/gemini";
 import {
   formatResolutionTierLabel,
+  generateSrtFromCues,
   type ExportJobRow,
   type ExportResolutionTier,
 } from "@/lib/exports";
@@ -198,15 +202,46 @@ export function ProjectCaptionEditor({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [previewExpanded, setPreviewExpanded] = useState(false);
   const [appearanceCollapsed, setAppearanceCollapsed] = useState(false);
-  const [desktopTask, setDesktopTask] = useState<"style" | "timing">("style");
+  const [advancedToolsOpen, setAdvancedToolsOpen] = useState(false);
+  const [findCaptionsOpen, setFindCaptionsOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const guideTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const [desktopTask, setDesktopTask] = useState<"captions" | "style" | "timing">("captions");
   const [desktopTimelineDockOpen, setDesktopTimelineDockOpen] = useState(false);
 
-  const selectDesktopTask = useCallback((next: "style" | "timing") => {
+  const selectDesktopTask = useCallback((next: "captions" | "style" | "timing") => {
     setDesktopTask(next);
     setAppearanceCollapsed(false);
     if (next === "timing") {
+      setAdvancedToolsOpen(true);
       setDesktopTimelineDockOpen(true);
     }
+  }, []);
+
+  const toggleAdvancedTools = useCallback(() => {
+    setAdvancedToolsOpen((prev) => {
+      const next = !prev;
+      setDesktopTimelineDockOpen(next);
+      if (!next && desktopTask === "timing") {
+        setDesktopTask("captions");
+      } else if (next && desktopTask === "captions") {
+        setDesktopTask("style");
+      }
+      return next;
+    });
+  }, [desktopTask]);
+
+  const handleDownloadSampleSrt = useCallback((targetCues: EditorCue[]) => {
+    const srtContent = generateSrtFromCues(targetCues);
+    const blob = new Blob([srtContent], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "clipcaptions-sample.srt";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }, []);
   const [replaceOpen, setReplaceOpen] = useState(false);
   const [replaceQuery, setReplaceQuery] = useState("");
@@ -1646,7 +1681,33 @@ export function ProjectCaptionEditor({
               </button>
             </div>
 
-            {!isSampleMode && (
+            <button
+              ref={guideTriggerRef}
+              type="button"
+              data-testid="editor-guide-btn"
+              onClick={() => setGuideOpen(true)}
+              className="inline-flex items-center gap-1 rounded-lg border border-ink/15 bg-panel px-2 py-1 text-xs font-medium text-ink transition hover:border-accent/60 hover:text-accent-hover sm:gap-1.5 sm:px-2.5 sm:py-1.5"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-accent" />
+              <span>Editor guide</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="advanced-tools-toggle"
+              aria-pressed={advancedToolsOpen}
+              onClick={toggleAdvancedTools}
+              className={`hidden items-center gap-1 rounded-lg border px-2 py-1 text-xs font-medium transition md:inline-flex sm:gap-1.5 sm:px-2.5 sm:py-1.5 ${
+                advancedToolsOpen
+                  ? "border-accent/60 bg-accent-soft text-accent-hover"
+                  : "border-ink/15 bg-panel text-ink-secondary hover:border-ink/30 hover:text-ink"
+              }`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span>Advanced tools</span>
+            </button>
+
+            {!isSampleMode && advancedToolsOpen && (
               <button
                 type="button"
                 data-testid="open-gemini-assist-btn"
@@ -1672,13 +1733,23 @@ export function ProjectCaptionEditor({
                   </button>
                 )}
 
+                <button
+                  type="button"
+                  data-testid="sample-download-srt-btn"
+                  onClick={() => handleDownloadSampleSrt(cues)}
+                  className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-xs font-semibold text-page transition hover:bg-accent-hover sm:gap-1.5 sm:px-3.5 sm:py-1.5"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Download SRT</span>
+                </button>
+
                 <a
                   href="/upload"
                   data-testid="sample-upload-cta"
-                  className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-xs font-semibold text-page transition hover:bg-accent-hover sm:gap-1.5 sm:px-3.5 sm:py-1.5"
+                  className="hidden items-center gap-1 rounded-lg border border-ink/15 bg-panel px-2.5 py-1 text-xs font-semibold text-ink transition hover:border-accent/60 sm:inline-flex sm:gap-1.5 sm:px-3 sm:py-1.5"
                 >
-                  <Upload className="h-3.5 w-3.5" />
-                  <span>Upload a clip to export</span>
+                  <Upload className="h-3.5 w-3.5 text-accent" />
+                  <span>Upload a clip</span>
                 </a>
               </>
             ) : (
@@ -1956,6 +2027,7 @@ export function ProjectCaptionEditor({
           data-testid="editor-canvas-first-layout"
           data-studio-view={viewMode}
           data-desktop-task={desktopTask}
+          data-advanced-tools={advancedToolsOpen ? "true" : "false"}
           data-appearance-collapsed={appearanceCollapsed ? "true" : "false"}
           className={
             viewMode === "timeline"
@@ -2447,18 +2519,22 @@ export function ProjectCaptionEditor({
                 appearanceCollapsed ? "flex lg:hidden" : "flex"
               }`}
             >
-              {/* Desktop 3-Task Switcher */}
+              {/* Desktop Work Panel Tabs: Captions & Style by default; Style & Timing in Advanced 4-col view */}
               <div
                 role="tablist"
-                aria-label="Appearance and timing"
+                aria-label="Editor panels"
                 data-testid="desktop-task-tabs"
                 className="hidden shrink-0 grid-cols-2 gap-1 rounded-xl border border-ink/10 bg-[#1A1412] p-1 lg:grid"
               >
-                {(
-                  [
-                    { id: "style", label: "Appearance", count: null },
-                    { id: "timing", label: "Timing", count: null },
-                  ] as const
+                {(advancedToolsOpen
+                  ? ([
+                      { id: "style", label: "Style", count: null },
+                      { id: "timing", label: "Timing", count: null },
+                    ] as const)
+                  : ([
+                      { id: "captions", label: "Captions", count: cues.length },
+                      { id: "style", label: "Style", count: null },
+                    ] as const)
                 ).map((tab) => {
                   const isActive = desktopTask === tab.id;
                   return (
@@ -2501,7 +2577,7 @@ export function ProjectCaptionEditor({
                 data-testid="panel-captions"
                 className={`cc-panel-enter min-w-0 flex-1 flex-col lg:min-h-0 ${
                   mobileTab === "captions" ? "flex" : "hidden"
-                } lg:flex`}
+                } ${advancedToolsOpen || desktopTask === "captions" ? "lg:flex" : "lg:hidden"}`}
               >
               <div className="flex flex-col rounded-2xl border border-ink/10 bg-[#1A1412] p-3 lg:h-full lg:min-h-0">
                 {/* Transcript Header: Title, Visible Follow Playback Toggle, and Timeline Action */}
@@ -2516,6 +2592,29 @@ export function ProjectCaptionEditor({
                   </div>
 
                   <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-testid="find-captions-toggle"
+                      aria-expanded={findCaptionsOpen || Boolean(searchQuery)}
+                      onClick={() => {
+                        setFindCaptionsOpen((prev) => {
+                          const next = !prev;
+                          if (next) {
+                            window.setTimeout(() => searchInputRef.current?.focus(), 20);
+                          }
+                          return next;
+                        });
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${
+                        findCaptionsOpen || Boolean(searchQuery)
+                          ? "border-accent/55 bg-accent-soft text-accent-hover"
+                          : "border-ink/12 bg-page text-ink-secondary hover:border-ink/25 hover:text-ink"
+                      }`}
+                    >
+                      <Search className="h-3 w-3" />
+                      <span>Find captions</span>
+                    </button>
+
                     <button
                       type="button"
                       data-testid="follow-playback-toggle"
@@ -2569,7 +2668,8 @@ export function ProjectCaptionEditor({
                   </div>
                 </div>
 
-                {/* Search Input */}
+                {/* Search Input (collapsed behind Find captions in simple mode until opened) */}
+                {(findCaptionsOpen || advancedToolsOpen || Boolean(searchQuery)) && (
                 <div className="flex items-center gap-1.5 rounded-xl border border-ink/10 bg-page px-2.5 py-1.5 focus-within:border-accent">
                   <Search className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
                   <input
@@ -2675,6 +2775,7 @@ export function ProjectCaptionEditor({
                     Replace
                   </button>
                 </div>
+                )}
 
                 {/* Unicode-safe Find & Replace Drawer (single undoable action) */}
                 {replaceOpen && (
@@ -3723,8 +3824,8 @@ export function ProjectCaptionEditor({
           )}
         </div>
 
-        {/* PERSISTENT SLIM DESKTOP BOTTOM TIMELINE DOCK STRIP */}
-        {viewMode === "editor" && (
+        {/* PERSISTENT SLIM DESKTOP BOTTOM TIMELINE DOCK STRIP (visible in Advanced tools mode) */}
+        {viewMode === "editor" && advancedToolsOpen && (
           <div
             data-testid="desktop-timeline-dock-bar"
             className="mt-2 hidden shrink-0 items-center justify-between gap-3 rounded-xl border border-ink/10 bg-[#1A1412] px-3 py-1.5 lg:flex"
@@ -3780,6 +3881,56 @@ export function ProjectCaptionEditor({
         projectTitle={projectTitle}
         cues={cues}
         onApplyCaptionUpdates={applyAiCaptionUpdates}
+      />
+
+      <EditorGuideTour
+        isSampleMode={isSampleMode}
+        hasMedia={Boolean(previewUrl)}
+        hasCaptions={cues.length > 0}
+        hasExportMov={!isSampleMode}
+        hasAiAssist={!isSampleMode}
+        guideOpen={guideOpen}
+        onGuideOpenChange={setGuideOpen}
+        guideTriggerRef={guideTriggerRef}
+        onOpenCaptionsTab={() => {
+          setMobileTab("captions");
+          if (!advancedToolsOpen) selectDesktopTask("captions");
+        }}
+        onOpenStyleTab={() => {
+          setMobileTab("style");
+          selectDesktopTask("style");
+        }}
+        onOpenTimingTools={() => {
+          setAdvancedToolsOpen(true);
+          setDesktopTimelineDockOpen(true);
+          selectDesktopTask("timing");
+        }}
+        onOpenFindCaptions={() => {
+          setMobileTab("captions");
+          if (!advancedToolsOpen) selectDesktopTask("captions");
+          setFindCaptionsOpen(true);
+          window.setTimeout(() => searchInputRef.current?.focus(), 40);
+        }}
+        onFocusPlayControl={() => {
+          document
+            .querySelector<HTMLButtonElement>('[data-testid="player-play-btn"]')
+            ?.focus();
+        }}
+        onFocusExportControl={() => {
+          const sel = isSampleMode
+            ? '[data-testid="sample-download-srt-btn"]'
+            : '[data-testid="header-export-btn"]';
+          document.querySelector<HTMLElement>(sel)?.focus();
+        }}
+        onOpenShortcuts={() => setShortcutsOpen(true)}
+        onOpenAiAssist={
+          !isSampleMode
+            ? () => {
+                setAdvancedToolsOpen(true);
+                setAiModalOpen(true);
+              }
+            : undefined
+        }
       />
 
       {!isSampleMode && projectId && (

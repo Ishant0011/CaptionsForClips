@@ -1,0 +1,169 @@
+.auth-stage-root {
+  --auth-rx: 0deg;
+  --auth-ry: 0deg;
+  --auth-tx: 0px;
+  --auth-ty: 0px;
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  background:
+    radial-gradient(65% 55% at 24% 46%, rgba(246, 161, 77, 0.16), transparent 70%),
+    radial-gradient(48% 42% at 78% 72%, rgba(255, 118, 88, 0.08), transparent 72%),
+    #100d0b;
+  color: #fff2e4;
+}
+
+.auth-stage-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  perspective: 1100px;
+}
+
+.auth-stage-keylight {
+  position: absolute;
+  inset: -40px;
+  background: radial-gradient(
+    ellipse 34% 46% at 26% 42%,
+    rgba(246, 161, 77, 0.28),
+    rgba(255, 118, 88, 0.1) 46%,
+    transparent 74%
+  );
+  transform: translate3d(calc(var(--auth-tx) * 1.4), calc(var(--auth-ty) * 1.15), 0);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.auth-stage-floor {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -16%;
+  height: 54%;
+  background:
+    radial-gradient(50% 62% at 30% 52%, rgba(246, 161, 77, 0.28), rgba(255, 118, 88, 0.1) 42%, transparent 72%);
+  filter: blur(34px);
+  opacity: 0.8;
+  transform: translate3d(calc(var(--auth-tx) * -0.55), calc(var(--auth-ty) * -0.3), 0);
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.auth-stage-scene {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--auth-rx)) rotateY(var(--auth-ry));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.auth-film-plane {
+  position: absolute;
+  border-radius: 14px;
+  background: linear-gradient(155deg, rgba(36, 28, 23, 0.56), rgba(16, 13, 11, 0.82));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 242, 228, 0.08),
+    0 24px 64px rgba(0, 0, 0, 0.5);
+  will-change: transform;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.auth-film-plane::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 242, 228, 0.055);
+}
+
+/* Four suspended film frames at clearly separated Z-depths */
+.auth-film-plane--far {
+  width: 245px;
+  height: 395px;
+  left: 5%;
+  top: 13%;
+  border: 1px solid rgba(246, 161, 77, 0.34);
+  box-shadow:
+    0 0 54px rgba(246, 161, 77, 0.18),
+    inset 0 0 32px rgba(246, 161, 77, 0.08);
+  transform: translate3d(calc(var(--auth-tx) * 0.3), calc(var(--auth-ty) * 0.3), -220px)
+    rotateY(20deg) rotateZ(-6deg);
+}
+
+.auth-film-plane--mid {
+  width: 228px;
+  height: 368px;
+  left: 15%;
+  top: 21%;
+  border: 1px solid rgba(255, 118, 88, 0.46);
+  box-shadow:
+    0 0 42px rgba(255, 118, 88, 0.18),
+    inset 0 1px 0 rgba(255, 242, 228, 0.14);
+  transform: translate3d(calc(var(--auth-tx) * 0.75), calc(var(--auth-ty) * 0.7), -110px)
+    rotateY(13deg) rotateZ(-2deg);
+}
+
+.auth-film-plane--near {
+  width: 208px;
+  height: 344px;
+  left: 25%;
+  top: 17%;
+  border: 1px solid rgba(246, 161, 77, 0.62);
+  background: linear-gradient(160deg, rgba(44, 33, 27, 0.68), rgba(18, 14, 12, 0.86));
+  box-shadow:
+    0 0 34px rgba(246, 161, 77, 0.24),
+    inset 0 0 0 1px rgba(255, 118, 88, 0.24);
+  transform: translate3d(calc(var(--auth-tx) * 1.35), calc(var(--auth-ty) * 1.15), 36px)
+    rotateY(7deg) rotateZ(2deg);
+}
+
+.auth-film-plane--accent {
+  width: 174px;
+  height: 280px;
+  left: 35%;
+  top: 33%;
+  border: 1px solid rgba(255, 118, 88, 0.44);
+  box-shadow:
+    0 0 36px rgba(255, 118, 88, 0.16),
+    inset 0 0 18px rgba(246, 161, 77, 0.08);
+  transform: translate3d(calc(var(--auth-tx) * 1.05), calc(var(--auth-ty) * 0.9), -40px)
+    rotateY(-9deg) rotateZ(5deg);
+}
+
+/* Mobile: still, dim background centered behind form */
+@media (max-width: 1023px) {
+  .auth-stage-backdrop {
+    opacity: 0.34;
+  }
+  .auth-film-plane--far {
+    left: -12%;
+    top: 10%;
+  }
+  .auth-film-plane--mid {
+    left: 18%;
+    top: 20%;
+  }
+  .auth-film-plane--near {
+    left: 52%;
+    top: 16%;
+  }
+  .auth-film-plane--accent {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-stage-root {
+    --auth-rx: 0deg;
+    --auth-ry: 0deg;
+    --auth-tx: 0px;
+    --auth-ty: 0px;
+  }
+  .auth-stage-keylight,
+  .auth-stage-floor,
+  .auth-stage-scene,
+  .auth-film-plane {
+    transition: none;
+  }
+}
