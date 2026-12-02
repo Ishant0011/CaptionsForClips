@@ -19,6 +19,7 @@ import {
   ChevronRight,
   ChevronUp,
   Clock,
+  Columns2,
   Download,
   Frame,
   Keyboard,
@@ -66,6 +67,14 @@ import { EditorGuideTour } from "@/components/EditorGuideTour";
 import { EditorTimeline } from "@/components/EditorTimeline";
 import { GeminiCaptionAssistantModal } from "@/components/GeminiCaptionAssistantModal";
 import { ProjectExportModal } from "@/components/ProjectExportModal";
+import {
+  PREVIEW_GUIDE_OPTIONS,
+  StudioCompareDivider,
+  StudioPlatformGuideOverlay,
+  StudioSnapGuides,
+  snapCaptionVerticalPosition,
+  type PreviewGuidePlatform,
+} from "@/components/StudioPreviewGuides";
 import { StudioStylePanel } from "@/components/StudioStylePanel";
 import { StudioTabs, type StudioMobileTab } from "@/components/StudioTabs";
 import type { GeminiCueUpdate } from "@/lib/gemini";
@@ -197,7 +206,16 @@ export function ProjectCaptionEditor({
 
   // Phone single-panel switcher (Captions | Style)
   const [mobileTab, setMobileTab] = useState<StudioMobileTab>("captions");
-  const [showSafeArea, setShowSafeArea] = useState(false);
+  const [previewGuide, setPreviewGuide] = useState<PreviewGuidePlatform>("off");
+  const showSafeArea = previewGuide !== "off";
+  const [compareMode, setCompareMode] = useState(false);
+  const [compareSplitPct, setCompareSplitPct] = useState(50);
+  const captionFrameRef = useRef<HTMLDivElement | null>(null);
+  const [dragPlacement, setDragPlacement] = useState<{
+    startPos: number;
+    currentPos: number;
+    snappedLabel: "Top" | "Middle" | "Bottom" | null;
+  } | null>(null);
   const [showCaptionsOverlay, setShowCaptionsOverlay] = useState(true);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [previewExpanded, setPreviewExpanded] = useState(false);
@@ -1444,6 +1462,92 @@ export function ProjectCaptionEditor({
     scheduleAutosave();
   };
 
+  const effectivePreviewStyle = useMemo(
+    () =>
+      dragPlacement !== null
+        ? { ...style, verticalPosition: dragPlacement.currentPos }
+        : style,
+    [style, dragPlacement]
+  );
+
+  // Cancel in-progress caption drag on Escape and restore starting placement
+  useEffect(() => {
+    if (!dragPlacement) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setDragPlacement(null);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [dragPlacement]);
+
+  const handleCaptionDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (compareMode) return;
+    e.stopPropagation();
+    const frameRect = captionFrameRef.current?.getBoundingClientRect();
+    if (!frameRect || frameRect.height <= 0) return;
+    const startPos = style.verticalPosition ?? 14;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragPlacement({
+      startPos,
+      currentPos: startPos,
+      snappedLabel:
+        startPos === 74
+          ? "Top"
+          : startPos === 45
+            ? "Middle"
+            : startPos === 14
+              ? "Bottom"
+              : null,
+    });
+  };
+
+  const handleCaptionDragMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragPlacement) return;
+    e.stopPropagation();
+    const frameRect = captionFrameRef.current?.getBoundingClientRect();
+    if (!frameRect || frameRect.height <= 0) return;
+    const rawBottomPct = ((frameRect.bottom - e.clientY) / frameRect.height) * 100;
+    const snapped = snapCaptionVerticalPosition(rawBottomPct);
+    setDragPlacement((prev) =>
+      prev
+        ? {
+            ...prev,
+            currentPos: snapped.value,
+            snappedLabel: snapped.snappedLabel,
+          }
+        : null
+    );
+  };
+
+  const handleCaptionDragEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragPlacement) return;
+    e.stopPropagation();
+    const { startPos, currentPos } = dragPlacement;
+    setDragPlacement(null);
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+    if (currentPos !== startPos) {
+      updateStyle({ verticalPosition: currentPos });
+    }
+  };
+
+  const handleCaptionDragCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragPlacement) return;
+    e.stopPropagation();
+    setDragPlacement(null);
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+  };
+
   const updateStyle = (patch: Partial<CaptionStyleConfig>) => {
     const coalesceKey =
       patch.verticalPosition !== undefined
@@ -2062,23 +2166,6 @@ export function ProjectCaptionEditor({
                   : "py-2 sm:px-4 lg:min-h-0 lg:py-2.5"
               }`}
             >
-              {/* Safe-Area Guide Toggle on Stage */}
-              <button
-                type="button"
-                data-testid="stage-safe-area-btn"
-                onClick={() => setShowSafeArea((v) => !v)}
-                aria-pressed={showSafeArea}
-                title="Toggle social safe-area guide"
-                className={`absolute right-2.5 top-2.5 z-20 inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-medium transition sm:right-3 sm:top-3 ${
-                  showSafeArea
-                    ? "border-accent bg-accent text-page font-semibold"
-                    : "border-ink/12 bg-page/85 text-ink-secondary hover:border-ink/30 hover:text-ink"
-                }`}
-              >
-                <Frame className="h-3 w-3" />
-                <span className="hidden sm:inline">Safe area</span>
-              </button>
-
               <div
                 data-testid="editor-preview-stage"
                 data-orientation={isLandscapeVideo ? "landscape" : "portrait"}
@@ -2178,35 +2265,86 @@ export function ProjectCaptionEditor({
                 )}
 
                 <div
+                  ref={captionFrameRef}
                   className="studio-caption-frame"
                   style={{ "--studio-media-ratio": previewAspectRatio } as React.CSSProperties}
                 >
-                  {showSafeArea && (
-                    <div
-                      aria-hidden="true"
-                      data-testid="editor-safe-area-guide"
-                      className="pointer-events-none absolute inset-0 z-10"
-                    >
-                      <div className="absolute inset-x-0 top-0 h-[12%] border-b border-dashed border-accent/65 bg-accent/10" />
-                      {!isLandscapeVideo && (
-                        <div className="absolute bottom-0 right-0 top-[12%] w-[16%] border-l border-dashed border-accent/65 bg-accent/10" />
-                      )}
-                      <div className="absolute inset-x-0 bottom-0 h-[18%] border-t border-dashed border-accent/65 bg-accent/10" />
-                    </div>
-                  )}
+                  <StudioPlatformGuideOverlay
+                    platform={previewGuide}
+                    isLandscape={isLandscapeVideo}
+                  />
 
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-page/85 via-page/30 to-transparent" />
 
                   {showCaptionsOverlay &&
                     (mediaKind === "audio" || isMediaReady || Boolean(posterUrl)) && (
-                    <EditorCaptionOverlay
-                      activeCue={activeCue}
-                      activeWord={activeWord}
-                      style={style}
-                      currentTimeMs={currentTimeMs}
-                    />
+                      <div
+                        className="pointer-events-none absolute inset-0"
+                        style={
+                          compareMode
+                            ? { clipPath: `inset(0 0 0 ${compareSplitPct}%)` }
+                            : undefined
+                        }
+                      >
+                        <EditorCaptionOverlay
+                          activeCue={activeCue}
+                          activeWord={activeWord}
+                          style={effectivePreviewStyle}
+                          currentTimeMs={currentTimeMs}
+                        />
+                      </div>
+                    )}
+
+                  {!compareMode &&
+                    showCaptionsOverlay &&
+                    activeCue &&
+                    (mediaKind === "audio" || isMediaReady || Boolean(posterUrl)) && (
+                      <div
+                        role="slider"
+                        tabIndex={0}
+                        aria-label="Drag caption vertically to adjust placement"
+                        aria-valuemin={8}
+                        aria-valuemax={82}
+                        aria-valuenow={effectivePreviewStyle.verticalPosition ?? 14}
+                        data-testid="caption-drag-handle"
+                        title="Drag caption vertically to snap to Top, Middle, or Bottom"
+                        onPointerDown={handleCaptionDragStart}
+                        onPointerMove={handleCaptionDragMove}
+                        onPointerUp={handleCaptionDragEnd}
+                        onPointerCancel={handleCaptionDragCancel}
+                        onClick={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => {
+                          const cur = style.verticalPosition ?? 14;
+                          if (e.key === "ArrowUp") {
+                            e.preventDefault();
+                            updateStyle({ verticalPosition: Math.min(82, cur + 4) });
+                          } else if (e.key === "ArrowDown") {
+                            e.preventDefault();
+                            updateStyle({ verticalPosition: Math.max(8, cur - 4) });
+                          }
+                        }}
+                        style={{
+                          bottom: `${Math.max(4, (effectivePreviewStyle.verticalPosition ?? 14) - 2)}%`,
+                        }}
+                        className={`pointer-events-auto absolute inset-x-[6%] z-20 h-[15%] touch-none rounded-lg transition ${
+                          dragPlacement
+                            ? "cursor-grabbing ring-1 ring-[#7C9BB8]/70 bg-[#5C7C99]/10"
+                            : "cursor-grab hover:ring-1 hover:ring-white/25"
+                        }`}
+                      />
+                    )}
+
+                  {dragPlacement && (
+                    <StudioSnapGuides activeLabel={dragPlacement.snappedLabel} />
                   )}
 
+                  {compareMode && (
+                    <StudioCompareDivider
+                      splitPct={compareSplitPct}
+                      onChangeSplit={setCompareSplitPct}
+                      onExit={() => setCompareMode(false)}
+                    />
+                  )}
                 </div>
 
                 {!isPlaying && viewMode === "editor" && (
@@ -2339,30 +2477,66 @@ export function ProjectCaptionEditor({
                   <span className="hidden xl:inline">CC</span>
                 </button>
 
-                {/* Preview Safe Area Toggle */}
+                {/* Compact Platform Preview Guides Selector (Off | Reels | Shorts | TikTok) */}
+                <label
+                  className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border px-2 text-xs font-medium transition ${
+                    previewGuide !== "off"
+                      ? "border-accent/50 bg-accent-soft text-accent-hover"
+                      : "border-ink/10 bg-page text-ink-secondary hover:border-ink/25 hover:text-ink"
+                  }`}
+                  title="Approximate platform UI preview guides"
+                >
+                  <Frame className="h-3.5 w-3.5 shrink-0" />
+                  <span className="sr-only">Preview guides</span>
+                  <select
+                    aria-label="Preview guides"
+                    data-testid="preview-guides-select"
+                    value={previewGuide}
+                    onChange={(e) =>
+                      setPreviewGuide(e.target.value as PreviewGuidePlatform)
+                    }
+                    className="cursor-pointer bg-transparent text-[11px] font-medium text-inherit outline-none"
+                  >
+                    {PREVIEW_GUIDE_OPTIONS.map((opt) => (
+                      <option
+                        key={opt.id}
+                        value={opt.id}
+                        className="bg-[#151920] text-[#ECEFF4]"
+                      >
+                        {opt.id === "off" ? "Guides: Off" : opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                {/* Before / After Caption Comparison Toggle */}
                 <button
                   type="button"
-                  data-testid="toggle-safe-area-btn"
-                  aria-pressed={showSafeArea}
-                  onClick={() => setShowSafeArea((v) => !v)}
+                  data-testid="toggle-compare-captions-btn"
+                  aria-pressed={compareMode}
+                  onClick={() => {
+                    setCompareMode((prev) => {
+                      const next = !prev;
+                      if (next && !showCaptionsOverlay) {
+                        setShowCaptionsOverlay(true);
+                      }
+                      return next;
+                    });
+                  }}
                   title={
-                    showSafeArea
-                      ? "Hide safe area guides"
-                      : "Show safe area guides"
+                    compareMode
+                      ? "Exit before/after caption comparison"
+                      : "Compare original footage and captioned preview"
                   }
-                  aria-label={
-                    showSafeArea
-                      ? "Hide safe area guides"
-                      : "Show safe area guides"
-                  }
+                  aria-label="Compare captions"
                   className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border px-2 text-xs font-medium transition ${
-                    showSafeArea
+                    compareMode
                       ? "border-accent/50 bg-accent-soft text-accent-hover"
                       : "border-ink/10 bg-page text-ink-secondary hover:border-ink/25 hover:text-ink"
                   }`}
                 >
-                  <Frame className="h-3.5 w-3.5" />
-                  <span className="hidden 2xl:inline">Safe area</span>
+                  <Columns2 className="h-3.5 w-3.5" />
+                  <span className="hidden 2xl:inline">Compare captions</span>
                 </button>
 
                 {viewMode === "editor" && (
@@ -3438,7 +3612,9 @@ export function ProjectCaptionEditor({
                   onUpdateStyle={updateStyle}
                   subtitle={isSampleMode ? "Local preview" : "Live preview"}
                   showSafeArea={showSafeArea}
-                  onToggleSafeArea={setShowSafeArea}
+                  onToggleSafeArea={(next) =>
+                    setPreviewGuide(next ? "reels" : "off")
+                  }
                   enablePersonalPresets={!isSampleMode}
                   personalPresets={personalPresets}
                   onPersonalPresetsChange={setPersonalPresets}
