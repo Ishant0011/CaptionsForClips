@@ -269,6 +269,9 @@ export function ProjectCaptionEditor({
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [exportModalInitialTier, setExportModalInitialTier] =
     useState<ExportResolutionTier | null>(null);
+  const [exportModalInitialView, setExportModalInitialView] = useState<
+    "new" | "history"
+  >("new");
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const [exportJobs, setExportJobs] = useState<ExportJobRow[]>([]);
   const [loadingExports, setLoadingExports] = useState(false);
@@ -1812,6 +1815,7 @@ export function ProjectCaptionEditor({
                         (latestBannerExportJob.resolution_tier as ExportResolutionTier | null) ??
                           null
                       );
+                      setExportModalInitialView("history");
                       setExportModalOpen(true);
                     }}
                     className={`hidden items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition md:inline-flex ${
@@ -1854,6 +1858,7 @@ export function ProjectCaptionEditor({
                   data-testid="open-export-btn"
                   onClick={() => {
                     setExportModalInitialTier(null);
+                    setExportModalInitialView("new");
                     setExportModalOpen(true);
                   }}
                   className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-xs font-semibold text-page transition hover:bg-accent-hover sm:gap-1.5 sm:px-3.5 sm:py-1.5"
@@ -3952,6 +3957,19 @@ export function ProjectCaptionEditor({
           onJobsUpdated={setExportJobs}
           onRefreshJobs={fetchProjectExports}
           initialTier={exportModalInitialTier}
+          initialView={exportModalInitialView}
+          captionCount={cues.length}
+          previewCaptionText={activeCue?.text ?? cues[0]?.text ?? null}
+          captionStyle={style}
+          isPlaying={isPlaying}
+          currentTimeMs={currentTimeMs}
+          clipDurationMs={clipDurationMs}
+          onTogglePlay={() => void togglePlay()}
+          getPreviewVideoElement={() =>
+            mediaRef.current instanceof HTMLVideoElement
+              ? mediaRef.current
+              : null
+          }
         />
       )}
     </div>
