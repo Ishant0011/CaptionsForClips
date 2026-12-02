@@ -260,7 +260,7 @@ function ExportDemo() {
   return <div className="cp-continuous cp-export">
     <div className="cp-shell cp-continuous-grid">
       <section className="cp-export-copy" id="finished">
-        <h2>MP4 preview.</h2>
+        <h2>See the finished export.</h2>
         <p>Download the sample MP4 with captions already on the video.</p>
         <Download />
       </section>
