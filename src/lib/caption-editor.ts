@@ -24,6 +24,7 @@ export type CaptionEmphasisMode =
   | "cue";
 export type CaptionAlignment = "center" | "left";
 export type CaptionLetterSpacing = "tight" | "normal" | "wide";
+export type CaptionKineticPreset = "none" | "karaoke-fill" | "slide-up";
 export type CaptionTemplateCategory =
   | "Clean"
   | "Creator"
@@ -92,6 +93,7 @@ export interface CaptionStyleConfig {
   alignment?: CaptionAlignment;
   letterSpacing?: CaptionLetterSpacing;
   italic?: boolean;
+  kineticPreset?: CaptionKineticPreset;
 }
 
 export interface SavedCaptionPresetRow {
@@ -143,6 +145,7 @@ export interface CaptionLayoutMetrics {
   cssLetterSpacing: string;
   assSpacing: number;
   italic: boolean;
+  kineticPreset: CaptionKineticPreset;
 }
 
 export const CAPTION_ACCENTS: Record<
@@ -887,6 +890,11 @@ export function computeCaptionLayout(
     cssLetterSpacing,
     assSpacing,
     italic,
+    kineticPreset:
+      style?.kineticPreset === "karaoke-fill" ||
+      style?.kineticPreset === "slide-up"
+        ? style.kineticPreset
+        : "none",
   };
 }
 
@@ -917,6 +925,7 @@ export function normalizeCaptionStyle(
     alignment: layout.alignment,
     letterSpacing: layout.letterSpacing,
     italic: layout.italic,
+    kineticPreset: layout.kineticPreset,
   };
 }
 
@@ -1072,6 +1081,14 @@ export function validateCaptionStyle(
     return { ok: false, error: "Invalid italic setting." };
   }
 
+  if (
+    s.kineticPreset !== undefined &&
+    s.kineticPreset !== "none" &&
+    s.kineticPreset !== "karaoke-fill" &&
+    s.kineticPreset !== "slide-up"
+  ) {
+    return { ok: false, error: "Invalid kinetic preset." };
+  }
   return {
     ok: true,
     normalizedStyle: normalizeCaptionStyle(s),

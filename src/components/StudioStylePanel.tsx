@@ -1324,6 +1324,62 @@ export function StudioStylePanel({
               })}
             </div>
 
+            {/* Kinetic Motion Presets (Phase 2: Karaoke Fill & Slide-Up Mask) */}
+            <div className="mt-3 border-t border-ink/10 pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-ink">Motion</span>
+                <span className="text-[10px] text-ink-muted">
+                  Export-matched
+                </span>
+              </div>
+              <div
+                role="radiogroup"
+                aria-label="Caption motion preset"
+                data-testid="kinetic-preset-group"
+                className="mt-2 grid grid-cols-3 gap-1.5"
+              >
+                {(
+                  [
+                    {
+                      id: "none" as const,
+                      label: "Standard",
+                      desc: "Clean word emphasis without entrance sweep.",
+                    },
+                    {
+                      id: "karaoke-fill" as const,
+                      label: "Karaoke Fill",
+                      desc: "Sweeps accent color across each timed word.",
+                    },
+                    {
+                      id: "slide-up" as const,
+                      label: "Slide-Up",
+                      desc: "Short vertical reveal within caption bounds.",
+                    },
+                  ] as const
+                ).map((k) => {
+                  const active = (style.kineticPreset ?? "none") === k.id;
+                  return (
+                    <button
+                      key={k.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      data-testid={`kinetic-preset-${k.id}`}
+                      title={k.desc}
+                      onClick={() => onUpdateStyle({ kineticPreset: k.id })}
+                      className={`min-h-[32px] rounded-xl border px-2 py-1 text-[11px] font-semibold transition ${
+                        active
+                          ? "border-accent bg-accent-soft text-accent-hover"
+                          : "border-ink/10 bg-page text-ink-secondary hover:border-ink/25 hover:text-ink"
+                      }`}
+                    >
+                      {k.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="relative mt-2.5 flex h-6 items-center">
               <div className="pointer-events-none absolute inset-x-0 h-1.5 overflow-hidden rounded-full bg-track">
                 <div
