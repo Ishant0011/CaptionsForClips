@@ -1,4 +1,4 @@
-﻿@font-face{font-family:Poster;src:url("/fonts/BarlowCondensed-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:Poster;src:url("/fonts/BarlowCondensed-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
 @font-face{font-family:PosterSerif;src:url("/fonts/InstrumentSerif-Regular.ttf") format("truetype");font-display:swap}
 .cp{--ink:#fff3e3;--paper:#f6d9bd;--coral:#ff795f;--surface:#130e0c;background:#100c0b;color:var(--ink);font-family:Arial,sans-serif;line-height:1.5}
 .cp *{box-sizing:border-box}
@@ -302,3 +302,73 @@
 @keyframes cp-guide-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
 .cp-demos :is(.cp-section,.cp-continuous,.cp-gallery-card){position:relative}
 .cp-demos [data-lit]::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--section-light-x) var(--section-light-y),#ff9b651c,transparent 230px)}
+
+/* Separated hero entrance wrapper + pointer-driven 3-layer depth */
+.cp-light-wrap{position:absolute;inset:0;pointer-events:none;z-index:-3;animation:cp-light 950ms ease-out both}
+.cp-light-layer{
+  position:absolute;inset:-48px;pointer-events:none;z-index:-3;animation:none;
+  background:
+    radial-gradient(ellipse 34% 44% at 50% 48%,rgba(246,161,77,.42),rgba(255,118,88,.18) 44%,transparent 74%),
+    radial-gradient(circle 280px at 50% 52%,rgba(255,160,92,.24),transparent 72%);
+  transform:translate3d(var(--spot-x,0px),var(--spot-y,0px),0);
+  translate:none;
+  transition:transform 220ms cubic-bezier(.22,1,.36,1);
+  will-change:transform;
+}
+.cp-glass-layer{
+  z-index:-2;
+  border:1px solid rgba(246,161,77,.28);
+  box-shadow:inset 0 0 72px rgba(255,118,88,.12),0 0 0 1px rgba(255,242,228,.04);
+  transform:translate3d(var(--glass-x,0px),var(--glass-y,0px),0);
+  translate:none;
+  transition:transform 320ms cubic-bezier(.22,1,.36,1);
+  will-change:transform;
+}
+
+/* Midground decorative perspective CAPTIONS arc masked behind the centered portrait */
+.cp-arc-stage{
+  position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:clip;
+  perspective:1050px;
+  display:flex;align-items:center;justify-content:center;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 32%,transparent 43%,transparent 57%,#000 68%,#000 90%,transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 32%,transparent 43%,transparent 57%,#000 68%,#000 90%,transparent 100%);
+  animation:cp-arc-enter 850ms 160ms ease-out both;
+}
+@keyframes cp-arc-enter{from{opacity:0}to{opacity:1}}
+.cp-arc-layer{
+  width:min(1360px,98vw);
+  display:flex;align-items:center;justify-content:space-between;
+  transform-style:preserve-3d;
+  transform:translate3d(var(--arc-x,0px),var(--arc-y,0px),0) rotateY(var(--arc-ry,0deg));
+  transition:transform 260ms cubic-bezier(.22,1,.36,1);
+  will-change:transform;
+}
+.cp-arc-wing{display:flex;align-items:center;gap:clamp(6px,1vw,14px);transform-style:preserve-3d}
+.cp-arc-glyph{
+  display:inline-block;
+  font:700 clamp(6.5rem,13.5vw,12.5rem)/.82 Poster,Impact,sans-serif;
+  letter-spacing:-.04em;
+  color:rgba(255,236,214,.16);
+  -webkit-text-stroke:1px rgba(246,161,77,.28);
+  text-shadow:
+    -3px 4px 0 rgba(28,15,10,.88),
+    -6px 8px 0 rgba(16,10,8,.72),
+    0 0 28px rgba(255,118,88,.18);
+  user-select:none;
+}
+.cp-arc-g1{transform:translateZ(-130px) rotateY(26deg)}
+.cp-arc-g2{transform:translateZ(-70px) rotateY(16deg)}
+.cp-arc-g3{transform:translateZ(-20px) rotateY(8deg)}
+.cp-arc-g4{transform:translateZ(-20px) rotateY(-8deg)}
+.cp-arc-g5{transform:translateZ(-55px) rotateY(-14deg)}
+.cp-arc-g6{transform:translateZ(-95px) rotateY(-20deg)}
+.cp-arc-g7{transform:translateZ(-130px) rotateY(-25deg)}
+.cp-arc-g8{transform:translateZ(-165px) rotateY(-30deg)}
+
+@media(max-width:900px){
+  .cp-arc-stage{opacity:.38;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 18%,#000 82%,transparent 100%)}
+  .cp-arc-glyph{font-size:clamp(4.5rem,18vw,7rem)}
+}
+@media(prefers-reduced-motion:reduce),(pointer:coarse){
+  .cp-light-layer,.cp-glass-layer,.cp-arc-layer{transform:none!important;transition:none!important}
+}

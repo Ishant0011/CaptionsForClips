@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ClipCaptionsLockup } from "@/components/ClipCaptionsLogo";
@@ -15,6 +15,8 @@ interface AuthFilmStageShellProps {
   stageSubcopy?: string;
 }
 
+const AUTH_VARS = ["--auth-rx", "--auth-ry", "--auth-tx", "--auth-ty"];
+
 export function AuthFilmStageShell({
   children,
   backHref = "/",
@@ -27,18 +29,41 @@ export function AuthFilmStageShell({
   const rafRef = useRef<number>(0);
   const pointerRef = useRef({ nx: 0, ny: 0 });
 
+  const resetPointer = () => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
+    const target = rootRef.current;
+    if (!target) return;
+    for (const v of AUTH_VARS) {
+      target.style.removeProperty(v);
+    }
+  };
+
+  useEffect(() => {
+    const handleBlur = () => resetPointer();
+    window.addEventListener("blur", handleBlur);
+    return () => {
+      window.removeEventListener("blur", handleBlur);
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+    };
+  }, []);
+
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (
-      event.pointerType !== "mouse" ||
-      !window.matchMedia(
-        "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
-      ).matches
+      event.pointerType === "touch" ||
+      !window.matchMedia("(prefers-reduced-motion: no-preference)").matches
     ) {
       return;
     }
     const el = rootRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
     const clamp = (v: number) => Math.max(-1, Math.min(1, v));
     pointerRef.current = {
       nx: clamp(((event.clientX - rect.left) / rect.width) * 2 - 1),
@@ -50,24 +75,11 @@ export function AuthFilmStageShell({
       const target = rootRef.current;
       if (!target) return;
       const { nx, ny } = pointerRef.current;
-      target.style.setProperty("--auth-ry", `${(nx * 4).toFixed(2)}deg`);
-      target.style.setProperty("--auth-rx", `${(-ny * 3.5).toFixed(2)}deg`);
-      target.style.setProperty("--auth-tx", `${(nx * 10).toFixed(1)}px`);
-      target.style.setProperty("--auth-ty", `${(ny * 8).toFixed(1)}px`);
+      target.style.setProperty("--auth-ry", `${(nx * 5).toFixed(2)}deg`);
+      target.style.setProperty("--auth-rx", `${(-ny * 4).toFixed(2)}deg`);
+      target.style.setProperty("--auth-tx", `${(nx * 16).toFixed(1)}px`);
+      target.style.setProperty("--auth-ty", `${(ny * 12).toFixed(1)}px`);
     });
-  };
-
-  const handlePointerLeave = () => {
-    if (rafRef.current) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = 0;
-    }
-    const target = rootRef.current;
-    if (!target) return;
-    target.style.setProperty("--auth-ry", "0deg");
-    target.style.setProperty("--auth-rx", "0deg");
-    target.style.setProperty("--auth-tx", "0px");
-    target.style.setProperty("--auth-ty", "0px");
   };
 
   return (
@@ -75,11 +87,13 @@ export function AuthFilmStageShell({
       ref={rootRef}
       data-testid="auth-film-stage"
       onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
+      onPointerLeave={resetPointer}
+      onPointerCancel={resetPointer}
       className="workspace-tone auth-stage-root"
     >
       {/* Decorative 3D suspended film frames — aria-hidden, pointer-events: none */}
       <div className="auth-stage-backdrop" aria-hidden="true">
+        <div className="auth-stage-keylight" />
         <div className="auth-stage-floor" />
         <div className="auth-stage-scene">
           <div className="auth-film-plane auth-film-plane--far" />
@@ -108,7 +122,7 @@ export function AuthFilmStageShell({
       <main className="relative z-10 mx-auto grid min-h-[calc(100vh-65px)] max-w-[1200px] grid-cols-1 items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-12">
         {/* Desktop left artwork stage copy — sits cleanly over the suspended 3D film frames */}
         <div className="hidden lg:col-span-6 lg:flex lg:flex-col lg:justify-end lg:pr-6">
-          <div className="max-w-md rounded-2xl border border-[#3A2B24]/80 bg-[#100D0B]/70 p-6 backdrop-blur-md">
+          <div className="max-w-md rounded-2xl border border-[#3A2B24]/85 bg-[#100D0B]/74 p-6 shadow-2xl backdrop-blur-md">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F6A14D]">
               {stageKicker}
             </p>
