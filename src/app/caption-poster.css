@@ -372,3 +372,10 @@
 @media(prefers-reduced-motion:reduce),(pointer:coarse){
   .cp-light-layer,.cp-glass-layer,.cp-arc-layer{transform:none!important;transition:none!important}
 }
+
+/* Lower homepage guided-demo visual hierarchy */
+.cp-compare-grid .cp-frame{box-shadow:0 16px 40px rgba(0,0,0,.38);transition:box-shadow 220ms ease,border-color 220ms ease}
+.cp-compare-grid > :last-child .cp-frame{border-color:rgba(255,118,88,.55);box-shadow:0 0 0 1px rgba(255,118,88,.28),0 18px 46px rgba(246,161,77,.14)}
+.cp-style-card[aria-pressed="true"]{border-color:#ff7658;box-shadow:0 0 0 2px rgba(255,118,88,.35),0 10px 24px rgba(16,13,11,.24)}
+.cp-guides{border:1.5px dashed rgba(246,161,77,.82);box-shadow:0 0 0 100px rgba(16,13,11,.22)}
+.cp-gallery-card:focus-within,.cp-gallery-card:hover{outline:1px solid rgba(255,118,88,.45);outline-offset:6px;border-radius:10px}

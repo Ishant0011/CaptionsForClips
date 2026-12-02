@@ -1072,18 +1072,18 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
           <Link
             href="/upload"
             data-testid="empty-new-project-btn"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FFF3E3] px-5 py-2.5 text-sm font-semibold text-[#210C07] transition hover:bg-white"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF7658] px-5 py-2.5 text-sm font-semibold text-[#20110C] transition hover:bg-[#FF947A]"
           >
             <Plus className="h-4 w-4" />
-            <span>New project</span>
+            <span>Add captions</span>
           </Link>
           <Link
             href="/studio"
             data-testid="empty-sample-studio-link"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#5E4940] bg-[#231B18] px-4 py-2.5 text-sm font-semibold text-[#FFF3E3] transition hover:bg-[#352924]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#5E4940] bg-[#211A16] px-4 py-2.5 text-sm font-semibold text-[#FFF2E4] transition hover:border-[#FF7658]/60 hover:bg-[#2B221D]"
           >
-            <Play className="h-4 w-4 fill-current text-[#FF795F]" />
-            <span>Try the public sample</span>
+            <Play className="h-4 w-4 fill-current text-[#FF7658]" />
+            <span>Try a sample</span>
           </Link>
         </div>
       </div>
@@ -1569,7 +1569,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
           <button
             type="button"
             onClick={clearFilters}
-            className="mt-4 inline-flex min-h-[40px] items-center rounded-full bg-[#FFF3E3] px-4 py-2 text-xs font-semibold text-[#210C07] transition hover:bg-white"
+            className="mt-4 inline-flex min-h-[40px] items-center rounded-xl bg-[#FF7658] px-4 py-2 text-xs font-semibold text-[#20110C] transition hover:bg-[#FF947A]"
           >
             Show all projects
           </button>
