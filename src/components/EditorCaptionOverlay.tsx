@@ -76,7 +76,13 @@ export function EditorCaptionOverlay({
           transform: `translateY(${Math.round((1 - slideProgress) * 32)}%)`,
           opacity: Math.max(0.15, slideProgress),
         }
-      : undefined;
+      : layout.kineticPreset === "blur-pop"
+        ? {
+            transform: `scale(${(0.92 + slideProgress * 0.08).toFixed(3)})`,
+            filter: `blur(${((1 - slideProgress) * 5).toFixed(1)}px)`,
+            opacity: Math.max(0.25, slideProgress),
+          }
+        : undefined;
   const responsiveFontSize =
     layout.fontSize === "sm"
       ? "min(4.6cqw, 8.8cqh)"
@@ -107,6 +113,21 @@ export function EditorCaptionOverlay({
   const isLeft = layout.alignment === "left";
   const wrapperJustify = isLeft ? "justify-start" : "justify-center";
   const textAlignClass = isLeft ? "text-left" : "text-center";
+
+  const bilingualLine =
+    layout.bilingualEnabled && activeCue.translation?.trim() ? (
+      <span
+        data-testid="editor-caption-bilingual-line"
+        className="mt-1 block max-w-full whitespace-pre-line rounded px-2 py-0.5 font-semibold leading-snug text-[#E2E8F0]"
+        style={{
+          fontSize: layout.bilingualSize === "md" ? "0.72em" : "0.58em",
+          backgroundColor: bgRgba,
+          textShadow,
+        }}
+      >
+        {activeCue.translation.trim()}
+      </span>
+    ) : null;
 
   const baseTypographyStyle = {
     fontFamily: layout.cssFontFamily,
@@ -160,10 +181,68 @@ export function EditorCaptionOverlay({
                 className="inline-block max-w-full break-words motion-reduce:transition-none"
               >
                 {applyCaptionCasing(word.text, layout.casing)}
+                {activeCue.wordEffects?.[word.id]?.effect === "emoji" &&
+                activeCue.wordEffects[word.id].emoji
+                  ? ` ${activeCue.wordEffects[word.id].emoji}`
+                  : ""}
               </span>
             );
           })}
         </p>
+        {bilingualLine}
+      </div>
+    );
+  }
+
+  // Typewriter progressive word reveal layout
+  if (layout.kineticPreset === "typewriter" && useWordTiming) {
+    const visibleWords = activeCue.words.filter(
+      (w, idx) => idx === 0 || currentTimeMs >= w.start_ms
+    );
+    return (
+      <div
+        data-testid="editor-caption-overlay"
+        data-preset={layout.preset}
+        data-kinetic="typewriter"
+        data-vertical-position={String(layout.bottomPercent)}
+        data-timing-mode="word"
+        style={containerStyle}
+        className={`pointer-events-none absolute inset-x-[3%] z-20 flex flex-col items-center ${wrapperJustify}`}
+      >
+        <p
+          style={{
+            ...baseTypographyStyle,
+            maxWidth: `${layout.maxWidthPercent}%`,
+            backgroundColor: bgRgba,
+            color: layout.textColor,
+            textShadow,
+          }}
+          className={`flex flex-wrap items-center gap-x-[.24em] gap-y-[.10em] rounded-[.36em] px-[.28em] py-[.14em] font-extrabold leading-[1.15] ${
+            isLeft ? "justify-start text-left" : "justify-center text-center"
+          }`}
+        >
+          {visibleWords.map((word) => {
+            const fx = activeCue.wordEffects?.[word.id];
+            return (
+              <span
+                key={word.id}
+                style={{
+                  color:
+                    fx?.effect === "accent"
+                      ? layout.activeWordColor
+                      : layout.textColor,
+                }}
+                className={`inline-block max-w-full break-words ${
+                  fx?.effect === "pop" ? "scale-[1.12] font-black" : ""
+                }`}
+              >
+                {applyCaptionCasing(word.text, layout.casing)}
+                {fx?.effect === "emoji" && fx.emoji ? ` ${fx.emoji}` : ""}
+              </span>
+            );
+          })}
+        </p>
+        {bilingualLine}
       </div>
     );
   }
@@ -183,7 +262,7 @@ export function EditorCaptionOverlay({
         data-vertical-position={String(layout.bottomPercent)}
         data-timing-mode={useWordTiming ? "word" : "cue"}
         style={containerStyle}
-        className={`pointer-events-none absolute inset-x-[3%] z-20 flex overflow-hidden ${wrapperJustify}`}
+        className={`pointer-events-none absolute inset-x-[3%] z-20 flex flex-col items-center overflow-hidden ${wrapperJustify}`}
       >
         <p
           style={{
@@ -199,6 +278,7 @@ export function EditorCaptionOverlay({
             activeCue.words.map((word) => {
               const isActive = activeWord?.id === word.id;
               const isPast = currentTimeMs >= word.end_ms;
+              const fx = activeCue.wordEffects?.[word.id];
               return (
                 <span
                   key={word.id}
@@ -212,16 +292,24 @@ export function EditorCaptionOverlay({
                         }
                       : {
                           backgroundColor: isPast ? bgRgba : bgDimRgba,
-                          color: layout.textColor,
+                          color:
+                            fx?.effect === "accent"
+                              ? layout.activeWordColor
+                              : layout.textColor,
                           opacity: isPast ? 1 : 0.78,
                           textShadow,
                         }
                   }
                   className={`inline-block max-w-full break-words rounded-[.32em] px-[.13em] py-[.035em] transition-all duration-100 ${
-                    isActive ? "scale-[1.04]" : ""
+                    fx?.effect === "pop"
+                      ? "scale-[1.12] font-black"
+                      : isActive
+                        ? "scale-[1.04]"
+                        : ""
                   }`}
                 >
                   {applyCaptionCasing(word.text, layout.casing)}
+                  {fx?.effect === "emoji" && fx.emoji ? ` ${fx.emoji}` : ""}
                 </span>
               );
             })
@@ -244,6 +332,7 @@ export function EditorCaptionOverlay({
             </span>
           )}
         </p>
+        {bilingualLine}
       </div>
     );
   }

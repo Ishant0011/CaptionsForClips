@@ -20,8 +20,10 @@ import {
   ChevronUp,
   Clock,
   Columns2,
+  Command,
   Download,
   Frame,
+  ImageDown,
   Keyboard,
   Loader2,
   LocateFixed,
@@ -75,7 +77,20 @@ import {
   snapCaptionVerticalPosition,
   type PreviewGuidePlatform,
 } from "@/components/StudioPreviewGuides";
+import {
+  StudioCommandPalette,
+  type CommandPaletteAction,
+} from "@/components/StudioCommandPalette";
+import {
+  StudioBilingualCueInput,
+  StudioGuestAiExamples,
+  StudioPacingHeatmap,
+  StudioPowerWordsBar,
+  type GuestAiDemo,
+} from "@/components/StudioCreatorTools";
 import { StudioStylePanel } from "@/components/StudioStylePanel";
+import { decodeShareablePresetParam } from "@/lib/shareable-preset";
+import type { PowerWordEffect } from "@/lib/caption-editor";
 import { StudioTabs, type StudioMobileTab } from "@/components/StudioTabs";
 import {
   CAPTION_PACING_MODES,
@@ -229,6 +244,10 @@ export function ProjectCaptionEditor({
   const [findCaptionsOpen, setFindCaptionsOpen] = useState(false);
   const [pacingOpen, setPacingOpen] = useState(false);
   const [pacingMode, setPacingMode] = useState<CaptionPacingMode>("three-word");
+  const [heatmapOpen, setHeatmapOpen] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [presetLinkNotice, setPresetLinkNotice] = useState<string | null>(null);
+  const [coverPngError, setCoverPngError] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
   const guideTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [desktopTask, setDesktopTask] = useState<"captions" | "style" | "timing">("captions");
@@ -1575,6 +1594,304 @@ export function ProjectCaptionEditor({
     scheduleAutosave();
   };
 
+  // Phase 2B #5: Manual Power Words & Emoji handler
+  const handleUpdateWordEffect = useCallback(
+    (cueId: string, wordId: string, effect: PowerWordEffect | null) => {
+      recordUndoSnapshot({
+        cues: latestCuesRef.current,
+        style: latestStyleRef.current,
+      });
+      setCues((prev) => {
+        const next = prev.map((c) => {
+          if (c.id !== cueId) return c;
+          const nextEffects = { ...(c.wordEffects ?? {}) };
+          if (effect === null) {
+            delete nextEffects[wordId];
+          } else {
+            nextEffects[wordId] = effect;
+          }
+          return {
+            ...c,
+            wordEffects:
+              Object.keys(nextEffects).length > 0 ? nextEffects : undefined,
+          };
+        });
+        latestCuesRef.current = next;
+        return next;
+      });
+      scheduleAutosave();
+    },
+    [recordUndoSnapshot, scheduleAutosave]
+  );
+
+  // Phase 2B #7: Bilingual translation line handler
+  const handleChangeTranslation = useCallback(
+    (cueId: string, nextTranslation: string) => {
+      recordUndoSnapshot(
+        { cues: latestCuesRef.current, style: latestStyleRef.current },
+        `trans:${cueId}`
+      );
+      setCues((prev) => {
+        const next = prev.map((c) =>
+          c.id === cueId
+            ? {
+                ...c,
+                translation: nextTranslation.slice(0, 240) || undefined,
+              }
+            : c
+        );
+        latestCuesRef.current = next;
+        return next;
+      });
+      scheduleAutosave();
+    },
+    [recordUndoSnapshot, scheduleAutosave]
+  );
+
+  // Phase 3 #9: Guest Sample prepared AI examples (local only, undoable)
+  const handleApplyGuestAiDemo = useCallback(
+    (demo: GuestAiDemo) => {
+      if (!isSampleMode) return;
+      recordUndoSnapshot({
+        cues: latestCuesRef.current,
+        style: latestStyleRef.current,
+      });
+      const nextCues = demo.apply(latestCuesRef.current);
+      setCues(nextCues);
+      latestCuesRef.current = nextCues;
+      if (demo.id === "hinglish") {
+        setStyle((prev) => {
+          const next = normalizeCaptionStyle({ ...prev, bilingualEnabled: true });
+          latestStyleRef.current = next;
+          return next;
+        });
+      }
+    },
+    [isSampleMode, recordUndoSnapshot]
+  );
+
+  // Phase 3 #10: Load validated ?preset=... shareable style link in Sample Studio
+  useEffect(() => {
+    if (!isSampleMode || typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const rawPreset = params.get("preset");
+    if (!rawPreset) return;
+    const decoded = decodeShareablePresetParam(rawPreset);
+    if (decoded.ok) {
+      setStyle(decoded.style);
+      latestStyleRef.current = decoded.style;
+      setPresetLinkNotice("Loaded shared caption style preview.");
+    } else {
+      setStyle(decoded.fallback);
+      latestStyleRef.current = decoded.fallback;
+      setPresetLinkNotice(decoded.reason);
+    }
+  }, [isSampleMode]);
+
+  // Phase 3 #11: Download cover image (PNG) from current frame + active caption style
+  const handleDownloadCoverPng = useCallback(() => {
+    setCoverPngError(null);
+    const el = mediaRef.current;
+    const isVideo = el instanceof HTMLVideoElement;
+    if (mediaKind === "video" && (!isVideo || el.readyState < 2 || el.videoWidth <= 0)) {
+      setCoverPngError(
+        "Wait for the video frame to load before downloading a cover image."
+      );
+      return;
+    }
+
+    try {
+      const w = isVideo ? el.videoWidth : 1080;
+      const h = isVideo ? el.videoHeight : 1920;
+      const maxSide = 1920;
+      const scale = Math.min(1, maxSide / Math.max(w, h));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(2, Math.round(w * scale));
+      canvas.height = Math.max(2, Math.round(h * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas unavailable");
+
+      if (isVideo) {
+        ctx.drawImage(el, 0, 0, canvas.width, canvas.height);
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        grad.addColorStop(0, "#1A202B");
+        grad.addColorStop(1, "#0D0F12");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      const cueText = (activeCue?.text || selectedCue?.text || "").trim();
+      if (cueText) {
+        const refW = canvas.width > canvas.height ? canvas.height * 0.85 : canvas.width;
+        const px = Math.max(
+          22,
+          Math.round(
+            (style.fontSize === "lg" ? 64 : style.fontSize === "sm" ? 42 : 52) *
+              (refW / 1080)
+          )
+        );
+        const displayText =
+          style.casing === "uppercase"
+            ? cueText.toUpperCase()
+            : style.casing === "lowercase"
+              ? cueText.toLowerCase()
+              : cueText;
+        const lines = displayText.split("\n").slice(0, 3);
+        ctx.font = `800 ${px}px Poppins, sans-serif`;
+        ctx.textAlign = style.alignment === "left" ? "left" : "center";
+        ctx.textBaseline = "middle";
+        const anchorX =
+          style.alignment === "left" ? canvas.width * 0.08 : canvas.width / 2;
+        const baseY =
+          canvas.height * (1 - (style.verticalPosition ?? 14) / 100) -
+          (lines.length - 1) * px * 0.65;
+
+        lines.forEach((line, idx) => {
+          const y = baseY + idx * px * 1.25;
+          const metrics = ctx.measureText(line);
+          if (style.backgroundEnabled !== false) {
+            const padX = px * 0.35;
+            const padY = px * 0.22;
+            const bx =
+              style.alignment === "left"
+                ? anchorX - padX
+                : anchorX - metrics.width / 2 - padX;
+            ctx.fillStyle = style.backgroundColor || "rgba(13, 15, 18, 0.75)";
+            ctx.fillRect(bx, y - px * 0.55 - padY / 2, metrics.width + padX * 2, px + padY);
+          }
+          ctx.fillStyle = style.textColor || "#F5F1E8";
+          ctx.fillText(line, anchorX, y, canvas.width * 0.88);
+        });
+      }
+
+      const dataUrl = canvas.toDataURL("image/png");
+      const slug =
+        projectTitle
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 48) || "clipcaptions";
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = `${slug}-cover.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch {
+      setCoverPngError(
+        "Could not capture this frame into a PNG. Try pausing on a loaded frame."
+      );
+    }
+  }, [mediaKind, activeCue, selectedCue, style, projectTitle]);
+
+  // Phase 4 #16: Ctrl/Cmd+K shortcut for Command Palette (never intercepts typing in inputs)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        const target = e.target as HTMLElement | null;
+        const isTyping =
+          target &&
+          (target.tagName === "INPUT" ||
+            target.tagName === "TEXTAREA" ||
+            target.isContentEditable);
+        if (isTyping) return;
+        e.preventDefault();
+        setCommandPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const commandPaletteActions = useMemo<CommandPaletteAction[]>(() => {
+    const items: CommandPaletteAction[] = [
+      {
+        id: "open-export",
+        label: isSampleMode ? "Download Sample SRT" : "Open Export window",
+        category: "Export",
+        keywords: "mp4 srt mov download",
+        onSelect: () => {
+          if (isSampleMode) {
+            handleDownloadSampleSrt(cues);
+          } else {
+            setExportModalInitialTier(null);
+            setExportModalInitialView("new");
+            setExportModalOpen(true);
+          }
+        },
+      },
+      {
+        id: "download-cover",
+        label: "Download cover image (.png)",
+        category: "Preview",
+        keywords: "thumbnail png screenshot",
+        onSelect: () => handleDownloadCoverPng(),
+      },
+      {
+        id: "toggle-compare",
+        label: compareMode ? "Exit Compare captions" : "Compare captions",
+        category: "Preview",
+        keywords: "before after split",
+        onSelect: () => setCompareMode((v) => !v),
+      },
+      {
+        id: "toggle-pacing",
+        label: "One-click caption pacing",
+        category: "Captions",
+        keywords: "1-word 3-word classic regroup",
+        onSelect: () => setPacingOpen(true),
+      },
+      {
+        id: "toggle-heatmap",
+        label: heatmapOpen
+          ? "Hide speaking-rate heatmap"
+          : "Show speaking-rate heatmap",
+        category: "Timing",
+        keywords: "wps wpm speed",
+        onSelect: () => setHeatmapOpen((v) => !v),
+      },
+      {
+        id: "motion-karaoke",
+        label: "Apply Karaoke Fill motion",
+        category: "Style",
+        keywords: "kinetic animation",
+        onSelect: () => updateStyle({ kineticPreset: "karaoke-fill" }),
+      },
+      {
+        id: "motion-slide",
+        label: "Apply Slide-Up motion",
+        category: "Style",
+        keywords: "kinetic animation",
+        onSelect: () => updateStyle({ kineticPreset: "slide-up" }),
+      },
+    ];
+    if (!isSampleMode) {
+      items.push({
+        id: "open-ai",
+        label: "Open Gemini AI Assist",
+        category: "AI",
+        keywords: "polish translate hook",
+        onSelect: () => setAiModalOpen(true),
+      });
+    }
+    for (let i = 0; i < Math.min(cues.length, 15); i++) {
+      const c = cues[i];
+      items.push({
+        id: `cue-${c.id}`,
+        label: `Jump to Cue #${i + 1}: ${c.text.slice(0, 42)}`,
+        category: "Jump",
+        keywords: c.text,
+        onSelect: () => {
+          setSelectedCueId(c.id);
+          seekToMs(c.start_ms);
+        },
+      });
+    }
+    return items;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSampleMode, cues, compareMode, heatmapOpen, handleDownloadCoverPng]);
+
   const updateStyle = (patch: Partial<CaptionStyleConfig>) => {
     const coalesceKey =
       patch.verticalPosition !== undefined
@@ -2566,6 +2883,34 @@ export function ProjectCaptionEditor({
                   <span className="hidden 2xl:inline">Compare captions</span>
                 </button>
 
+                {/* Download Cover Image (.png) */}
+                <button
+                  type="button"
+                  data-testid="download-cover-png-btn"
+                  onClick={handleDownloadCoverPng}
+                  title="Download cover image (.png) of current frame with active caption"
+                  aria-label="Download cover image"
+                  className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border border-ink/10 bg-page px-2 text-xs font-medium text-ink-secondary transition hover:border-ink/25 hover:text-ink"
+                >
+                  <ImageDown className="h-3.5 w-3.5" />
+                  <span className="hidden 2xl:inline">Cover PNG</span>
+                </button>
+
+                {/* Command Palette (Ctrl/Cmd+K) */}
+                <button
+                  type="button"
+                  data-testid="open-command-palette-btn"
+                  onClick={() => setCommandPaletteOpen(true)}
+                  title="Open Command Palette (Ctrl/Cmd+K)"
+                  aria-label="Open Command Palette"
+                  className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border border-ink/10 bg-page px-2 text-xs font-medium text-ink-secondary transition hover:border-ink/25 hover:text-ink"
+                >
+                  <Command className="h-3.5 w-3.5" />
+                  <span className="hidden 2xl:inline font-mono text-[10px]">
+                    Ctrl+K
+                  </span>
+                </button>
+
                 {viewMode === "editor" && (
                   <button
                     type="button"
@@ -2840,6 +3185,21 @@ export function ProjectCaptionEditor({
 
                     <button
                       type="button"
+                      data-testid="toggle-heatmap-btn"
+                      aria-pressed={heatmapOpen}
+                      onClick={() => setHeatmapOpen((v) => !v)}
+                      title="Show speaking-rate pacing heatmap"
+                      className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${
+                        heatmapOpen
+                          ? "border-accent/55 bg-accent-soft text-accent-hover"
+                          : "border-ink/12 bg-page text-ink-secondary hover:border-ink/25 hover:text-ink"
+                      }`}
+                    >
+                      <span>Heatmap</span>
+                    </button>
+
+                    <button
+                      type="button"
                       data-testid="follow-playback-toggle"
                       data-follow-state={
                         !followEnabled
@@ -2974,6 +3334,58 @@ export function ProjectCaptionEditor({
                       </button>
                     </div>
                   </div>
+                )}
+
+                {/* Shared Preset Link Notice / Cover PNG Error */}
+                {(presetLinkNotice || coverPngError) && (
+                  <div
+                    role="status"
+                    data-testid="studio-tool-notice"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-accent/35 bg-accent-soft px-3 py-2 text-[11px] text-ink"
+                  >
+                    <span>{coverPngError || presetLinkNotice}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPresetLinkNotice(null);
+                        setCoverPngError(null);
+                      }}
+                      className="text-ink-muted hover:text-ink"
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                )}
+
+                {/* Speaking-rate Pacing Heatmap (Phase 4 #13) */}
+                {heatmapOpen && (
+                  <StudioPacingHeatmap
+                    cues={cues}
+                    clipDurationMs={clipDurationMs}
+                    onSeekToMs={seekToMs}
+                  />
+                )}
+
+                {/* Power Words & Emoji + Bilingual Line for Selected Cue (Phase 2B #5 & #7) */}
+                {selectedCue && (
+                  <StudioPowerWordsBar
+                    cue={selectedCue}
+                    onUpdateWordEffect={handleUpdateWordEffect}
+                  />
+                )}
+                {selectedCue && style.bilingualEnabled && (
+                  <StudioBilingualCueInput
+                    cue={selectedCue}
+                    onChangeTranslation={handleChangeTranslation}
+                  />
+                )}
+
+                {/* Guest Sample Prepared AI Examples (Phase 3 #9 — local only) */}
+                {isSampleMode && (
+                  <StudioGuestAiExamples
+                    cues={cues}
+                    onApplyDemo={handleApplyGuestAiDemo}
+                  />
                 )}
 
                 {/* Search Input (collapsed behind Find captions in simple mode until opened) */}
@@ -4182,6 +4594,12 @@ export function ProjectCaptionEditor({
           </div>
         )}
       </main>
+
+      <StudioCommandPalette
+        open={commandPaletteOpen}
+        onClose={() => setCommandPaletteOpen(false)}
+        actions={commandPaletteActions}
+      />
 
       <GeminiCaptionAssistantModal
         open={aiModalOpen}

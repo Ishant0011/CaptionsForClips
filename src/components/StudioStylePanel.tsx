@@ -8,6 +8,7 @@ import {
   Check,
   ChevronDown,
   Frame,
+  Link2,
   Loader2,
   Pencil,
   Plus,
@@ -41,6 +42,7 @@ import {
   type CaptionTemplateCategory,
   type SavedCaptionPresetRow,
 } from "@/lib/caption-editor";
+import { encodeShareablePresetParam } from "@/lib/shareable-preset";
 import {
   getFontLoadStatus,
   loadCaptionFont,
@@ -367,6 +369,7 @@ export function StudioStylePanel({
   sampleCaptionText = "",
 }: StudioStylePanelProps) {
   const layout = computeCaptionLayout(style);
+  const [copiedPresetNotice, setCopiedPresetNotice] = useState(false);
   const positionPercent =
     ((style.verticalPosition - MIN_VERTICAL_POSITION) /
       (MAX_VERTICAL_POSITION - MIN_VERTICAL_POSITION)) *
@@ -1336,7 +1339,7 @@ export function StudioStylePanel({
                 role="radiogroup"
                 aria-label="Caption motion preset"
                 data-testid="kinetic-preset-group"
-                className="mt-2 grid grid-cols-3 gap-1.5"
+                className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3"
               >
                 {(
                   [
@@ -1354,6 +1357,16 @@ export function StudioStylePanel({
                       id: "slide-up" as const,
                       label: "Slide-Up",
                       desc: "Short vertical reveal within caption bounds.",
+                    },
+                    {
+                      id: "typewriter" as const,
+                      label: "Typewriter",
+                      desc: "Reveals timed words progressively.",
+                    },
+                    {
+                      id: "blur-pop" as const,
+                      label: "Blur-Pop",
+                      desc: "Snappy scale and focus-in entrance.",
                     },
                   ] as const
                 ).map((k) => {
@@ -1378,6 +1391,80 @@ export function StudioStylePanel({
                   );
                 })}
               </div>
+            </div>
+
+            {/* Bilingual Secondary Line Toggle & Size */}
+            <div className="mt-3 border-t border-ink/10 pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink">
+                  <input
+                    type="checkbox"
+                    data-testid="bilingual-toggle"
+                    checked={Boolean(style.bilingualEnabled)}
+                    onChange={(e) =>
+                      onUpdateStyle({ bilingualEnabled: e.target.checked })
+                    }
+                    className="h-3.5 w-3.5 accent-[#7C9BB8]"
+                  />
+                  <span>Bilingual captions</span>
+                </label>
+                {style.bilingualEnabled && (
+                  <div className="inline-flex rounded-lg border border-ink/12 bg-page p-0.5 text-[10px]">
+                    {(["sm", "md"] as const).map((sz) => (
+                      <button
+                        key={sz}
+                        type="button"
+                        data-testid={`bilingual-size-${sz}`}
+                        onClick={() => onUpdateStyle({ bilingualSize: sz })}
+                        className={`rounded px-2 py-0.5 font-semibold uppercase ${
+                          (style.bilingualSize ?? "sm") === sz
+                            ? "bg-accent text-page"
+                            : "text-ink-secondary hover:text-ink"
+                        }`}
+                      >
+                        {sz === "sm" ? "Small" : "Medium"}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <p className="mt-1 text-[11px] text-ink-muted">
+                Show an editable translated line below each caption in Studio
+                and exported MP4/MOV.
+              </p>
+            </div>
+
+            {/* Shareable Preset Link (visual style only — zero caption text, IDs, or media URLs) */}
+            <div className="mt-3 flex items-center justify-between gap-2 border-t border-ink/10 pt-3">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-ink">
+                  Shareable preset link
+                </p>
+                <p className="text-[10px] text-ink-muted">
+                  Copies visual style only; opens in Sample Studio.
+                </p>
+              </div>
+              <button
+                type="button"
+                data-testid="copy-preset-link-btn"
+                onClick={() => {
+                  const token = encodeShareablePresetParam(style);
+                  const url = `${window.location.origin}/studio?preset=${encodeURIComponent(token)}`;
+                  void navigator.clipboard?.writeText(url).catch(() => {});
+                  setCopiedPresetNotice(true);
+                  window.setTimeout(() => setCopiedPresetNotice(false), 2000);
+                }}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-ink/15 bg-page px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:border-accent/60"
+              >
+                {copiedPresetNotice ? (
+                  <Check className="h-3 w-3 text-emerald-300" />
+                ) : (
+                  <Link2 className="h-3 w-3 text-accent" />
+                )}
+                <span>
+                  {copiedPresetNotice ? "Copied" : "Copy preset link"}
+                </span>
+              </button>
             </div>
 
             <div className="relative mt-2.5 flex h-6 items-center">
