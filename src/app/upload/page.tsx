@@ -36,6 +36,11 @@ export default async function UploadPage() {
           </p>
         </div>
 
+        <aside className="mx-auto mb-4 max-w-2xl rounded-xl border border-ink/15 bg-panel p-4 text-sm text-ink-secondary">
+          ClipCaptions processes your media to create a preview, captions, and requested exports.
+          In environments configured for Deepgram transcription, extracted audio is sent to Deepgram.
+          Upload only media you have permission to process.
+        </aside>
         <UploadWorkspace />
       </main>
     </div>

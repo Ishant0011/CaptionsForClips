@@ -41,23 +41,31 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/fonts/BarlowCondensed-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
-  --bg-page: #09090b;
-  --bg-deep: #070709;
-  --bg-inset: #101113;
-  --bg-panel: #141416;
-  --bg-elevated: #1c1d20;
-  --bg-track: #2b2c31;
-  --bg-demo-stage: #141416;
-  --border-divider: #2b2c31;
-  --border-interactive: #50515b;
-  --text-primary: #f5f5f3;
-  --text-secondary: #b6b7be;
-  --text-muted: #93959f;
-  --accent: #ddf76a;
-  --accent-hover: #e7fb8c;
-  --accent-soft: rgba(221, 247, 106, 0.14);
-  --accent-rgb: 221, 247, 106;
+  --bg-page: #100c0b;
+  --bg-deep: #0b0807;
+  --bg-inset: #15100e;
+  --bg-panel: #1a1412;
+  --bg-elevated: #231b18;
+  --bg-track: #352924;
+  --bg-demo-stage: #1a1412;
+  --border-divider: #352924;
+  --border-interactive: #5e4940;
+  --text-primary: #fff3e3;
+  --text-secondary: #d8c8bc;
+  --text-muted: #a69589;
+  --accent: #ff795f;
+  --accent-hover: #ff9c80;
+  --accent-soft: rgba(255, 121, 95, 0.16);
+  --accent-rgb: 255, 121, 95;
   --semantic-success: #4ade80;
   --semantic-warning: #fbbf24;
   --semantic-error: #f87171;
@@ -464,6 +472,41 @@ details[open] > .cc-details-body {
   animation: cc-word-emphasis 480ms var(--ease-cinema) both;
 }
 
+/* Midnight 5A.1 Hero Arrival & Rim Reflection */
+@keyframes cc-midnight-rim-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-45%);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(135%);
+  }
+}
+
+.cc-midnight-rim-sweep {
+  animation: cc-midnight-rim-sweep 1150ms var(--ease-cinema) 180ms 1 both;
+}
+
+.cc-midnight-headline {
+  font-family: "Barlow Condensed", Impact, sans-serif;
+  font-weight: 700;
+  font-style: italic;
+}
+
+.cc-ribbon-enter {
+  animation: cc-ribbon-settle 720ms var(--ease-cinema) 40ms both;
+}
+
+.cc-ribbon-sweep {
+  stroke-dasharray: 165 620;
+  stroke-dashoffset: 620;
+  animation: cc-ribbon-sweep 1100ms var(--ease-cinema) 220ms 1 both;
+}
+
 .cc-fragments-enter {
   animation: cc-fragments-settle 680ms var(--ease-cinema) 130ms both;
 }
@@ -543,8 +586,15 @@ details[open] > .cc-details-body {
     transition: none !important;
   }
 
+  .cc-midnight-rim-sweep {
+    opacity: 0 !important;
+    animation: none !important;
+  }
 
-
+  .cc-ribbon-sweep {
+    opacity: 0 !important;
+    animation: none !important;
+  }
   .cc-card-interactive:hover,
   .cc-card-interactive:active {
     transform: none !important;

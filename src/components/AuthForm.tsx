@@ -592,6 +592,10 @@ export function AuthForm({
           </span>
         </button>
 
+        {mode === "signup" && <p className="text-xs text-ink-secondary">
+          <a className="underline" href="/privacy">Privacy</a>{" · "}
+          <a className="underline" href="/terms">Terms</a>
+        </p>}
         {showResendHelper && (mode === "signin" || mode === "signup") && (
           <button
             type="button"

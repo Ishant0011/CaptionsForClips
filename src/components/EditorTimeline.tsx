@@ -835,8 +835,8 @@ export function EditorTimeline({
             }}
             className="pointer-events-none absolute bottom-0 top-4 z-30 -translate-x-1/2"
           >
-            <div className="mx-auto h-2.5 w-2.5 rounded-full border border-ink bg-accent shadow-[0_0_12px_rgba(167,139,250,0.95)]" />
-            <div className="mx-auto h-[calc(100%-10px)] w-0.5 bg-ink shadow-[0_0_8px_rgba(167,139,250,0.9)]" />
+            <div className="mx-auto h-2.5 w-2.5 rounded-full border border-ink bg-accent shadow-[0_0_12px_rgba(255,121,95,0.95)]" />
+            <div className="mx-auto h-[calc(100%-10px)] w-0.5 bg-ink shadow-[0_0_8px_rgba(255,121,95,0.9)]" />
           </div>
         </div>
       </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import "./studio-workspace.css";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -196,12 +198,10 @@ export function ProjectCaptionEditor({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [previewExpanded, setPreviewExpanded] = useState(false);
   const [appearanceCollapsed, setAppearanceCollapsed] = useState(false);
-  const [desktopTask, setDesktopTask] = useState<"captions" | "style" | "timing">(
-    "captions"
-  );
+  const [desktopTask, setDesktopTask] = useState<"style" | "timing">("style");
   const [desktopTimelineDockOpen, setDesktopTimelineDockOpen] = useState(false);
 
-  const selectDesktopTask = useCallback((next: "captions" | "style" | "timing") => {
+  const selectDesktopTask = useCallback((next: "style" | "timing") => {
     setDesktopTask(next);
     setAppearanceCollapsed(false);
     if (next === "timing") {
@@ -1545,6 +1545,8 @@ export function ProjectCaptionEditor({
 
   const isActivelyFollowing = followEnabled && !followSuspended;
 
+  const previewAspectRatio = mediaKind === "video" && videoDims ? videoDims.w / videoDims.h : 9 / 16;
+
   // Fit actual media cleanly between top bar and transport on desktop; compact & reachable on phone
   const stageSizeClasses = useMemo(() => {
     if (viewMode === "timeline") {
@@ -1562,7 +1564,7 @@ export function ProjectCaptionEditor({
     }
     return previewExpanded
       ? "aspect-[9/16] w-[232px] sm:w-[276px] lg:h-[calc(100vh-190px)] lg:max-h-[680px] lg:w-auto"
-      : "aspect-[9/16] w-[144px] sm:w-[244px] lg:h-[calc(100vh-190px)] lg:max-h-[660px] lg:w-auto";
+      : "aspect-[9/16] w-[126px] sm:w-[244px] lg:h-[calc(100vh-190px)] lg:max-h-[660px] lg:w-auto";
   }, [desktopTimelineDockOpen, isLandscapeVideo, previewExpanded, viewMode]);
 
   return (
@@ -1570,10 +1572,10 @@ export function ProjectCaptionEditor({
       data-testid="caption-editor-root"
       data-view-mode={viewMode}
       data-timeline-dock-open={desktopTimelineDockOpen ? "true" : "false"}
-      className="min-h-screen overflow-x-clip bg-[#070709] text-ink lg:flex lg:h-screen lg:flex-col lg:overflow-hidden"
+      className="min-h-screen studio-workspace overflow-x-clip bg-page text-ink lg:flex lg:h-screen lg:flex-col lg:overflow-hidden"
     >
       {/* Compact Header */}
-      <header className="sticky top-0 z-30 shrink-0 border-b border-ink/10 bg-[#070709]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 shrink-0 border-b border-ink/10 bg-[#100C0B]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-1.5 sm:flex-nowrap sm:gap-3 sm:px-4 lg:px-5">
           <Link
             href={isSampleMode ? "/" : "/projects"}
@@ -1644,16 +1646,18 @@ export function ProjectCaptionEditor({
               </button>
             </div>
 
-            <button
-              type="button"
-              data-testid="open-gemini-assist-btn"
-              onClick={() => setAiModalOpen(true)}
-              title="Gemini AI Assist — Polish, translate, or generate social copy"
-              className="inline-flex items-center gap-1 rounded-lg border border-accent/40 bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-hover transition hover:bg-accent hover:text-page sm:gap-1.5 sm:px-3 sm:py-1.5"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>AI Assist</span>
-            </button>
+            {!isSampleMode && (
+              <button
+                type="button"
+                data-testid="open-gemini-assist-btn"
+                onClick={() => setAiModalOpen(true)}
+                title="Gemini AI Assist — Polish, translate, or generate social copy"
+                className="inline-flex items-center gap-1 rounded-lg border border-accent/40 bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-hover transition hover:bg-accent hover:text-page sm:gap-1.5 sm:px-3 sm:py-1.5"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>AI Assist</span>
+              </button>
+            )}
 
             {isSampleMode ? (
               <>
@@ -1950,6 +1954,7 @@ export function ProjectCaptionEditor({
         {/* 2-AREA CANVAS-FIRST DESKTOP LAYOUT (~65% Canvas Left | ~35% Single Task Panel Right) */}
         <div
           data-testid="editor-canvas-first-layout"
+          data-studio-view={viewMode}
           data-desktop-task={desktopTask}
           data-appearance-collapsed={appearanceCollapsed ? "true" : "false"}
           className={
@@ -1960,15 +1965,21 @@ export function ProjectCaptionEditor({
                 : "flex flex-col gap-2.5 sm:gap-3 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_410px] lg:items-stretch lg:gap-3.5 xl:grid-cols-[minmax(0,1fr)_452px]"
           }
         >
+          {viewMode === "editor" && <nav className="studio-tool-rail" aria-label="Editor tools">
+            <button type="button" onClick={() => document.querySelector<HTMLInputElement>('[aria-label="Search transcript"]')?.focus()}>Captions</button>
+            <button type="button" onClick={() => selectDesktopTask("style")}>Styles</button>
+            <button type="button" onClick={openTimelineView}>Timing</button>
+            {!isSampleMode && <button type="button" onClick={() => setAiModalOpen(true)}>AI Assist</button>}
+          </nav>}
           {/* =================================================================
               AREA 1 (LEFT ~65%): LARGE LIVE CANVAS + PLAYBACK TRANSPORT
              ================================================================= */}
           <section
             aria-label="Caption preview and playback"
-            className="order-1 flex min-w-0 flex-col lg:order-1 lg:min-h-0"
+            className="order-1 flex studio-preview min-w-0 flex-col lg:order-1 lg:min-h-0"
           >
             <div
-              className={`relative flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-ink/10 bg-[#0B0B0E] px-2.5 transition-[padding] duration-200 ${
+              className={`relative flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-ink/10 bg-[#15100E] px-2.5 transition-[padding] duration-200 ${
                 viewMode === "timeline"
                   ? "py-2"
                   : "py-2 sm:px-4 lg:min-h-0 lg:py-2.5"
@@ -1996,7 +2007,7 @@ export function ProjectCaptionEditor({
                 data-orientation={isLandscapeVideo ? "landscape" : "portrait"}
                 data-mobile-expanded={previewExpanded ? "true" : "false"}
                 data-captions-visible={showCaptionsOverlay ? "true" : "false"}
-                className={`studio-stage-container relative overflow-hidden rounded-[1.15rem] border border-white/12 bg-page shadow-[0_22px_56px_rgba(0,0,0,0.55)] transition-[width,max-width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${stageSizeClasses}`}
+                className={`studio-video-stage relative overflow-hidden rounded-[1.15rem] border border-white/12 bg-page shadow-[0_22px_56px_rgba(0,0,0,0.55)] transition-[width,max-width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${stageSizeClasses}`}
               >
                 {mediaKind === "video" ? (
                   <video
@@ -2088,31 +2099,37 @@ export function ProjectCaptionEditor({
                   </div>
                 )}
 
-                {showSafeArea && (
-                  <div
-                    aria-hidden="true"
-                    data-testid="editor-safe-area-guide"
-                    className="pointer-events-none absolute inset-0 z-10"
-                  >
-                    <div className="absolute inset-x-0 top-0 h-[12%] border-b border-dashed border-accent/65 bg-accent/10" />
-                    {!isLandscapeVideo && (
-                      <div className="absolute bottom-0 right-0 top-[12%] w-[16%] border-l border-dashed border-accent/65 bg-accent/10" />
-                    )}
-                    <div className="absolute inset-x-0 bottom-0 h-[18%] border-t border-dashed border-accent/65 bg-accent/10" />
-                  </div>
-                )}
+                <div
+                  className="studio-caption-frame"
+                  style={{ "--studio-media-ratio": previewAspectRatio } as React.CSSProperties}
+                >
+                  {showSafeArea && (
+                    <div
+                      aria-hidden="true"
+                      data-testid="editor-safe-area-guide"
+                      className="pointer-events-none absolute inset-0 z-10"
+                    >
+                      <div className="absolute inset-x-0 top-0 h-[12%] border-b border-dashed border-accent/65 bg-accent/10" />
+                      {!isLandscapeVideo && (
+                        <div className="absolute bottom-0 right-0 top-[12%] w-[16%] border-l border-dashed border-accent/65 bg-accent/10" />
+                      )}
+                      <div className="absolute inset-x-0 bottom-0 h-[18%] border-t border-dashed border-accent/65 bg-accent/10" />
+                    </div>
+                  )}
 
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-page/85 via-page/30 to-transparent" />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-page/85 via-page/30 to-transparent" />
 
-                {showCaptionsOverlay &&
-                  (mediaKind === "audio" || isMediaReady || Boolean(posterUrl)) && (
-                  <EditorCaptionOverlay
-                    activeCue={activeCue}
-                    activeWord={activeWord}
-                    style={style}
-                    currentTimeMs={currentTimeMs}
-                  />
-                )}
+                  {showCaptionsOverlay &&
+                    (mediaKind === "audio" || isMediaReady || Boolean(posterUrl)) && (
+                    <EditorCaptionOverlay
+                      activeCue={activeCue}
+                      activeWord={activeWord}
+                      style={style}
+                      currentTimeMs={currentTimeMs}
+                    />
+                  )}
+
+                </div>
 
                 {!isPlaying && viewMode === "editor" && (
                   <div
@@ -2433,14 +2450,13 @@ export function ProjectCaptionEditor({
               {/* Desktop 3-Task Switcher */}
               <div
                 role="tablist"
-                aria-label="Editor task"
+                aria-label="Appearance and timing"
                 data-testid="desktop-task-tabs"
-                className="hidden shrink-0 grid-cols-3 gap-1 rounded-xl border border-ink/10 bg-[#111215] p-1 lg:grid"
+                className="hidden shrink-0 grid-cols-2 gap-1 rounded-xl border border-ink/10 bg-[#1A1412] p-1 lg:grid"
               >
                 {(
                   [
-                    { id: "captions", label: "Captions", count: cues.length },
-                    { id: "style", label: "Style", count: null },
+                    { id: "style", label: "Appearance", count: null },
                     { id: "timing", label: "Timing", count: null },
                   ] as const
                 ).map((tab) => {
@@ -2456,7 +2472,7 @@ export function ProjectCaptionEditor({
                       onClick={() => selectDesktopTask(tab.id)}
                       className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                         isActive
-                          ? "bg-accent text-page shadow-[0_1px_8px_rgba(199,255,61,0.18)]"
+                          ? "bg-accent text-page shadow-[0_1px_8px_rgba(255,121,95,0.22)]"
                           : "text-ink-secondary hover:bg-page/60 hover:text-ink"
                       }`}
                     >
@@ -2485,9 +2501,9 @@ export function ProjectCaptionEditor({
                 data-testid="panel-captions"
                 className={`cc-panel-enter min-w-0 flex-1 flex-col lg:min-h-0 ${
                   mobileTab === "captions" ? "flex" : "hidden"
-                } ${desktopTask === "captions" ? "lg:flex" : "lg:hidden"}`}
+                } lg:flex`}
               >
-              <div className="flex flex-col rounded-2xl border border-ink/10 bg-[#111215] p-3 lg:h-full lg:min-h-0">
+              <div className="flex flex-col rounded-2xl border border-ink/10 bg-[#1A1412] p-3 lg:h-full lg:min-h-0">
                 {/* Transcript Header: Title, Visible Follow Playback Toggle, and Timeline Action */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
                   <div className="flex min-w-0 items-center gap-2">
@@ -2845,9 +2861,11 @@ export function ProjectCaptionEditor({
                     onScroll={handleTranscriptScroll}
                     onWheel={() => {
                       programmaticScrollUntilRef.current = 0;
+                      suspendFollowPlayback();
                     }}
                     onTouchMove={() => {
                       programmaticScrollUntilRef.current = 0;
+                      suspendFollowPlayback();
                     }}
                     className="studio-scroll relative mt-2 max-h-[340px] divide-y divide-ink/8 overflow-y-auto pr-1 sm:max-h-[420px] lg:max-h-none lg:min-h-0 lg:flex-1"
                   >
@@ -3331,7 +3349,7 @@ export function ProjectCaptionEditor({
                   desktopTask === "timing" ? "lg:flex" : "lg:hidden"
                 }`}
               >
-                <div className="flex flex-col gap-3 rounded-2xl border border-ink/10 bg-[#111215] p-3.5 lg:h-full">
+                <div className="flex flex-col gap-3 rounded-2xl border border-ink/10 bg-[#1A1412] p-3.5 lg:h-full">
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <h2 className="text-sm font-semibold tracking-tight text-ink">
@@ -3513,25 +3531,6 @@ export function ProjectCaptionEditor({
                             </button>
                           </div>
                         </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={handleSplitAtPlayhead}
-                          disabled={!canSplitAtPlayhead}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-ink/12 bg-page px-3 py-2 text-xs font-medium text-ink transition hover:border-ink/25 disabled:opacity-40"
-                        >
-                          Split at playhead
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleMergeSelectedWithNext}
-                          disabled={!canMergeSelected}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-ink/12 bg-page px-3 py-2 text-xs font-medium text-ink transition hover:border-ink/25 disabled:opacity-40"
-                        >
-                          Merge with next
-                        </button>
                       </div>
 
                       <p className="mt-auto text-[11px] text-ink-muted">
@@ -3728,7 +3727,7 @@ export function ProjectCaptionEditor({
         {viewMode === "editor" && (
           <div
             data-testid="desktop-timeline-dock-bar"
-            className="mt-2 hidden shrink-0 items-center justify-between gap-3 rounded-xl border border-ink/10 bg-[#111215] px-3 py-1.5 lg:flex"
+            className="mt-2 hidden shrink-0 items-center justify-between gap-3 rounded-xl border border-ink/10 bg-[#1A1412] px-3 py-1.5 lg:flex"
           >
             <button
               type="button"

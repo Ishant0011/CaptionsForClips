@@ -124,6 +124,10 @@ export default function nextConfig(phase: string): NextConfig {
           headers: noStoreHeaders,
         },
         {
+          source: "/:policy(privacy|terms|copyright)",
+          headers: noStoreHeaders,
+        },
+        {
           source: "/upload/:path*",
           headers: noStoreHeaders,
         },

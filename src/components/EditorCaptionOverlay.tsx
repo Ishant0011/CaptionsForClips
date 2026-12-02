@@ -25,22 +25,22 @@ function buildTextShadow(
 ): string | undefined {
   const shadows: string[] = [];
   if (outlineWidth > 0) {
-    const px = Math.min(3, Math.max(1, Math.round(outlineWidth * 0.6)));
+    const px = Math.min(.12, outlineWidth * .035);
     shadows.push(
-      `-${px}px -${px}px 0 ${outlineColor}`,
-      `${px}px -${px}px 0 ${outlineColor}`,
-      `-${px}px ${px}px 0 ${outlineColor}`,
-      `${px}px ${px}px 0 ${outlineColor}`
+      `-${px}em -${px}em 0 ${outlineColor}`,
+      `${px}em -${px}em 0 ${outlineColor}`,
+      `-${px}em ${px}em 0 ${outlineColor}`,
+      `${px}em ${px}em 0 ${outlineColor}`
     );
   }
   const shadowAlpha = Math.max(0, Math.min(1, shadowOpacity / 100));
   if (shadowStrength === "strong" && shadowAlpha > 0) {
     shadows.push(
-      `0 3px 12px ${hexToRgba(shadowColor, shadowAlpha)}`,
-      `0 1px 3px ${hexToRgba(shadowColor, shadowAlpha)}`
+      `0 .16em .55em ${hexToRgba(shadowColor, shadowAlpha)}`,
+      `0 .06em .16em ${hexToRgba(shadowColor, shadowAlpha)}`
     );
   } else if (shadowStrength === "soft" && shadowAlpha > 0) {
-    shadows.push(`0 2px 8px ${hexToRgba(shadowColor, shadowAlpha * 0.9)}`);
+    shadows.push(`0 .1em .4em ${hexToRgba(shadowColor, shadowAlpha * 0.9)}`);
   }
   return shadows.length > 0 ? shadows.join(", ") : undefined;
 }
@@ -64,10 +64,10 @@ export function EditorCaptionOverlay({
   };
   const responsiveFontSize =
     layout.fontSize === "sm"
-      ? "clamp(0.44rem, 4.3cqw, 0.94rem)"
+      ? "min(4.6cqw, 8.8cqh)"
       : layout.fontSize === "lg"
-        ? "clamp(0.56rem, 6.1cqw, 1.32rem)"
-        : "clamp(0.48rem, 5.2cqw, 1.12rem)";
+        ? "min(6.2cqw, 12cqh)"
+        : "min(5.4cqw, 10.4cqh)";
   const textShadow = buildTextShadow(
     layout.outlineWidth,
     layout.outlineColor,
@@ -114,14 +114,14 @@ export function EditorCaptionOverlay({
         data-vertical-position={String(layout.bottomPercent)}
         data-timing-mode={useWordTiming ? "word" : "cue"}
         style={containerStyle}
-        className={`pointer-events-none absolute inset-x-3 z-20 flex ${wrapperJustify}`}
+        className={`pointer-events-none absolute inset-x-[3%] z-20 flex ${wrapperJustify}`}
       >
         <p
           style={{
             ...baseTypographyStyle,
             maxWidth: `${layout.maxWidthPercent}%`,
           }}
-          className={`flex flex-wrap items-center gap-x-1 gap-y-1 font-extrabold leading-tight ${
+          className={`flex flex-wrap items-center gap-x-[.24em] gap-y-[.10em] font-extrabold leading-[1.15] ${
             isLeft ? "justify-start text-left" : "justify-center text-center"
           }`}
         >
@@ -138,7 +138,7 @@ export function EditorCaptionOverlay({
                       ? {
                           backgroundColor: highlightBgRgba,
                           color: layout.pillActiveTextColor,
-                          boxShadow: `0 4px 16px ${hexToRgba(layout.highlightBgColor, 0.35)}`,
+                          boxShadow: `0 .18em .6em ${hexToRgba(layout.highlightBgColor, 0.35)}`,
                         }
                       : {
                           backgroundColor: isPast ? bgRgba : bgDimRgba,
@@ -147,7 +147,7 @@ export function EditorCaptionOverlay({
                           textShadow,
                         }
                   }
-                  className={`inline-block rounded-lg px-1.5 py-0.5 transition-all duration-100 ${
+                  className={`inline-block max-w-full break-words rounded-[.32em] px-[.13em] py-[.035em] transition-all duration-100 ${
                     isActive ? "scale-[1.04]" : ""
                   }`}
                 >
@@ -168,7 +168,7 @@ export function EditorCaptionOverlay({
                 textShadow:
                   layout.emphasisMode === "cue" ? textShadow : undefined,
               }}
-              className="inline-block rounded-lg px-2.5 py-1"
+              className="inline-block max-w-full break-words rounded-[.32em] px-[.32em] py-[.12em]"
             >
               {applyCaptionCasing(activeCue.text, layout.casing)}
             </span>
@@ -192,14 +192,14 @@ export function EditorCaptionOverlay({
         data-vertical-position={String(layout.bottomPercent)}
         data-timing-mode={useWordTiming ? "word" : "cue"}
         style={containerStyle}
-        className={`pointer-events-none absolute inset-x-3 z-20 flex ${wrapperJustify}`}
+        className={`pointer-events-none absolute inset-x-[3%] z-20 flex ${wrapperJustify}`}
       >
         <div
           style={{
             maxWidth: `${layout.maxWidthPercent}%`,
             backgroundColor: bgRgba,
           }}
-          className={`rounded-xl px-3.5 py-2 ${textAlignClass} ${
+          className={`rounded-[.32em] px-[1.7cqw] py-[.9cqw] ${textAlignClass} ${
             layout.backgroundEnabled
               ? "border border-ink/12 shadow-[0_10px_28px_rgba(0,0,0,0.55)]"
               : ""
@@ -210,7 +210,7 @@ export function EditorCaptionOverlay({
               ...baseTypographyStyle,
               textShadow,
             }}
-            className="font-bold leading-snug"
+            className="min-w-0 break-words font-bold leading-[1.19]"
           >
             {useWordTiming ? (
               activeCue.words.map((word, index) => {
@@ -232,11 +232,11 @@ export function EditorCaptionOverlay({
                           : undefined,
                       opacity: isActive || isPast ? 1 : 0.75,
                     }}
-                    className={`inline-block transition-all duration-100 ${
+                    className={`inline-block max-w-full break-words transition-all duration-100 ${
                       index < activeCue.words.length - 1 ? "mr-[0.28em]" : ""
                     } ${
                       isActive && isUnderline
-                        ? "underline decoration-2 underline-offset-4"
+                        ? "underline decoration-[.08em] underline-offset-[.16em]"
                         : ""
                     } ${isActive && isScale ? "scale-[1.08]" : ""}`}
                   >
@@ -276,7 +276,7 @@ export function EditorCaptionOverlay({
       data-vertical-position={String(layout.bottomPercent)}
       data-timing-mode={useWordTiming ? "word" : "cue"}
       style={containerStyle}
-      className={`pointer-events-none absolute inset-x-3 z-20 flex ${wrapperJustify}`}
+      className={`pointer-events-none absolute inset-x-[3%] z-20 flex ${wrapperJustify}`}
     >
       <p
         style={{
@@ -285,8 +285,8 @@ export function EditorCaptionOverlay({
           textShadow,
           backgroundColor: layout.backgroundEnabled ? bgRgba : undefined,
         }}
-        className={`font-bold leading-snug ${textAlignClass} ${
-          layout.backgroundEnabled ? "rounded-xl px-3 py-1.5" : ""
+        className={`min-w-0 break-words font-bold leading-[1.19] ${textAlignClass} ${
+          layout.backgroundEnabled ? "rounded-[.32em] px-[.28em] py-[.12em]" : ""
         }`}
       >
         {useWordTiming ? (
@@ -307,11 +307,11 @@ export function EditorCaptionOverlay({
                       : undefined,
                   opacity: isActive || isPast ? 1 : 0.82,
                 }}
-                className={`inline-block transition-all duration-100 ${
+                className={`inline-block max-w-full break-words transition-all duration-100 ${
                   index < activeCue.words.length - 1 ? "mr-[0.28em]" : ""
                 } ${
                   isActive && isUnderline
-                    ? "underline decoration-2 underline-offset-4"
+                    ? "underline decoration-[.08em] underline-offset-[.16em]"
                     : ""
                 } ${
                   isActive && isScale
