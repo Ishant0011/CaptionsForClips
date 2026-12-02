@@ -2093,6 +2093,7 @@ export function ProjectCaptionEditor({
                     }}
                     src={previewUrl}
                     poster={posterUrl}
+                    crossOrigin="anonymous"
                     playsInline
                     preload="auto"
                     muted={isMuted}

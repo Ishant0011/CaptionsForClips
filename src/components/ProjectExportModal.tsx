@@ -18,7 +18,7 @@ import {
   RefreshCw,
   X,
 } from "lucide-react";
-import type { CaptionStyleConfig } from "@/lib/caption-editor";
+import { CAPTION_FONTS, type CaptionStyleConfig } from "@/lib/caption-editor";
 import {
   buildExportFilename,
   computeDisplaySourceDimensions,
@@ -161,6 +161,18 @@ function getActionableFailureText(job: ExportJobRow): string {
   );
 }
 
+function hexToRgba(hex: string, opacityPct: number): string {
+  const alpha = Math.max(0, Math.min(100, opacityPct)) / 100;
+  const clean = hex.replace("#", "").trim();
+  if (/^[0-9a-f]{6}$/i.test(clean)) {
+    const r = Number.parseInt(clean.slice(0, 2), 16);
+    const g = Number.parseInt(clean.slice(2, 4), 16);
+    const b = Number.parseInt(clean.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+  return `rgba(13, 15, 18, ${alpha})`;
+}
+
 function formatCaptionPreviewText(
   raw: string,
   casing?: CaptionStyleConfig["casing"]
@@ -201,6 +213,7 @@ export function ProjectExportModal({
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const resolutionOptions = useMemo(
     () =>
@@ -241,13 +254,17 @@ export function ProjectExportModal({
   const [exportingFcpxml, setExportingFcpxml] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
-  const [stillDataUrl, setStillDataUrl] = useState<string | null>(null);
+  const [highlightedJobId, setHighlightedJobId] = useState<string | null>(null);
+  const [previewState, setPreviewState] = useState<
+    "ready" | "loading" | "unavailable" | "audio"
+  >(mediaKind === "audio" ? "audio" : "loading");
 
-  // Capture a non-competing still frame from the editor's single <video> on open
+  // Reset modal state and refresh jobs on open
   useEffect(() => {
     if (!open) return;
     setError(null);
     setView(initialView);
+    setHighlightedJobId(null);
     if (
       initialTier &&
       resolutionOptions.some((o) => o.tier === initialTier && o.enabled)
@@ -255,41 +272,107 @@ export function ProjectExportModal({
       setSelectedTier(initialTier);
     }
     void onRefreshJobs();
+  }, [open, initialTier, initialView, resolutionOptions, onRefreshJobs]);
 
-    // Capture a lightweight still frame from the already-mounted editor video element
-    if (mediaKind === "video" && getPreviewVideoElement) {
-      try {
-        const video = getPreviewVideoElement();
-        if (video && video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
-          const maxSide = 480;
-          const scale = Math.min(1, maxSide / Math.max(video.videoWidth, video.videoHeight));
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.max(2, Math.round(video.videoWidth * scale));
-          canvas.height = Math.max(2, Math.round(video.videoHeight * scale));
-          const ctx = canvas.getContext("2d");
-          if (ctx) {
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            setStillDataUrl(canvas.toDataURL("image/jpeg", 0.78));
-          }
-        } else {
-          setStillDataUrl(null);
-        }
-      } catch {
-        // Cross-origin canvas taint fallback: show styled preview stage without still
-        setStillDataUrl(null);
-      }
-    } else {
-      setStillDataUrl(null);
+  // Mirror Studio's single <video> element onto our preview <canvas> (zero second player)
+  useEffect(() => {
+    if (!open || view !== "new") return;
+    if (mediaKind === "audio") {
+      setPreviewState("audio");
+      return;
     }
-  }, [
-    open,
-    initialTier,
-    initialView,
-    mediaKind,
-    resolutionOptions,
-    onRefreshJobs,
-    getPreviewVideoElement,
-  ]);
+
+    const video = getPreviewVideoElement?.() ?? null;
+    if (!video) {
+      setPreviewState("unavailable");
+      return;
+    }
+
+    let cancelled = false;
+    let rafId = 0;
+
+    const drawFrame = (): boolean => {
+      const canvas = previewCanvasRef.current;
+      if (!canvas) return false;
+      if (video.readyState < 2 || video.videoWidth <= 0 || video.videoHeight <= 0) {
+        return false;
+      }
+      const maxSide = 540;
+      const scale = Math.min(
+        1,
+        maxSide / Math.max(video.videoWidth, video.videoHeight)
+      );
+      const targetW = Math.max(2, Math.round(video.videoWidth * scale));
+      const targetH = Math.max(2, Math.round(video.videoHeight * scale));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return false;
+      try {
+        ctx.drawImage(video, 0, 0, targetW, targetH);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    const syncOnce = () => {
+      if (cancelled) return;
+      if (drawFrame()) {
+        setPreviewState("ready");
+      } else if (video.error) {
+        setPreviewState("unavailable");
+      } else {
+        setPreviewState("loading");
+      }
+    };
+
+    syncOnce();
+
+    const onMediaFrame = () => syncOnce();
+    const onMediaError = () => {
+      if (!cancelled) setPreviewState("unavailable");
+    };
+    video.addEventListener("loadeddata", onMediaFrame);
+    video.addEventListener("canplay", onMediaFrame);
+    video.addEventListener("seeked", onMediaFrame);
+    video.addEventListener("timeupdate", onMediaFrame);
+    video.addEventListener("error", onMediaError);
+
+    const tick = () => {
+      if (cancelled) return;
+      if (!video.paused && !video.ended) {
+        if (drawFrame()) setPreviewState("ready");
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+    if (isPlaying) {
+      rafId = window.requestAnimationFrame(tick);
+    }
+
+    return () => {
+      cancelled = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      video.removeEventListener("loadeddata", onMediaFrame);
+      video.removeEventListener("canplay", onMediaFrame);
+      video.removeEventListener("seeked", onMediaFrame);
+      video.removeEventListener("timeupdate", onMediaFrame);
+      video.removeEventListener("error", onMediaError);
+    };
+  }, [open, view, mediaKind, isPlaying, getPreviewVideoElement]);
+
+  // Scroll highlighted job into view when jumping from "View export status"
+  useEffect(() => {
+    if (!open || view !== "history" || !highlightedJobId) return;
+    const el = dialogRef.current?.querySelector(
+      `[data-testid="export-history-item-${highlightedJobId}"]`
+    );
+    if (el instanceof HTMLElement) {
+      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [open, view, highlightedJobId]);
 
   // Sync default tier when source options change
   useEffect(() => {
@@ -649,10 +732,20 @@ export function ProjectExportModal({
     ? formatCaptionPreviewText(previewCaptionText, captionStyle?.casing)
     : "Your saved caption style";
 
+  const selectedMp4Active =
+    selectedMp4Job?.status === "queued" ||
+    selectedMp4Job?.status === "rendering";
+  const currentMovActive =
+    currentRevMovJob?.status === "queued" ||
+    currentRevMovJob?.status === "rendering";
+
   const handlePrimaryAction = () => {
     if (selectedFormat === "mp4") {
       if (selectedMp4Job?.status === "ready") {
         void downloadExport(selectedMp4Job);
+      } else if (selectedMp4Active && selectedMp4Job) {
+        setHighlightedJobId(selectedMp4Job.id);
+        setView("history");
       } else if (selectedOption?.enabled) {
         void requestRenderExport("mp4", selectedOption.tier);
       }
@@ -665,6 +758,9 @@ export function ProjectExportModal({
     if (selectedFormat === "mov_alpha") {
       if (currentRevMovJob?.status === "ready") {
         void downloadExport(currentRevMovJob);
+      } else if (currentMovActive && currentRevMovJob) {
+        setHighlightedJobId(currentRevMovJob.id);
+        setView("history");
       } else {
         void requestRenderExport("mov_alpha");
       }
@@ -675,30 +771,33 @@ export function ProjectExportModal({
     selectedFormat === "mp4"
       ? selectedMp4Job?.status === "ready"
         ? "Download MP4"
-        : "Export MP4"
+        : selectedMp4Active
+          ? "View export status"
+          : "Export MP4"
       : selectedFormat === "srt"
         ? "Download SRT"
         : currentRevMovJob?.status === "ready"
           ? "Download MOV"
-          : "Export overlay";
+          : currentMovActive
+            ? "View export status"
+            : "Export overlay";
 
   const primaryButtonDisabled =
     selectedFormat === "mp4"
       ? selectedMp4Job?.status === "ready"
         ? downloadingId === selectedMp4Job.id
-        : !canExportCurrentDraft ||
-          !selectedOption?.enabled ||
-          submittingExport ||
-          selectedMp4Job?.status === "queued" ||
-          selectedMp4Job?.status === "rendering"
+        : selectedMp4Active
+          ? false
+          : !canExportCurrentDraft ||
+            !selectedOption?.enabled ||
+            submittingExport
       : selectedFormat === "srt"
         ? !canExportCurrentDraft || exportingSrt
         : currentRevMovJob?.status === "ready"
           ? downloadingId === currentRevMovJob.id
-          : !canExportCurrentDraft ||
-            submittingExport ||
-            currentRevMovJob?.status === "queued" ||
-            currentRevMovJob?.status === "rendering";
+          : currentMovActive
+            ? false
+            : !canExportCurrentDraft || submittingExport;
 
   const primaryButtonLoading =
     (selectedFormat === "mp4" &&
@@ -715,12 +814,40 @@ export function ProjectExportModal({
     selectedFormat === "mp4"
       ? selectedMp4Job?.status === "ready"
         ? "export-download-mp4"
-        : "export-trigger-mp4"
+        : selectedMp4Active
+          ? "export-view-status-btn"
+          : "export-trigger-mp4"
       : selectedFormat === "srt"
         ? "export-download-srt"
         : currentRevMovJob?.status === "ready"
           ? "export-download-mov"
-          : "export-trigger-mov";
+          : currentMovActive
+            ? "export-view-status-btn"
+            : "export-trigger-mov";
+
+  const resolvedFontFamily = captionStyle?.fontFamily
+    ? CAPTION_FONTS[captionStyle.fontFamily]?.cssFamily
+    : undefined;
+  const captionBgEnabled =
+    captionStyle?.preset === "boxed" ||
+    (captionStyle?.preset !== "clean" &&
+      captionStyle?.backgroundEnabled !== false);
+  const captionBgColor = captionBgEnabled
+    ? hexToRgba(
+        captionStyle?.backgroundColor || "#0D0F12",
+        captionStyle?.backgroundOpacity ?? (captionStyle?.preset === "boxed" ? 75 : 60)
+      )
+    : "transparent";
+  const captionOutlineStroke =
+    captionStyle?.outlineWidth && captionStyle.outlineWidth > 0
+      ? `${Math.min(2, captionStyle.outlineWidth * 0.5)}px ${captionStyle.outlineColor || "#0D0E12"}`
+      : undefined;
+  const captionLetterSpacing =
+    captionStyle?.letterSpacing === "wide"
+      ? "0.06em"
+      : captionStyle?.letterSpacing === "tight"
+        ? "-0.02em"
+        : "normal";
 
   return (
     <div
@@ -861,25 +988,47 @@ export function ProjectExportModal({
 
                 <div
                   data-testid="export-project-preview"
+                  data-preview-state={previewState}
                   className="relative flex items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#0B0D10]"
                   style={{
                     aspectRatio: isPortrait ? "9 / 14" : "16 / 10",
                     maxHeight: "320px",
                   }}
                 >
-                  {stillDataUrl ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={stillDataUrl}
-                      alt="Project preview frame"
-                      className="h-full w-full object-contain opacity-90"
+                  {mediaKind === "video" && (
+                    <canvas
+                      ref={previewCanvasRef}
+                      aria-label="Project preview frame"
+                      className={`h-full w-full object-contain transition-opacity ${
+                        previewState === "ready" ? "opacity-100" : "opacity-0"
+                      }`}
                     />
-                  ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-gradient-to-b from-[#171C24] to-[#0D0F12] px-4 text-center">
-                      <Film className="h-6 w-6 text-[#6B7A90]" />
-                      <span className="max-w-full truncate text-[11px] font-medium text-[#9AA6B8]">
-                        {projectTitle}
-                      </span>
+                  )}
+
+                  {previewState !== "ready" && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-gradient-to-b from-[#171C24] to-[#0D0F12] px-4 text-center">
+                      {previewState === "loading" ? (
+                        <>
+                          <Loader2 className="h-5 w-5 animate-spin text-[#7C9BB8]" />
+                          <span className="text-[11px] font-medium text-[#9AA6B8]">
+                            Loading preview...
+                          </span>
+                        </>
+                      ) : previewState === "audio" ? (
+                        <>
+                          <Film className="h-6 w-6 text-[#6B7A90]" />
+                          <span className="text-[11px] font-medium text-[#9AA6B8]">
+                            Audio-only project
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <Film className="h-6 w-6 text-[#6B7A90]" />
+                          <span className="text-[11px] font-medium text-[#9AA6B8]">
+                            Preview frame unavailable
+                          </span>
+                        </>
+                      )}
                     </div>
                   )}
 
@@ -893,6 +1042,7 @@ export function ProjectExportModal({
                     <span
                       className="max-w-full whitespace-pre-line rounded px-2 py-1 text-center font-semibold leading-snug"
                       style={{
+                        fontFamily: resolvedFontFamily,
                         fontSize:
                           captionStyle?.fontSize === "lg"
                             ? "13px"
@@ -900,17 +1050,17 @@ export function ProjectExportModal({
                               ? "10px"
                               : "11.5px",
                         color: captionStyle?.textColor || "#F5F1E8",
-                        backgroundColor:
-                          captionStyle?.backgroundEnabled === false
-                            ? "transparent"
-                            : captionStyle?.backgroundColor ||
-                              "rgba(13, 15, 18, 0.72)",
+                        backgroundColor: captionBgColor,
                         textAlign: captionStyle?.alignment || "center",
                         fontStyle: captionStyle?.italic ? "italic" : "normal",
+                        letterSpacing: captionLetterSpacing,
+                        WebkitTextStroke: captionOutlineStroke,
                         textShadow:
                           captionStyle?.shadowStrength === "none"
                             ? "none"
-                            : "0 1px 4px rgba(0,0,0,0.8)",
+                            : captionStyle?.shadowStrength === "strong"
+                              ? "0 2px 8px rgba(0,0,0,0.95)"
+                              : "0 1px 4px rgba(0,0,0,0.8)",
                       }}
                     >
                       {previewText}
@@ -1345,7 +1495,11 @@ export function ProjectExportModal({
                       <div
                         key={job.id}
                         data-testid={`export-history-item-${job.id}`}
-                        className="rounded-xl border border-white/10 bg-[#161A21] p-3.5"
+                        className={`rounded-xl border p-3.5 transition ${
+                          highlightedJobId === job.id
+                            ? "border-[#7C9BB8]/80 bg-[#1B232E]"
+                            : "border-white/10 bg-[#161A21]"
+                        }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2.5">
                           <div className="min-w-0 flex-1">
@@ -1432,15 +1586,21 @@ export function ProjectExportModal({
 
                         {job.status === "queued" && (
                           <div className="mt-2 border-t border-white/8 pt-2 text-[11px] text-[#98A4B7]">
-                            <p>{job.stage_message || "Queued for render."}</p>
+                            <p>
+                              {job.stage_message || "Queued for render."}
+                              {job.attempt_count > 0 && job.max_attempts > 1
+                                ? ` · Retry ${job.attempt_count}/${job.max_attempts}`
+                                : ""}
+                            </p>
                             {queuedSec >= 10 && (
                               <p
                                 data-testid="export-long-queue-note"
                                 className="mt-1.5 rounded-lg border border-amber-400/25 bg-amber-400/10 px-2.5 py-1.5 text-amber-200"
                               >
-                                Waiting for an available render worker (
-                                {queuedSec}s). You can close this window and
-                                keep editing; status remains visible in Studio.
+                                Queued on the server for {queuedSec}s without a
+                                worker claim yet. You can close this window and
+                                keep editing; status updates automatically once
+                                claimed.
                               </p>
                             )}
                           </div>
