@@ -5,9 +5,11 @@ import {
   AlertCircle,
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Download,
   FileCode2,
+  FileText,
   Film,
   Loader2,
   RefreshCw,
@@ -187,6 +189,7 @@ export function ProjectExportModal({
   const [requestingTier, setRequestingTier] =
     useState<ExportResolutionTier | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [exportingSrt, setExportingSrt] = useState(false);
   const [fcpxmlFps, setFcpxmlFps] = useState<SupportedFrameRateKey>("29.97");
   const [exportingFcpxml, setExportingFcpxml] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -319,6 +322,55 @@ export function ProjectExportModal({
       setError("Network error while downloading export.");
     } finally {
       setDownloadingId(null);
+    }
+  };
+
+  const downloadSrt = async () => {
+    if (hasUnsavedChanges || saveStatus !== "saved" || !savedRevisionId) {
+      return;
+    }
+
+    setExportingSrt(true);
+    setError(null);
+
+    try {
+      const params = new URLSearchParams({ revisionId: savedRevisionId });
+      const res = await fetch(
+        `/api/projects/${projectId}/exports/srt?${params.toString()}`,
+        { cache: "no-store" }
+      );
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(
+          (typeof data.error === "string" && data.error) ||
+            "Could not generate SRT subtitles. Try saving again."
+        );
+        return;
+      }
+
+      const srtText = await res.text();
+      const disposition = res.headers.get("Content-Disposition") ?? "";
+      const filenameMatch = disposition.match(/filename="([^"]+)"/i);
+      const filename =
+        filenameMatch?.[1] || `clipcaptions-rev${savedRevisionNumber}.srt`;
+
+      const blob = new Blob([srtText], {
+        type: "application/x-subrip;charset=utf-8",
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.rel = "noopener noreferrer";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setError("Network error while exporting SRT subtitles.");
+    } finally {
+      setExportingSrt(false);
     }
   };
 
@@ -710,6 +762,129 @@ export function ProjectExportModal({
           </div>
         )}
 
+        {/* Shared Editable Captions (.srt) Export */}
+        <div
+          data-testid="export-srt-card"
+          className="mt-4 rounded-xl border border-ink/12 bg-inset p-3.5"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-2.5">
+            <div className="flex min-w-0 flex-1 items-start gap-2.5">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink/12 bg-panel text-accent">
+                <FileText className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-sm font-semibold text-ink">
+                    Editable captions (.srt)
+                  </p>
+                  <span className="rounded bg-elevated px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink-secondary">
+                    Rev #{savedRevisionNumber}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                  Works with Adobe Premiere Pro, DaVinci Resolve, and Final Cut
+                  Pro. Import alongside your original video.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              data-testid="export-download-srt"
+              disabled={!canExportCurrentDraft || exportingSrt}
+              onClick={() => void downloadSrt()}
+              className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl border border-ink/15 bg-elevated px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-accent/55 hover:text-accent-hover disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              {exportingSrt ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5" />
+              )}
+              <span>Download SRT</span>
+            </button>
+          </div>
+
+          <p className="mt-2 text-[11px] leading-relaxed text-ink-muted">
+            SRT carries text and timing. MP4 carries the rendered look.
+          </p>
+
+          <details
+            data-testid="export-import-instructions"
+            className="group mt-2.5 border-t border-ink/8 pt-2.5"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[11px] font-semibold text-ink-secondary transition hover:text-ink">
+              <span>
+                Import instructions (Premiere Pro, DaVinci Resolve, Final Cut
+                Pro)
+              </span>
+              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-ink-muted transition-transform group-open:rotate-180" />
+            </summary>
+
+            <div className="mt-2.5 space-y-2.5 text-[11px] leading-relaxed text-ink-muted">
+              <p className="rounded-lg border border-ink/10 bg-page/70 px-2.5 py-2 text-ink-secondary">
+                <strong className="font-semibold text-ink">
+                  Aligning timing:
+                </strong>{" "}
+                SRT timestamps start at <code className="font-mono">00:00:00,000</code>{" "}
+                of your original clip and preserve any silence before the first
+                caption. Place the SRT starting at the original clip&apos;s
+                beginning. If the clip was trimmed or starts later in a
+                sequence, shift the imported subtitle track to match the
+                clip&apos;s start position.
+              </p>
+
+              <div className="space-y-1.5">
+                <p>
+                  <strong className="font-semibold text-ink">
+                    Adobe Premiere Pro:
+                  </strong>{" "}
+                  Open the <span className="text-ink-secondary">Text</span>{" "}
+                  panel &rarr; <span className="text-ink-secondary">Captions</span>{" "}
+                  &rarr;{" "}
+                  <span className="text-ink-secondary">
+                    Import captions from file
+                  </span>{" "}
+                  and choose your <code className="font-mono">.srt</code>. Set
+                  start point to match your source clip&apos;s start (use{" "}
+                  <span className="text-ink-secondary">Source Timecode</span> or
+                  the playhead at the clip&apos;s head) so initial silence stays
+                  intact.
+                </p>
+
+                <p>
+                  <strong className="font-semibold text-ink">
+                    DaVinci Resolve:
+                  </strong>{" "}
+                  Import the <code className="font-mono">.srt</code> into the{" "}
+                  <span className="text-ink-secondary">Media Pool</span>, then
+                  drag it onto a Subtitle track at the original clip&apos;s
+                  start—or choose{" "}
+                  <span className="text-ink-secondary">
+                    File &rarr; Import &rarr; Subtitle...
+                  </span>{" "}
+                  and align with the clip&apos;s head. If your clip starts later
+                  in the timeline or was trimmed, offset the subtitle track to
+                  match.
+                </p>
+
+                <p>
+                  <strong className="font-semibold text-ink">
+                    Final Cut Pro:
+                  </strong>{" "}
+                  Open your project timeline, choose{" "}
+                  <span className="text-ink-secondary">
+                    File &rarr; Import &rarr; Captions...
+                  </span>
+                  , select the <code className="font-mono">.srt</code>, and
+                  insert relative to the start of the clip/timeline so leading
+                  silence is preserved. Adjust caption placement if the clip was
+                  trimmed or placed later in the sequence.
+                </p>
+              </div>
+            </div>
+          </details>
+        </div>
+
         {/* Final Cut Pro XML (.fcpxml) Caption-Only Project Export */}
         <div
           data-testid="export-fcpxml-card"
@@ -799,7 +974,8 @@ export function ProjectExportModal({
           {!FCPXML_EXPORT_ENABLED ? (
             <p className="mt-2.5 rounded-lg border border-amber-400/25 bg-amber-400/10 px-2.5 py-2 text-[11px] leading-relaxed text-amber-200">
               XML download is gated until native Mac Final Cut Pro import
-              verification passes. MP4 export above remains fully available.
+              verification passes. MP4 and Editable captions (.srt) above remain
+              fully available.
             </p>
           ) : (
             <ol className="mt-2.5 list-decimal space-y-1 border-t border-ink/8 pl-4 pt-2.5 text-[11px] leading-relaxed text-ink-muted">
