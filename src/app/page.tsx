@@ -72,6 +72,7 @@ export default async function HomePage() {
         <section className="cp-section cp-close">
           <div aria-hidden="true" className="cp-close-frames"><i /><i /><i /></div>
           <h2>Caption your next clip.</h2>
+          <p style={{ margin: "0 auto 1.25rem", textAlign: "center" }}>Start with your own video or try the sample editor.</p>
           <div className="cp-actions">
             <a className="cp-button cp-primary" href="/upload">Upload a clip</a>
             <a className="cp-button" href="/studio">Try the editor</a>

@@ -4,8 +4,9 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type R
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Caption, Player, type Transport } from "./Player";
-import { finishedFile, mediaRoot, samples, type CaptionStyle } from "./media";
+import { finishedFile, mediaRoot, samples, styles, type CaptionStyle } from "./media";
 
+const coffee = samples[2];
 const camera = samples[3];
 const cameraPoster = { "--cp-preview-poster": `url(${mediaRoot + camera.poster})` } as CSSProperties;
 const exportPoster = { "--cp-preview-poster": `url(${mediaRoot + samples[8].poster})` } as CSSProperties;
@@ -31,6 +32,29 @@ function Rail({ name, children }: { name: string; children: ReactNode }) {
   </div>;
 }
 
+function StyleDemo() {
+  const [style, setStyle] = useState<CaptionStyle>("Soft Editorial");
+  return <section className="cp-section cp-light cp-styles" id="styles" data-testid="home-style-picker">
+    <div className="cp-shell cp-split">
+      <div className="cp-style-copy">
+        <h2>One clip. Your style.</h2>
+        <p>Try a clean subtitle, a word-by-word highlight, or a bold stacked look.</p>
+        <Rail name="caption treatment">
+          {styles.map((item) => <button type="button" key={item} className="cp-style-card" data-testid={`style-choice-${item.toLowerCase().replaceAll(" ", "-")}`} aria-pressed={item === style}
+            onClick={() => setStyle(item)}>
+            <span className="cp-thumbnail" style={{ backgroundImage: `url(${mediaRoot + coffee.poster})` }}>
+              <Caption cue={coffee.cues[0]} style={item} time={0.9} />
+            </span>
+            <span>{item}</span>
+          </button>)}
+        </Rail>
+        <EditorLink>Open sample editor</EditorLink>
+      </div>
+      <div className="cp-style-preview"><Player sample={coffee} label="Coffee sample" style={style} /></div>
+    </div>
+  </section>;
+}
+
 const cameraPeaks = [
   6, 6, 6, 6, 6, 6, 8, 91, 33, 13, 100, 82, 13, 69, 79, 33, 8, 8, 76, 73, 54, 6, 6, 6,
   6, 6, 6, 6, 6, 6, 6, 67, 61, 6, 63, 59, 9, 88, 86, 15, 50, 25, 44, 43, 37, 40, 6, 6,
@@ -42,6 +66,46 @@ function Waveform({ onSeek }: { onSeek?: (time: number) => void }) {
     <div aria-hidden="true">{cameraPeaks.map((peak, index) => <i key={index} style={{ height: `${peak}%` }} />)}</div>
     {onSeek && <input type="range" aria-label="Seek on waveform" min="0" max={camera.seconds} step="0.01" defaultValue="0" onChange={(event) => onSeek(event.currentTarget.valueAsNumber)} />}
   </div>;
+}
+
+const workflowSteps = [
+  { id: 0, title: "1. Upload", desc: "Start with your vertical, landscape, or audio-only clip." },
+  { id: 1, title: "2. Caption", desc: "Generate word-timed captions and waveform cues from its audio." },
+  { id: 2, title: "3. Style", desc: "Choose a look and fine-tune words, timing, and placement." },
+] as const;
+
+function WorkflowDemo() {
+  const [step, setStep] = useState<0 | 1 | 2>(2);
+  const style: CaptionStyle = step === 2 ? "Highlight" : "Clean";
+  return <section className="cp-section cp-workflow" id="how-it-works" data-testid="home-workflow">
+    <div className="cp-shell cp-split">
+      <div>
+        <h2>Upload. Caption. Style.</h2>
+        <p>Upload a clip. Generate captions from its audio. Choose a look and fine-tune the result.</p>
+        <ol>
+          {workflowSteps.map((item) => (
+            <li key={item.id}>
+              <button type="button" aria-pressed={step === item.id} onClick={() => setStep(item.id)}>
+                <strong>{item.title}</strong>
+                <span>{item.desc}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="cp-workflow-preview">
+        <Player sample={camera} label="Workflow camera preview" style={style} captions={step >= 1} />
+        {step >= 1 && <Waveform />}
+        <p>
+          {step === 0
+            ? "Original camera footage ready for transcription."
+            : step === 1
+              ? "Timed words and waveform aligned to the speech."
+              : "Styled preview ready to edit below."}
+        </p>
+      </div>
+    </div>
+  </section>;
 }
 
 // A single video element follows the two beats on phones, preserving its transport.
@@ -76,9 +140,9 @@ function SharedPreview({ mobile, poster, children }: { mobile: RefObject<HTMLDiv
 
   return <div className="cp-shared-preview cp-preview-slot" style={poster} ref={desktop}>
     {host ? createPortal(children, host) : children}
-
   </div>;
 }
+
 const initialText = "Take too steps back.";
 const editorStyles = ["Clean", "Highlight", "Quiet Serif", "Editorial Stack"] as const;
 
@@ -109,8 +173,13 @@ function CameraDemo() {
 
   return <div className="cp-continuous cp-camera">
     <div className="cp-shell cp-continuous-grid">
-      <section className="cp-editor-heading" id="how-it-works"><h2>Make the captions yours.</h2><p>ClipCaptions turns speech into a timed transcript. Try a style, correct a word, then position the captions on this same clip.</p></section>
-      <SharedPreview mobile={mobilePreview} poster={cameraPoster}><Player sample={camera} label="Camera editor sample" style={style} cues={[cue, ...rest]} position={position} guides={guides} transport={player} /></SharedPreview>
+      <section className="cp-editor-heading" id="editor-demo">
+        <h2>Make the captions yours.</h2>
+        <p>Fix a word, adjust the timing, and replay the line.</p>
+      </section>
+      <SharedPreview mobile={mobilePreview} poster={cameraPoster}>
+        <Player sample={camera} label="Camera editor sample" style={style} cues={[cue, ...rest]} position={position} guides={guides} transport={player} />
+      </SharedPreview>
       <div className="cp-editor-text">
         <form onSubmit={(event) => {
           event.preventDefault();
@@ -132,7 +201,7 @@ function CameraDemo() {
           </div>
           <p className="cp-feedback" role="status">{status}</p>
         </form>
-        <EditorLink />
+        <EditorLink>Open sample editor</EditorLink>
       </div>
       <div className="cp-editor-style"><fieldset><legend>Caption style</legend>
         {editorStyles.map((item) => <button type="button" key={item} aria-pressed={item === style} onClick={() => setStyle(item)}>{item}</button>)}
@@ -143,9 +212,9 @@ function CameraDemo() {
         <input id="cp-shift" type="range" min={-first.start} max={(rest[0].start - first.end - 0.01).toFixed(2)} step="0.01" value={shift}
           onChange={(event) => setShift(event.currentTarget.valueAsNumber)} />
       </div>
-      <section ref={placement} className="cp-placement">
-        <h2>Keep the words in frame.</h2>
-        <p>Move your captions inside the guides. Your edits carry through to this preview.</p>
+      <section ref={placement} className="cp-placement" id="placement">
+        <h2>Caption placement.</h2>
+        <p>Move the text into the frame&rsquo;s safe area.</p>
         <div ref={mobilePreview} className="cp-mobile-preview cp-preview-slot" style={cameraPoster} />
         <label htmlFor="cp-position">Caption position</label>
         <input id="cp-position" type="range" min="23" max="77" value={position} onChange={(event) => setPosition(event.currentTarget.valueAsNumber)} />
@@ -190,13 +259,17 @@ function ExportDemo() {
   const mobilePreview = useRef<HTMLDivElement>(null);
   return <div className="cp-continuous cp-export">
     <div className="cp-shell cp-continuous-grid">
-      <section className="cp-export-copy" id="finished"><h2>Ready for the feed.</h2>
-        <p>Play the finished Short or download this prepared example with captions baked into the picture.</p>
+      <section className="cp-export-copy" id="finished">
+        <h2>MP4 preview.</h2>
+        <p>Download the sample MP4 with captions already on the video.</p>
         <Download />
       </section>
-      <SharedPreview mobile={mobilePreview} poster={exportPoster}><Player sample={samples[8]} label="Finished ceramics Short" baked platform={platform} /></SharedPreview>
-      <section className="cp-placement" id="platforms"><h2>One export. Three feeds.</h2>
-        <p>Choose a placement guide to see where app controls can cover the video.</p>
+      <SharedPreview mobile={mobilePreview} poster={exportPoster}>
+        <Player sample={samples[8]} label="Finished ceramics Short" baked platform={platform} />
+      </SharedPreview>
+      <section className="cp-placement" id="platforms">
+        <h2>One export. Three feeds.</h2>
+        <p>Post your finished clip to YouTube Shorts, Instagram Reels, or TikTok.</p>
         <ol>{platforms.map((name, index) => <li key={name}><button type="button" aria-pressed={platform === index} onClick={() => setPlatform(index)}>{name}</button></li>)}</ol>
         <div ref={mobilePreview} className="cp-mobile-preview cp-preview-slot" style={exportPoster} />
         <Download />
@@ -232,13 +305,16 @@ export function PosterDemos() {
   }}>
     <section className="cp-section cp-compare-demo" id="compare">
       <div className="cp-shell cp-split">
-        <div><h2>Watch it on mute.</h2>
-          <p>Follow the same moment with and without captions. Both views share one playhead.</p>
+        <div>
+          <h2>Watch it on mute.</h2>
+          <p>Same clip. Same moment. See what captions add.</p>
           <EditorLink>Try the editor</EditorLink>
         </div>
         <Player sample={samples[1]} label="Street comparison" style="Highlight" compare />
       </div>
     </section>
+    <StyleDemo />
+    <WorkflowDemo />
     <CameraDemo />
     <Gallery />
     <ExportDemo />
