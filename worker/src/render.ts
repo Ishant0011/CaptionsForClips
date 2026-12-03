@@ -62,6 +62,9 @@ export interface CaptionStyleConfig {
   kineticPreset?: "none" | "karaoke-fill" | "slide-up" | "typewriter" | "blur-pop";
   bilingualEnabled?: boolean;
   bilingualSize?: "sm" | "md";
+  audioBackdrop?: "static" | "gradient";
+  audioWaveformStyle?: "bars" | "line";
+  audioCardTitle?: string;
 }
 
 export interface RenderCaptionWord {
@@ -1298,16 +1301,25 @@ export async function renderExportArtifact(
 
   let args: string[];
   if (mediaKind === "audio") {
-    // 9:16 deep-ink portrait stage matching the editor's audio stage + burned-in captions + source audio
+    // 9:16 portrait audio-reactive stage: backdrop + FFmpeg showwaves driven by actual audio + burned-in ASS captions
     const audioLayout = computeLayout(input.style);
+    const isGradient = input.style?.audioBackdrop === "gradient";
+    const waveMode = input.style?.audioWaveformStyle === "line" ? "line" : "cline";
     const accentY = Math.round(outHeight * 0.12);
-    const stageVf = [
-      `drawbox=x=0:y=0:w=${outWidth}:h=${Math.round(outHeight * 0.42)}:color=#181529@0.85:t=fill`,
-      `drawbox=x=0:y=${Math.round(outHeight * 0.42)}:w=${outWidth}:h=${Math.round(outHeight * 0.3)}:color=#10121A@0.9:t=fill`,
-      `drawbox=x=${Math.round(outWidth * 0.08)}:y=${accentY}:w=${Math.round(outWidth * 0.84)}:h=4:color=${audioLayout.accentHex}@0.88:t=fill`,
-      assFilter,
-      "format=yuv420p",
-    ].join(",");
+    const waveW = makeEven(Math.round(outWidth * 0.82));
+    const waveH = makeEven(Math.round(outHeight * 0.14));
+    const waveY = Math.round(outHeight * 0.34);
+    const waveColor = `0x${audioLayout.accentHex.replace("#", "")}`;
+
+    const bgFilter = isGradient
+      ? `[0:v]drawbox=x=0:y=0:w=${outWidth}:h=${Math.round(outHeight * 0.36)}:color=#182436@0.92:t=fill,drawbox=x=0:y=${Math.round(outHeight * 0.36)}:w=${outWidth}:h=${Math.round(outHeight * 0.32)}:color=#121926@0.95:t=fill,drawbox=x=${Math.round(outWidth * 0.08)}:y=${accentY}:w=${Math.round(outWidth * 0.84)}:h=4:color=${audioLayout.accentHex}@0.88:t=fill[bg]`
+      : `[0:v]drawbox=x=0:y=0:w=${outWidth}:h=${Math.round(outHeight * 0.42)}:color=#161922@0.9:t=fill,drawbox=x=0:y=${Math.round(outHeight * 0.42)}:w=${outWidth}:h=${Math.round(outHeight * 0.3)}:color=#101218@0.92:t=fill,drawbox=x=${Math.round(outWidth * 0.08)}:y=${accentY}:w=${Math.round(outWidth * 0.84)}:h=4:color=${audioLayout.accentHex}@0.85:t=fill[bg]`;
+
+    const filterComplex = [
+      bgFilter,
+      `[1:a]showwaves=s=${waveW}x${waveH}:mode=${waveMode}:rate=${OUTPUT_FPS}:colors=${waveColor}:scale=sqrt[wave]`,
+      `[bg][wave]overlay=(W-w)/2:${waveY}:shortest=1,${assFilter},format=yuv420p[vout]`,
+    ].join(";");
 
     args = [
       "-y",
@@ -1316,15 +1328,15 @@ export async function renderExportArtifact(
       "-f",
       "lavfi",
       "-i",
-      `color=c=#070B10:s=${outWidth}x${outHeight}:r=${OUTPUT_FPS}:d=${durationSecStr}`,
+      `color=c=#0B0D11:s=${outWidth}x${outHeight}:r=${OUTPUT_FPS}:d=${durationSecStr}`,
       "-i",
       sourceMediaPath,
+      "-filter_complex",
+      filterComplex,
       "-map",
-      "0:v:0",
+      "[vout]",
       "-map",
       "1:a:0",
-      "-vf",
-      stageVf,
       "-af",
       "asetpts=PTS-STARTPTS",
       "-c:v",

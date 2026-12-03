@@ -108,6 +108,9 @@ export interface CaptionStyleConfig {
   kineticPreset?: CaptionKineticPreset;
   bilingualEnabled?: boolean;
   bilingualSize?: "sm" | "md";
+  audioBackdrop?: "static" | "gradient";
+  audioWaveformStyle?: "bars" | "line";
+  audioCardTitle?: string;
 }
 
 export interface SavedCaptionPresetRow {
@@ -166,6 +169,9 @@ export interface CaptionLayoutMetrics {
   kineticPreset: CaptionKineticPreset;
   bilingualEnabled: boolean;
   bilingualSize: "sm" | "md";
+  audioBackdrop: "static" | "gradient";
+  audioWaveformStyle: "bars" | "line";
+  audioCardTitle: string;
 }
 
 export const CAPTION_ACCENTS: Record<
@@ -919,6 +925,14 @@ export function computeCaptionLayout(
         : "none",
     bilingualEnabled: Boolean(style?.bilingualEnabled),
     bilingualSize: style?.bilingualSize === "md" ? "md" : "sm",
+    audioBackdrop:
+      style?.audioBackdrop === "gradient" ? "gradient" : "static",
+    audioWaveformStyle:
+      style?.audioWaveformStyle === "line" ? "line" : "bars",
+    audioCardTitle:
+      typeof style?.audioCardTitle === "string"
+        ? style.audioCardTitle.trim().slice(0, 80)
+        : "",
   };
 }
 
@@ -952,6 +966,9 @@ export function normalizeCaptionStyle(
     kineticPreset: layout.kineticPreset,
     bilingualEnabled: layout.bilingualEnabled,
     bilingualSize: layout.bilingualSize,
+    audioBackdrop: layout.audioBackdrop,
+    audioWaveformStyle: layout.audioWaveformStyle,
+    audioCardTitle: layout.audioCardTitle,
   };
 }
 
