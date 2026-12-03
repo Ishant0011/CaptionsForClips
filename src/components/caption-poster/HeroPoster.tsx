@@ -4,16 +4,18 @@ import { useEffect, useRef } from "react";
 import { Player } from "./Player";
 import { samples } from "./media";
 
-const ARC_LETTERS = [
-  { char: "C", cls: "cp-arc-g1" },
-  { char: "A", cls: "cp-arc-g2" },
-  { char: "P", cls: "cp-arc-g3" },
-  { char: "T", cls: "cp-arc-g4" },
-  { char: "I", cls: "cp-arc-g5" },
-  { char: "O", cls: "cp-arc-g6" },
-  { char: "N", cls: "cp-arc-g7" },
-  { char: "S", cls: "cp-arc-g8" },
+const ARC_GLYPHS = [
+  { char: "C", x: 112, y: 500, rot: -8, sx: 0.94, sy: 1.0, dx: 20, dy: 14 },
+  { char: "A", x: 306, y: 468, rot: -5, sx: 0.96, sy: 1.02, dx: 15, dy: 12 },
+  { char: "P", x: 514, y: 444, rot: -2.5, sx: 0.98, sy: 1.03, dx: 10, dy: 10 },
+  { char: "T", x: 716, y: 430, rot: -0.8, sx: 1.0, sy: 1.04, dx: 4, dy: 9 },
+  { char: "I", x: 866, y: 428, rot: 0.8, sx: 1.0, sy: 1.04, dx: -4, dy: 9 },
+  { char: "O", x: 1020, y: 438, rot: 2.5, sx: 0.98, sy: 1.03, dx: -10, dy: 10 },
+  { char: "N", x: 1244, y: 462, rot: 5, sx: 0.96, sy: 1.02, dx: -15, dy: 12 },
+  { char: "S", x: 1476, y: 498, rot: 8, sx: 0.94, sy: 1.0, dx: -20, dy: 14 },
 ];
+
+const EXTRUDE_STEPS = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
 
 const POINTER_VARS = [
   "--spot-x",
@@ -132,14 +134,92 @@ export function HeroPoster() {
       <div className="cp-light-wrap" aria-hidden="true">
         <div className="cp-light-layer" />
       </div>
-      {/* Midground layer 2: Curved 3D extruded CAPTIONS artwork behind portrait & headline */}
+      {/* Midground layer 2: Real 3D extruded curved CAPTIONS sculpture behind portrait & headline */}
       <div className="cp-arc-stage" aria-hidden="true">
         <div className="cp-arc-layer">
-          {ARC_LETTERS.map((g) => (
-            <span key={g.cls} className={`cp-arc-glyph ${g.cls}`}>
-              {g.char}
-            </span>
-          ))}
+          <svg
+            className="cp-arc-svg"
+            viewBox="0 0 1672 620"
+            preserveAspectRatio="xMidYMin slice"
+            focusable="false"
+          >
+            <defs>
+              <linearGradient id="cp-arc-face" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#261E34" />
+                <stop offset="34%" stopColor="#181421" />
+                <stop offset="78%" stopColor="#100D17" />
+                <stop offset="100%" stopColor="#0B0910" />
+              </linearGradient>
+              <linearGradient id="cp-arc-rim" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#C9B6EA" stopOpacity="0.88" />
+                <stop offset="32%" stopColor="#8E76B4" stopOpacity="0.46" />
+                <stop offset="72%" stopColor="#46385E" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#181421" stopOpacity="0.06" />
+              </linearGradient>
+              <linearGradient id="cp-arc-wall" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#43345B" />
+                <stop offset="45%" stopColor="#1F182C" />
+                <stop offset="100%" stopColor="#09070D" />
+              </linearGradient>
+              <filter id="cp-arc-glow" x="-10%" y="-10%" width="120%" height="120%">
+                <feGaussianBlur stdDeviation="7" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            {ARC_GLYPHS.map((g) => (
+              <g
+                key={g.char}
+                transform={`translate(${g.x}, ${g.y}) rotate(${g.rot}) skewX(-10) scale(${g.sx}, ${g.sy})`}
+              >
+                {EXTRUDE_STEPS.map((step) => {
+                  const t = step / 10;
+                  const ox = (g.dx * t).toFixed(1);
+                  const oy = (g.dy * t).toFixed(1);
+                  return (
+                    <text
+                      key={step}
+                      x={ox}
+                      y={oy}
+                      textAnchor="middle"
+                      className="cp-arc-svg-wall"
+                      fill={step > 6 ? "#0C0912" : step > 3 ? "#191324" : "url(#cp-arc-wall)"}
+                      opacity={step === 10 ? 0.85 : 1}
+                    >
+                      {g.char}
+                    </text>
+                  );
+                })}
+                <text
+                  x="0"
+                  y="0"
+                  textAnchor="middle"
+                  className="cp-arc-svg-glow"
+                  fill="none"
+                  stroke="#9C84C6"
+                  strokeWidth="3.2"
+                  strokeOpacity="0.28"
+                  filter="url(#cp-arc-glow)"
+                >
+                  {g.char}
+                </text>
+                <text
+                  x="0"
+                  y="0"
+                  textAnchor="middle"
+                  className="cp-arc-svg-face"
+                  fill="url(#cp-arc-face)"
+                  stroke="url(#cp-arc-rim)"
+                  strokeWidth="2.1"
+                  strokeLinejoin="round"
+                >
+                  {g.char}
+                </text>
+              </g>
+            ))}
+          </svg>
         </div>
       </div>
       <div className="cp-shell cp-hero-grid">
