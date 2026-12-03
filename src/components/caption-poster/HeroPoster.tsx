@@ -4,13 +4,10 @@ import { useEffect, useRef } from "react";
 import { Player } from "./Player";
 import { samples } from "./media";
 
-const ARC_LEFT = [
+const ARC_LETTERS = [
   { char: "C", cls: "cp-arc-g1" },
   { char: "A", cls: "cp-arc-g2" },
   { char: "P", cls: "cp-arc-g3" },
-];
-
-const ARC_RIGHT = [
   { char: "T", cls: "cp-arc-g4" },
   { char: "I", cls: "cp-arc-g5" },
   { char: "O", cls: "cp-arc-g6" },
@@ -124,29 +121,18 @@ export function HeroPoster() {
         href="/fonts/BarlowCondensed-Bold.ttf"
         crossOrigin="anonymous"
       />
-      {/* Background layer 1: Amber key spotlight */}
+      {/* Background layer 1: Restrained dusty-lavender central halo */}
       <div className="cp-light-wrap" aria-hidden="true">
         <div className="cp-light-layer" />
       </div>
-      {/* Background layer 2: Rear architectural film frame */}
-      <div className="cp-glass-layer" aria-hidden="true" />
-      {/* Midground layer 3: Decorative perspective CAPTIONS arc masked behind portrait */}
+      {/* Midground layer 2: Curved 3D extruded CAPTIONS artwork behind portrait & headline */}
       <div className="cp-arc-stage" aria-hidden="true">
         <div className="cp-arc-layer">
-          <div className="cp-arc-wing cp-arc-wing--left">
-            {ARC_LEFT.map((g) => (
-              <span key={g.cls} className={`cp-arc-glyph ${g.cls}`}>
-                {g.char}
-              </span>
-            ))}
-          </div>
-          <div className="cp-arc-wing cp-arc-wing--right">
-            {ARC_RIGHT.map((g) => (
-              <span key={g.cls} className={`cp-arc-glyph ${g.cls}`}>
-                {g.char}
-              </span>
-            ))}
-          </div>
+          {ARC_LETTERS.map((g) => (
+            <span key={g.cls} className={`cp-arc-glyph ${g.cls}`}>
+              {g.char}
+            </span>
+          ))}
         </div>
       </div>
       <div className="cp-shell cp-hero-grid">
@@ -154,17 +140,22 @@ export function HeroPoster() {
           <span>Captions</span> <span>that</span> <span>stop the</span>{" "}
           <span>scroll.</span>
         </h1>
-        <p>Turn speech into animated captions for Shorts, Reels, and TikToks.</p>
-        <div className="cp-actions">
-          <a className="cp-button cp-primary" href="/upload">
-            Upload a clip
-          </a>
-          <a className="cp-button" href="/studio">
-            Try the editor
-          </a>
-        </div>
         <div className="cp-hero-player">
-          <Player sample={samples[0]} label="Dance sample" style="Kinetic" hero />
+          <Player sample={samples[0]} label="Creator sample" style="Kinetic" hero keepVisibleCue />
+        </div>
+        <div className="cp-hero-cta-block">
+          <p className="cp-hero-desc">
+            Add timed captions to your clips. Fix the words, choose a style, and
+            download a video ready to post.
+          </p>
+          <div className="cp-actions">
+            <a className="cp-button cp-primary" href="/upload">
+              Upload a clip
+            </a>
+            <a className="cp-button cp-secondary" href="/studio">
+              Try the sample editor
+            </a>
+          </div>
         </div>
       </div>
     </section>
