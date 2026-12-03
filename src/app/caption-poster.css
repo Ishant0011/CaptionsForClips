@@ -556,34 +556,34 @@
 @font-face{font-family:HeroBrand;src:url("/fonts/Inter-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
 
 .cp{
-  --ink:#FEF8E6;
+  --ink:#FFF7E6;
   --muted:#C6BDC7;
   --paper:#F2EEF7;
-  --coral:#B59ED8;
-  --lavender:#B59ED8;
-  --lavender-deep:#5F4A6C;
+  --coral:#B198DC;
+  --lavender:#B198DC;
+  --lavender-deep:#604A6E;
   --surface:#151415;
   --hero-u:min(calc(100vw / 1672),calc(100svh / 941),1.06px);
-  background:#0F0C14;
+  background:#100E13;
   color:var(--ink);
   overflow-x:clip;
 }
 .cp :is(a,button,summary,input):focus-visible{outline:2px solid var(--lavender);outline-offset:4px}
-.cp :is(button,.cp-button){border-color:rgba(254,248,230,.32);background:#1C1721;color:var(--ink)}
+.cp :is(button,.cp-button){border-color:rgba(255,247,230,.32);background:#1C1721;color:var(--ink)}
 .cp :is(button,.cp-button):hover{border-color:var(--lavender)}
-.cp button[aria-pressed=true]{border-color:var(--lavender);background:#332A45;color:#FEF8E6}
-.cp .cp-primary{background:#B59ED8;color:#171321;border-color:#B59ED8}
-.cp .cp-primary:hover{background:#C5B2E3;border-color:#C5B2E3}
+.cp button[aria-pressed=true]{border-color:var(--lavender);background:#36293A;color:#FFF7E6}
+.cp .cp-primary{background:#B198DC;color:#171321;border-color:#B198DC}
+.cp .cp-primary:hover{background:#C1ACE5;border-color:#C1ACE5}
 .cp input[type=range]{accent-color:var(--lavender)}
 @supports (animation-timeline: scroll()){
   .cp::after{background:var(--lavender)}
 }
 
-/* Header integrated into dark canvas, stays legible while scrolling */
+/* Header integrated directly into dark canvas (transparent so #604A6E upper halo shines through) */
 .cp-header{
   position:fixed;top:0;left:0;right:0;z-index:40;
-  background:linear-gradient(to bottom,rgba(11,9,15,.82) 0%,rgba(11,9,15,.36) 72%,transparent 100%);
-  backdrop-filter:blur(6px);
+  background:transparent;
+  backdrop-filter:none;
   border-bottom:none;
 }
 .cp-header > .cp-shell{
@@ -634,7 +634,7 @@
 .cp-header .cp-nav a:hover{color:#FEF8E6}
 .cp-header .cp-nav .cp-nav-action{border:none;padding:0;min-height:0;background:transparent}
 
-/* Hero Canvas, Soft Violet Center Halo & Curved 3D CAPTIONS Artwork */
+/* Hero Canvas, Exact Sampled Dusty-Plum Upper (#604A6E) & Lower (#4F3F59) Halos */
 .cp-hero{
   position:relative;
   isolation:isolate;
@@ -644,14 +644,16 @@
   flex-direction:column;
   justify-content:center;
   background:
-    radial-gradient(ellipse 46% 52% at 50% 31%,rgba(105,82,122,.72),rgba(52,39,66,.38) 42%,#0F0C14 72%,#0B090F 100%),
-    #0B090F;
+    radial-gradient(ellipse 36% 42% at 50% 6%,rgba(96,74,110,.92),rgba(59,48,62,.42) 48%,transparent 78%),
+    radial-gradient(ellipse 40% 42% at 50% 42%,rgba(96,74,110,.58),rgba(42,34,49,.32) 48%,transparent 76%),
+    radial-gradient(ellipse 34% 26% at 50% 80%,rgba(79,63,89,.58),rgba(22,19,26,.22) 56%,transparent 82%),
+    linear-gradient(180deg,#110E15 0%,#100E13 55%,#0C0910 100%);
 }
 .cp-light-wrap{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:clip}
 .cp-light-layer{
   position:absolute;inset:-4%;pointer-events:none;
   background:
-    radial-gradient(ellipse 36% 42% at 50% 28%,rgba(146,120,174,.44),rgba(95,74,108,.2) 48%,transparent 74%);
+    radial-gradient(ellipse 34% 40% at 50% 24%,rgba(116,90,132,.36),rgba(96,74,110,.16) 50%,transparent 74%);
   translate:var(--spot-x,0px) var(--spot-y,0px);
   transition:translate 260ms ease-out;
 }
@@ -706,7 +708,7 @@
   font-family:HeroDisplay,Impact,sans-serif;
   font-weight:400;
   line-height:1;
-  color:#FEF8E6;
+  color:#FFF7E6;
   animation:none;
   text-shadow:0 calc(6 * var(--hero-u)) calc(18 * var(--hero-u)) rgba(8,6,12,.38);
 }
@@ -920,19 +922,21 @@
 }
 .cp .cp-hero .cp-hero-cta-block .cp-primary{
   width:calc(328 * var(--hero-u));
-  background:#B59ED8;color:#171321;
-  border:calc(2 * var(--hero-u)) solid #B59ED8;
+  background:linear-gradient(135deg,#B7A0E0 0%,#B198DC 55%,#A58CCF 100%);
+  color:#171321;
+  border:calc(2 * var(--hero-u)) solid #B198DC;
   font-family:HeroBrand,Inter,Arial,sans-serif;
   font-size:calc(25 * var(--hero-u));
   font-weight:700;
 }
 .cp .cp-hero .cp-hero-cta-block .cp-primary:hover{
-  background:#C6B2E4;border-color:#C6B2E4;
+  background:linear-gradient(135deg,#C4B0E7 0%,#BDA7E3 100%);
+  border-color:#C4B0E7;
 }
 .cp .cp-hero .cp-hero-cta-block .cp-secondary{
   width:calc(357 * var(--hero-u));
-  background:#1C1721;color:#FEF8E6;
-  border:calc(2 * var(--hero-u)) solid rgba(254,248,230,.72);
+  background:rgba(28,23,33,.82);color:#FFF7E6;
+  border:calc(2 * var(--hero-u)) solid rgba(255,247,230,.72);
   font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
   font-size:calc(23 * var(--hero-u));
   font-weight:400;
