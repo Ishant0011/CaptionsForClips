@@ -1080,3 +1080,130 @@
 .cp-light .cp-style-active-desc{background:rgba(23,19,33,.06);border-color:rgba(23,19,33,.18);color:#171321}
 .cp-light input[type=range]{accent-color:#5E496C}
 .cp-faq details{border-bottom-color:#383043}
+
+/* ==========================================================================
+   Cinematic Motion Pass — Scene A Settle, A->B Scroll Handoff, Scenes B-E
+   Desktop (>900px) with prefers-reduced-motion: no-preference only.
+   ========================================================================== */
+.cp-hero{--hero-scroll:0}
+.cp-light-wrap{
+  opacity:calc(1 - var(--hero-scroll,0) * 0.45);
+  animation:cp-cinematic-light-in 620ms cubic-bezier(.22,1,.36,1) both;
+}
+.cp-arc-stage{
+  animation:cp-cinematic-arc-in 680ms cubic-bezier(.22,1,.36,1) both;
+}
+.cp-arc-scroll{
+  width:100%;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  transform-style:preserve-3d;
+  transform:
+    translate3d(0,calc(var(--hero-scroll,0) * 44px),calc(var(--hero-scroll,0) * -120px))
+    scale(calc(1 - var(--hero-scroll,0) * 0.08));
+  opacity:calc(1 - var(--hero-scroll,0) * 0.62);
+  will-change:transform,opacity;
+}
+.cp .cp-hero h1 span{
+  opacity:calc(1 - var(--hero-scroll,0) * 0.35);
+}
+.cp .cp-hero-player{
+  perspective:calc(1100 * var(--hero-u));
+}
+.cp .cp-hero-player-scroll{
+  transform-origin:center top;
+  transform:
+    translate3d(calc(var(--hero-scroll,0) * 86px),calc(var(--hero-scroll,0) * 72px),0)
+    scale(calc(1 - var(--hero-scroll,0) * 0.07))
+    rotateY(calc(var(--hero-scroll,0) * -4deg));
+  will-change:transform;
+}
+.cp .cp-hero-player .cp-frame{
+  animation:cp-cinematic-frame-in 580ms cubic-bezier(.22,1,.36,1) both;
+}
+
+@keyframes cp-cinematic-light-in{
+  from{opacity:.72;scale:.97}
+  to{opacity:1;scale:1}
+}
+@keyframes cp-cinematic-arc-in{
+  from{opacity:.78}
+  to{opacity:1}
+}
+@keyframes cp-cinematic-frame-in{
+  from{opacity:.88;filter:brightness(.92)}
+  to{opacity:1;filter:brightness(1)}
+}
+
+/* Scenes B-E single-owner --scene-p (0 -> 1) scroll choreography */
+[data-scene]{--scene-p:1}
+[data-scene="compare"] .cp-scene-copy{
+  opacity:calc(0.45 + var(--scene-p,1) * 0.55);
+  transform:translate3d(0,calc((1 - var(--scene-p,1)) * 22px),0);
+  will-change:transform,opacity;
+}
+[data-scene="compare"] .cp-scene-media{
+  opacity:calc(0.55 + var(--scene-p,1) * 0.45);
+  transform:
+    translate3d(calc((1 - var(--scene-p,1)) * -20px),calc((1 - var(--scene-p,1)) * 26px),0)
+    scale(calc(0.97 + var(--scene-p,1) * 0.03));
+  will-change:transform,opacity;
+}
+[data-scene="compare"] .cp-compare-grid > :last-child{
+  transform:translate3d(calc((1 - var(--scene-p,1)) * 14px),0,0);
+}
+[data-scene="styles"] .cp-style-copy{
+  opacity:calc(0.5 + var(--scene-p,1) * 0.5);
+  transform:translate3d(0,calc((1 - var(--scene-p,1)) * 20px),0);
+  will-change:transform,opacity;
+}
+[data-scene="styles"] .cp-style-preview{
+  opacity:calc(0.55 + var(--scene-p,1) * 0.45);
+  transform:
+    translate3d(0,calc((1 - var(--scene-p,1)) * 28px),0)
+    scale(calc(0.97 + var(--scene-p,1) * 0.03));
+  will-change:transform,opacity;
+}
+.cp-styles .cp-caption > span{
+  transition:color 180ms ease,background-color 180ms ease,transform 180ms cubic-bezier(.22,1,.36,1);
+}
+[data-scene="workflow"] .cp-workflow-preview,
+[data-scene="camera"] .cp-editor-heading,
+[data-scene="export"] .cp-export-copy{
+  opacity:calc(0.52 + var(--scene-p,1) * 0.48);
+  transform:translate3d(0,calc((1 - var(--scene-p,1)) * 20px),0);
+  will-change:transform,opacity;
+}
+[data-scene="gallery"] .cp-gallery-card{
+  opacity:calc(0.55 + var(--scene-p,1) * 0.45);
+  transform:translate3d(0,calc((1 - var(--scene-p,1)) * 22px),0);
+  will-change:transform,opacity;
+}
+
+@media(max-width:900px),(prefers-reduced-motion:reduce){
+  .cp-hero{--hero-scroll:0!important}
+  [data-scene]{--scene-p:1!important}
+  .cp-light-wrap,
+  .cp-arc-stage,
+  .cp .cp-hero-player .cp-frame{
+    animation:none!important;
+  }
+  .cp-light-wrap,
+  .cp-arc-scroll,
+  .cp .cp-hero h1 span,
+  .cp .cp-hero-player-scroll,
+  [data-scene] .cp-scene-copy,
+  [data-scene] .cp-scene-media,
+  [data-scene] .cp-compare-grid > :last-child,
+  [data-scene] .cp-style-copy,
+  [data-scene] .cp-style-preview,
+  [data-scene] .cp-workflow-preview,
+  [data-scene] .cp-editor-heading,
+  [data-scene] .cp-gallery-card,
+  [data-scene] .cp-export-copy{
+    transform:none!important;
+    opacity:1!important;
+    will-change:auto;
+  }
+}

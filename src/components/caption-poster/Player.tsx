@@ -140,11 +140,11 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
       <button type="button" aria-pressed={captioned} onClick={() => setCaptioned(true)}>Captioned</button>
     </div>}
     <div className="cp-video-grid">
-      {compare && <div className="cp-original"><span className="cp-frame-label">Original</span><div className="cp-frame">
+      {compare && <div className="cp-original"><span className="cp-frame-label">Without captions</span><div className="cp-frame">
         <canvas ref={mirror} width={360} height={640} aria-hidden="true" style={{ backgroundImage: `url(${poster})` }} />
       </div></div>}
       <div className="cp-main-video">
-        {compare && <span className="cp-frame-label">Captioned</span>}
+        {compare && <span className="cp-frame-label">With captions</span>}
         <div className="cp-frame">
           <video ref={main} src={source} poster={poster} preload="none" muted={muted} playsInline aria-label={label}
             onPlay={() => { setPlaying(true); setEnded(false); setTime(main.current?.currentTime ?? 0); }}

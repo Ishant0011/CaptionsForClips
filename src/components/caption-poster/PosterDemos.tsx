@@ -38,7 +38,7 @@ function StyleDemo() {
     <div className="cp-shell cp-split">
       <div className="cp-style-copy">
         <h2>One clip. Your style.</h2>
-        <p>Try a clean subtitle, a word-by-word highlight, or a bold stacked look.</p>
+        <p>Preview nine caption styles on the same clip.</p>
         <Rail name="caption treatment">
           {styles.map((item) => <button type="button" key={item} className="cp-style-card" data-testid={`style-choice-${item.toLowerCase().replaceAll(" ", "-")}`} aria-pressed={item === style}
             onClick={() => setStyle(item)}>
@@ -261,7 +261,7 @@ function ExportDemo() {
     <div className="cp-shell cp-continuous-grid">
       <section className="cp-export-copy" id="finished">
         <h2>See the finished export.</h2>
-        <p>Download the sample MP4 with captions already on the video.</p>
+        <p>MP4 burns your chosen caption look into the video. SRT carries editable text and timing for your editor.</p>
         <Download />
       </section>
       <SharedPreview mobile={mobilePreview} poster={exportPoster}>
@@ -279,6 +279,7 @@ function ExportDemo() {
 }
 
 export function PosterDemos() {
+  const rootRef = useRef<HTMLDivElement>(null);
   const pending = useRef(0);
   const illuminated = useRef<HTMLElement | null>(null);
   function clearLight() {
@@ -287,8 +288,64 @@ export function PosterDemos() {
     illuminated.current?.removeAttribute("data-lit");
     illuminated.current = null;
   }
-  useEffect(() => () => cancelAnimationFrame(pending.current), []);
-  return <div className="cp-demos" onPointerLeave={clearLight} onPointerMove={(event) => {
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return () => cancelAnimationFrame(pending.current);
+
+    const scenes = [...root.querySelectorAll<HTMLElement>("[data-scene]")];
+    const active = new Set<HTMLElement>();
+    let rafId = 0;
+
+    const updateScenes = () => {
+      rafId = 0;
+      const reduced = !matchMedia("(prefers-reduced-motion: no-preference)").matches;
+      const mobile = window.innerWidth <= 900;
+      const vh = window.innerHeight || 900;
+      for (const el of active) {
+        if (reduced || mobile) {
+          el.style.setProperty("--scene-p", "1");
+          continue;
+        }
+        const rect = el.getBoundingClientRect();
+        // Progress 0 as top enters lower 88% of viewport -> 1 when settled near upper 28%
+        const raw = (vh * 0.88 - rect.top) / (vh * 0.6);
+        const clamped = Math.min(1, Math.max(0, raw));
+        el.style.setProperty("--scene-p", clamped.toFixed(4));
+      }
+    };
+
+    const schedule = () => {
+      if (!active.size || rafId) return;
+      rafId = requestAnimationFrame(updateScenes);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const el = entry.target as HTMLElement;
+          if (entry.isIntersecting) active.add(el);
+          else active.delete(el);
+        }
+        if (active.size) schedule();
+      },
+      { rootMargin: "80px 0px 80px 0px", threshold: 0.01 }
+    );
+    for (const s of scenes) {
+      s.style.setProperty("--scene-p", "1");
+      observer.observe(s);
+    }
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    return () => {
+      cancelAnimationFrame(pending.current);
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
+  return <div ref={rootRef} className="cp-demos" onPointerLeave={clearLight} onPointerMove={(event) => {
     if (event.pointerType !== "mouse" || !matchMedia("(prefers-reduced-motion:no-preference)").matches) return;
     const target = (event.target as HTMLElement).closest<HTMLElement>(".cp-gallery-card, .cp-section, .cp-continuous");
     if (!target) return;
@@ -303,20 +360,22 @@ export function PosterDemos() {
       illuminated.current = target;
     });
   }}>
-    <section className="cp-section cp-compare-demo" id="compare">
+    <section className="cp-section cp-compare-demo" id="compare" data-scene="compare">
       <div className="cp-shell cp-split">
-        <div>
+        <div className="cp-scene-copy">
           <h2>Watch it on mute.</h2>
-          <p>Same clip. Same moment. See what captions add.</p>
+          <p>See what a timed caption adds when the sound is off.</p>
           <EditorLink>Try the editor</EditorLink>
         </div>
-        <Player sample={samples[1]} label="Street comparison" style="Highlight" compare />
+        <div className="cp-scene-media">
+          <Player sample={samples[1]} label="Street comparison" style="Highlight" compare />
+        </div>
       </div>
     </section>
-    <StyleDemo />
-    <WorkflowDemo />
-    <CameraDemo />
-    <Gallery />
-    <ExportDemo />
+    <div data-scene="styles"><StyleDemo /></div>
+    <div data-scene="workflow"><WorkflowDemo /></div>
+    <div data-scene="camera"><CameraDemo /></div>
+    <div data-scene="gallery"><Gallery /></div>
+    <div data-scene="export"><ExportDemo /></div>
   </div>;
 }

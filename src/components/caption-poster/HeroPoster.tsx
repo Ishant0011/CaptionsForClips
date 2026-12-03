@@ -31,6 +31,7 @@ export function HeroPoster() {
   const heroRef = useRef<HTMLElement>(null);
   const inViewRef = useRef(true);
   const frame = useRef(0);
+  const scrollFrame = useRef(0);
   const pointer = useRef({ x: 0, y: 0 });
 
   const resetPointer = () => {
@@ -50,25 +51,60 @@ export function HeroPoster() {
     const handleBlur = () => resetPointer();
     window.addEventListener("blur", handleBlur);
 
+    const updateScrollProgress = () => {
+      scrollFrame.current = 0;
+      const target = heroRef.current;
+      if (!target) return;
+      if (
+        window.innerWidth <= 900 ||
+        !window.matchMedia("(prefers-reduced-motion: no-preference)").matches
+      ) {
+        target.style.setProperty("--hero-scroll", "0");
+        return;
+      }
+      const range = Math.max(320, window.innerHeight * 0.72);
+      const p = Math.min(1, Math.max(0, window.scrollY / range));
+      target.style.setProperty("--hero-scroll", p.toFixed(4));
+    };
+
+    const onScroll = () => {
+      if (!inViewRef.current || scrollFrame.current) return;
+      scrollFrame.current = requestAnimationFrame(updateScrollProgress);
+    };
+
+    updateScrollProgress();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
     let observer: IntersectionObserver | null = null;
     if (el && typeof IntersectionObserver !== "undefined") {
       observer = new IntersectionObserver(
         (entries) => {
           const visible = entries[0]?.isIntersecting ?? true;
           inViewRef.current = visible;
-          if (!visible) resetPointer();
+          if (!visible) {
+            resetPointer();
+          } else {
+            updateScrollProgress();
+          }
         },
-        { threshold: 0.05 }
+        { threshold: 0.02 }
       );
       observer.observe(el);
     }
 
     return () => {
       window.removeEventListener("blur", handleBlur);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       observer?.disconnect();
       if (frame.current) {
         cancelAnimationFrame(frame.current);
         frame.current = 0;
+      }
+      if (scrollFrame.current) {
+        cancelAnimationFrame(scrollFrame.current);
+        scrollFrame.current = 0;
       }
     };
   }, []);
@@ -136,6 +172,7 @@ export function HeroPoster() {
       </div>
       {/* Midground layer 2: Real 3D extruded curved CAPTIONS sculpture behind portrait & headline */}
       <div className="cp-arc-stage" aria-hidden="true">
+        <div className="cp-arc-scroll">
         <div className="cp-arc-layer">
           <svg
             className="cp-arc-svg"
@@ -221,6 +258,7 @@ export function HeroPoster() {
             ))}
           </svg>
         </div>
+        </div>
       </div>
       <div className="cp-shell cp-hero-grid">
         <h1>
@@ -228,7 +266,9 @@ export function HeroPoster() {
           <span>scroll.</span>
         </h1>
         <div className="cp-hero-player">
-          <Player sample={samples[0]} label="Creator sample" style="Kinetic" hero keepVisibleCue />
+          <div className="cp-hero-player-scroll">
+            <Player sample={samples[0]} label="Creator sample" style="Kinetic" hero keepVisibleCue />
+          </div>
         </div>
         <div className="cp-hero-cta-block">
           <p className="cp-hero-desc">
