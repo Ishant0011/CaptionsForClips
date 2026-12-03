@@ -2142,11 +2142,12 @@ export function ProjectCaptionEditor({
               ref={guideTriggerRef}
               type="button"
               data-testid="editor-guide-btn"
+              aria-label="Editor guide"
               onClick={() => setGuideOpen(true)}
               className="inline-flex items-center gap-1 rounded-lg border border-ink/15 bg-panel px-2 py-1 text-xs font-medium text-ink transition hover:border-accent/60 hover:text-accent-hover sm:gap-1.5 sm:px-2.5 sm:py-1.5"
             >
               <BookOpen className="h-3.5 w-3.5 text-accent" />
-              <span>Editor guide</span>
+              <span className="hidden sm:inline">Editor guide</span>
             </button>
 
             <button
@@ -2170,7 +2171,7 @@ export function ProjectCaptionEditor({
                 data-testid="open-gemini-assist-btn"
                 onClick={() => setAiModalOpen(true)}
                 title="Gemini AI Assist — Polish, translate, or generate social copy"
-                className="inline-flex items-center gap-1 rounded-lg border border-accent/40 bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-hover transition hover:bg-accent hover:text-page sm:gap-1.5 sm:px-3 sm:py-1.5"
+                className="hidden items-center gap-1 rounded-lg border border-accent/40 bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-hover transition hover:bg-accent hover:text-page sm:inline-flex sm:gap-1.5 sm:px-3 sm:py-1.5"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>AI Assist</span>
@@ -2194,7 +2195,7 @@ export function ProjectCaptionEditor({
                   type="button"
                   data-testid="sample-download-srt-btn"
                   onClick={() => handleDownloadSampleSrt(cues)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#FEF8E6] px-2.5 py-1 text-xs font-semibold text-[#100E13] transition hover:bg-white sm:gap-1.5 sm:px-3.5 sm:py-1.5"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#B69ED8] px-2.5 py-1 text-xs font-semibold text-[#171321] transition hover:bg-[#C5B1E3] sm:gap-1.5 sm:px-3.5 sm:py-1.5"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Download SRT</span>
