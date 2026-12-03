@@ -15,10 +15,10 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#070709",
+          backgroundColor: "#100E13",
           backgroundImage:
-            "radial-gradient(circle at 80% 15%, rgba(221, 247, 106, 0.16), transparent 52%)",
-          color: "#F5F5F3",
+            "radial-gradient(circle at 75% 18%, rgba(94, 73, 108, 0.42), transparent 54%)",
+          color: "#FEF8E6",
           padding: "64px 72px",
           fontFamily: "sans-serif",
         }}
@@ -30,8 +30,8 @@ export default function OpenGraphImage() {
               width: "56px",
               height: "56px",
               borderRadius: "14px",
-              border: "3px solid #DDF76A",
-              backgroundColor: "#141416",
+              border: "3px solid #B69ED8",
+              backgroundColor: "#1B1722",
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
@@ -45,7 +45,7 @@ export default function OpenGraphImage() {
                   width: "20px",
                   height: "6px",
                   borderRadius: "4px",
-                  backgroundColor: "#F5F5F3",
+                  backgroundColor: "#FEF8E6",
                 }}
               />
               <div
@@ -53,7 +53,7 @@ export default function OpenGraphImage() {
                   width: "10px",
                   height: "6px",
                   borderRadius: "4px",
-                  backgroundColor: "rgba(245,245,243,0.68)",
+                  backgroundColor: "rgba(254,248,230,0.68)",
                 }}
               />
             </div>
@@ -63,7 +63,7 @@ export default function OpenGraphImage() {
                   width: "18px",
                   height: "6px",
                   borderRadius: "4px",
-                  backgroundColor: "#DDF76A",
+                  backgroundColor: "#B69ED8",
                 }}
               />
               <div
@@ -71,14 +71,14 @@ export default function OpenGraphImage() {
                   width: "12px",
                   height: "6px",
                   borderRadius: "4px",
-                  backgroundColor: "#F5F5F3",
+                  backgroundColor: "#FEF8E6",
                 }}
               />
             </div>
           </div>
           <div style={{ fontSize: "34px", fontWeight: 700, display: "flex" }}>
             <span>Clip</span>
-            <span style={{ color: "#DDF76A" }}>Captions</span>
+            <span style={{ color: "#B69ED8" }}>Captions</span>
           </div>
         </div>
 
@@ -98,7 +98,7 @@ export default function OpenGraphImage() {
           <div
             style={{
               fontSize: "26px",
-              color: "#B6B7BE",
+              color: "#C6BDC7",
               maxWidth: "880px",
             }}
           >
@@ -115,9 +115,9 @@ export default function OpenGraphImage() {
                 key={item}
                 style={{
                   borderRadius: "999px",
-                  border: "1px solid rgba(221,247,106,0.45)",
-                  backgroundColor: "#141416",
-                  color: "#DDF76A",
+                  border: "1px solid rgba(182,158,216,0.45)",
+                  backgroundColor: "#1B1722",
+                  color: "#B69ED8",
                   padding: "10px 22px",
                   fontWeight: 600,
                 }}

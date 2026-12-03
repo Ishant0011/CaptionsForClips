@@ -189,7 +189,7 @@ export function StudioBrandDictionary({
         <button
           type="submit"
           disabled={saving || !spoken.trim() || !preferred.trim()}
-          className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#E8EBEF] px-2.5 py-1 text-[11px] font-semibold text-[#0D0F12] transition hover:bg-white disabled:opacity-45"
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#FEF8E6] px-2.5 py-1 text-[11px] font-semibold text-[#100E13] transition hover:bg-white disabled:opacity-45"
         >
           {saving ? (
             <Loader2 className="h-3 w-3 animate-spin" />
@@ -256,7 +256,7 @@ export function StudioBrandDictionary({
                 <button
                   type="button"
                   onClick={() => onAcceptMatch(s.cueId, s.after)}
-                  className="inline-flex items-center gap-1 rounded bg-[#E8EBEF] px-2 py-0.5 text-[10px] font-semibold text-[#0D0F12] hover:bg-white"
+                  className="inline-flex items-center gap-1 rounded bg-[#FEF8E6] px-2 py-0.5 text-[10px] font-semibold text-[#100E13] hover:bg-white"
                 >
                   <Check className="h-3 w-3" />
                   <span>Accept</span>
@@ -417,7 +417,7 @@ export function StudioHookMomentsPanel({
                   <button
                     type="button"
                     onClick={() => onApplyHookText(s.suggestedText!)}
-                    className="rounded bg-[#E8EBEF] px-2 py-0.5 text-[10px] font-semibold text-[#0D0F12] hover:bg-white"
+                    className="rounded bg-[#FEF8E6] px-2 py-0.5 text-[10px] font-semibold text-[#100E13] hover:bg-white"
                   >
                     Apply to opening
                   </button>

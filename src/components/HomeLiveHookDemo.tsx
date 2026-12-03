@@ -31,8 +31,8 @@ const HOOK_LOOKS: Array<{
     id: "vlog",
     label: "Vlog",
     badge: "Punchy creator pop",
-    containerClass: "bg-[#FF5A1F] px-4 py-2 rounded-xl shadow-md",
-    textClass: "text-[#0D0F12] font-black uppercase tracking-tight text-base sm:text-lg",
+    containerClass: "bg-[#B9A8DA] px-4 py-2 rounded-xl shadow-md",
+    textClass: "text-[#171321] font-black uppercase tracking-tight text-base sm:text-lg",
   },
 ];
 
@@ -49,7 +49,7 @@ export function HomeLiveHookDemo() {
     <section
       aria-label="Type your own hook demo"
       data-testid="home-live-hook-demo"
-      className="mx-auto mt-10 max-w-4xl rounded-2xl border border-[#2A2520]/15 bg-[#FAF6F0] p-5 text-[#1B1714] shadow-sm sm:p-6"
+      className="mx-auto mt-10 max-w-4xl rounded-2xl border border-[#171321]/15 bg-[#F2EEF7] p-5 text-[#171321] shadow-sm sm:p-6"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
@@ -106,7 +106,7 @@ export function HomeLiveHookDemo() {
             maxLength={90}
             onChange={(e) => setHookText(e.target.value)}
             placeholder="Type a short hook..."
-            className="rounded-xl border border-[#2A2520]/20 bg-white px-3.5 py-2.5 text-sm text-[#14110F] placeholder:text-[#8A7F75] focus:border-[#FF5A1F] focus:outline-none"
+            className="rounded-xl border border-[#171321]/20 bg-white px-3.5 py-2.5 text-sm text-[#171321] placeholder:text-[#766D82] focus:border-[#776593] focus:outline-none"
           />
           <span className="text-[11px] text-[#6E6359]">
             Stays in your browser. Preserved when switching looks.

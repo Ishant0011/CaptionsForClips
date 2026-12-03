@@ -1,8 +1,15 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type Ref } from "react";
-import { Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { Maximize, Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { finishedFile, mediaRoot, styleClass, type Sample, type Cue, type CaptionStyle } from "./media";
+
+function formatShortTime(seconds: number): string {
+  const safe = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
 
 let audible: HTMLVideoElement | undefined;
 let galleryPlaying: HTMLVideoElement | undefined;
@@ -20,10 +27,10 @@ export function Caption({ cue, style, time, position = 77 }: {
 
 export type Transport = { seek: (time: number) => void; replay: (start: number, end: number) => void };
 
-export function Player({ sample, label, style = "Clean", captions = true, cues = sample.cues, position, hero = false, compare = false, gallery = false, baked = false, guides = false, platform, transport, onSeek }: {
+export function Player({ sample, label, style = "Clean", captions = true, cues = sample.cues, position, hero = false, compare = false, gallery = false, baked = false, guides = false, keepVisibleCue = false, platform, transport, onSeek }: {
   sample: Sample; label: string; style?: CaptionStyle; captions?: boolean; cues?: Cue[];
   position?: number; hero?: boolean; compare?: boolean; gallery?: boolean; baked?: boolean;
-  guides?: boolean; platform?: number; transport?: Ref<Transport>; onSeek?: (time: number) => void;
+  guides?: boolean; keepVisibleCue?: boolean; platform?: number | null; transport?: Ref<Transport>; onSeek?: (time: number) => void;
 }) {
   const main = useRef<HTMLVideoElement>(null);
   const mirror = useRef<HTMLCanvasElement>(null);
@@ -39,9 +46,11 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
   const source = mediaRoot + (baked ? finishedFile : sample.filename);
   const poster = mediaRoot + sample.poster;
   const displayTime = time ?? sample.posterTime;
-  const cue = time === null
-    ? cues.find((item) => item.text === sample.initialCaption) ?? cues[0]
+  const fallbackCue = cues.find((item) => item.text === sample.initialCaption) ?? cues[0];
+  const matchedCue = time === null
+    ? fallbackCue
     : cues.find((item) => item.start <= time && time < item.end);
+  const cue = matchedCue ?? (keepVisibleCue || (!playing && (time === null || ended)) ? fallbackCue : undefined);
 
   function paintOriginal() {
     const video = main.current;
@@ -98,15 +107,7 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
     const target = frame.current;
     if (!video || !target) return;
     const observer = new IntersectionObserver(([entry]) => {
-      const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
       if (!entry.isIntersecting) video.pause();
-      if (hero && entry.intersectionRatio >= 0.55 && !attempted.current) {
-        attempted.current = true;
-        if (!saveData && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          video.muted = true;
-          void video.play().catch(() => undefined);
-        }
-      }
     }, { threshold: [0, 0.55] });
     observer.observe(target);
     const pauseHidden = () => { if (document.hidden) video.pause(); };
@@ -162,20 +163,25 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
               setTime(video.currentTime);
               if (!video.requestVideoFrameCallback) paintOriginal();
             }} />
-          {platform !== undefined && <div key={platform} className="cp-platform-guide" data-platform={platform} aria-hidden="true"><i /><i /><i /><b /><b /></div>}
+          {platform !== undefined && platform !== null && <div key={platform} className="cp-platform-guide" data-platform={platform} aria-hidden="true"><i /><i /><i /><b /><b /></div>}
           {guides && <div className="cp-guides" role="img" aria-label="Caption safe area" />}
           {!baked && captions && <div className={compare && !captioned ? "cp-desktop-caption" : undefined}><Caption cue={cue} style={style} time={displayTime} position={position} /></div>}
         </div>
       </div>
     </div>
-    <div className="cp-transport">
+    <div className={hero ? "cp-transport cp-transport--hero" : "cp-transport"}>
       <button type="button" aria-label={failed ? "Retry" : playing ? "Pause" : ended ? "Replay" : "Play"} onClick={() => {
         if (failed) { setFailed(false); main.current?.load(); }
         if (playing) { main.current?.pause(); return; }
         stopped.current = null;
         if (ended) seek(0);
         play();
-      }}>{playing ? <Pause /> : ended || failed ? <RotateCcw /> : <Play />}</button>
+      }}>{playing ? <Pause fill="currentColor" stroke="none" /> : ended || failed ? <RotateCcw /> : <Play fill="currentColor" stroke="none" />}</button>
+      {hero && (
+        <span className="cp-time" aria-live="off">
+          {formatShortTime(time ?? 0)} / {formatShortTime(sample.seconds)}
+        </span>
+      )}
       <input type="range" aria-label={`Seek ${label}`} min="0" max={sample.seconds} step="0.01" value={time ?? 0}
         onChange={(event) => { attempted.current = true; stopped.current = null; seek(event.currentTarget.valueAsNumber); onSeek?.(event.currentTarget.valueAsNumber); }} />
       <button type="button" aria-label={muted ? "Unmute" : "Mute"} onClick={() => {
@@ -186,6 +192,23 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
         if (playing) activate(video);
         setMuted(!muted);
       }}>{muted ? <VolumeX /> : <Volume2 />}</button>
+      {hero && (
+        <button
+          type="button"
+          aria-label="Fullscreen"
+          onClick={() => {
+            const video = main.current;
+            if (!video) return;
+            if (document.fullscreenElement) {
+              void document.exitFullscreen?.().catch(() => undefined);
+            } else if (video.requestFullscreen) {
+              void video.requestFullscreen().catch(() => undefined);
+            }
+          }}
+        >
+          <Maximize />
+        </button>
+      )}
     </div>
     {failed && <p role="status">Playback unavailable. Use Retry to load the clip again.</p>}
     <details className="cp-transcript"><summary>Transcript</summary><p>{cues.map((item) => item.text).join(" ")}</p></details>

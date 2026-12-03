@@ -318,7 +318,7 @@ export function StudioGuestAiExamples({
           data-testid="apply-guest-ai-demo-btn"
           disabled={cues.length === 0}
           onClick={() => onApplyDemo(active)}
-          className="shrink-0 rounded-lg bg-[#E8EBEF] px-2.5 py-1 text-[11px] font-semibold text-[#0D0F12] transition hover:bg-white disabled:opacity-45"
+          className="shrink-0 rounded-lg bg-[#FEF8E6] px-2.5 py-1 text-[11px] font-semibold text-[#100E13] transition hover:bg-white disabled:opacity-45"
         >
           Apply
         </button>
@@ -382,7 +382,7 @@ export function StudioPacingHeatmap({
         </span>
         <div className="flex flex-wrap items-center gap-2 text-[10px] text-ink-muted">
           <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-sm bg-sky-400/75" />
+            <span className="h-2 w-2 rounded-sm bg-[#B69ED8]/75" />
             Slow (&lt;2 w/s)
           </span>
           <span className="inline-flex items-center gap-1">
@@ -417,7 +417,7 @@ export function StudioPacingHeatmap({
             }}
             className={`absolute inset-y-0.5 rounded-sm transition hover:brightness-125 ${
               seg.band === "slow"
-                ? "bg-sky-400/70"
+                ? "bg-[#B69ED8]/70"
                 : seg.band === "steady"
                   ? "bg-emerald-400/70"
                   : seg.band === "fast"

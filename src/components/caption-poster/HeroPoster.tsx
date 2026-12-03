@@ -4,19 +4,18 @@ import { useEffect, useRef } from "react";
 import { Player } from "./Player";
 import { samples } from "./media";
 
-const ARC_LEFT = [
-  { char: "C", cls: "cp-arc-g1" },
-  { char: "A", cls: "cp-arc-g2" },
-  { char: "P", cls: "cp-arc-g3" },
+const ARC_GLYPHS = [
+  { char: "C", x: 112, y: 526, rot: -8, sx: 0.94, sy: 1.0, dx: 20, dy: 14 },
+  { char: "A", x: 306, y: 494, rot: -5, sx: 0.96, sy: 1.02, dx: 15, dy: 12 },
+  { char: "P", x: 514, y: 470, rot: -2.5, sx: 0.98, sy: 1.03, dx: 10, dy: 10 },
+  { char: "T", x: 716, y: 456, rot: -0.8, sx: 1.0, sy: 1.04, dx: 4, dy: 9 },
+  { char: "I", x: 866, y: 454, rot: 0.8, sx: 1.0, sy: 1.04, dx: -4, dy: 9 },
+  { char: "O", x: 1020, y: 464, rot: 2.5, sx: 0.98, sy: 1.03, dx: -10, dy: 10 },
+  { char: "N", x: 1244, y: 488, rot: 5, sx: 0.96, sy: 1.02, dx: -15, dy: 12 },
+  { char: "S", x: 1476, y: 524, rot: 8, sx: 0.94, sy: 1.0, dx: -20, dy: 14 },
 ];
 
-const ARC_RIGHT = [
-  { char: "T", cls: "cp-arc-g4" },
-  { char: "I", cls: "cp-arc-g5" },
-  { char: "O", cls: "cp-arc-g6" },
-  { char: "N", cls: "cp-arc-g7" },
-  { char: "S", cls: "cp-arc-g8" },
-];
+const EXTRUDE_STEPS = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
 
 const POINTER_VARS = [
   "--spot-x",
@@ -97,14 +96,14 @@ export function HeroPoster() {
       const target = heroRef.current;
       if (!target) return;
       const { x, y } = pointer.current;
-      // Distinct 3-layer depth ratios: 24px light, 12px midground arc, 5px rear frame
-      target.style.setProperty("--spot-x", `${(x * 24).toFixed(1)}px`);
-      target.style.setProperty("--spot-y", `${(y * 18).toFixed(1)}px`);
+      // Subtle desktop depth: 20px light, 12px rear letters, 2.6deg perspective turn
+      target.style.setProperty("--spot-x", `${(x * 20).toFixed(1)}px`);
+      target.style.setProperty("--spot-y", `${(y * 16).toFixed(1)}px`);
       target.style.setProperty("--arc-x", `${(x * -12).toFixed(1)}px`);
       target.style.setProperty("--arc-y", `${(y * -8).toFixed(1)}px`);
-      target.style.setProperty("--arc-ry", `${(x * 3.2).toFixed(2)}deg`);
-      target.style.setProperty("--glass-x", `${(x * 5).toFixed(1)}px`);
-      target.style.setProperty("--glass-y", `${(y * 4).toFixed(1)}px`);
+      target.style.setProperty("--arc-ry", `${(x * 2.6).toFixed(2)}deg`);
+      target.style.setProperty("--glass-x", `${(x * 4).toFixed(1)}px`);
+      target.style.setProperty("--glass-y", `${(y * 3).toFixed(1)}px`);
     });
   };
 
@@ -121,32 +120,106 @@ export function HeroPoster() {
         rel="preload"
         as="font"
         type="font/ttf"
-        href="/fonts/BarlowCondensed-Bold.ttf"
+        href="/fonts/Anton-Regular.ttf"
         crossOrigin="anonymous"
       />
-      {/* Background layer 1: Amber key spotlight */}
+      <link
+        rel="preload"
+        as="font"
+        type="font/ttf"
+        href="/fonts/Inter-Bold.ttf"
+        crossOrigin="anonymous"
+      />
+      {/* Background layer 1: Restrained dusty-lavender central halo */}
       <div className="cp-light-wrap" aria-hidden="true">
         <div className="cp-light-layer" />
       </div>
-      {/* Background layer 2: Rear architectural film frame */}
-      <div className="cp-glass-layer" aria-hidden="true" />
-      {/* Midground layer 3: Decorative perspective CAPTIONS arc masked behind portrait */}
+      {/* Midground layer 2: Real 3D extruded curved CAPTIONS sculpture behind portrait & headline */}
       <div className="cp-arc-stage" aria-hidden="true">
         <div className="cp-arc-layer">
-          <div className="cp-arc-wing cp-arc-wing--left">
-            {ARC_LEFT.map((g) => (
-              <span key={g.cls} className={`cp-arc-glyph ${g.cls}`}>
-                {g.char}
-              </span>
+          <svg
+            className="cp-arc-svg"
+            viewBox="0 0 1672 620"
+            preserveAspectRatio="xMidYMin slice"
+            focusable="false"
+          >
+            <defs>
+              <linearGradient id="cp-arc-face" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#16131A" />
+                <stop offset="45%" stopColor="#141117" />
+                <stop offset="85%" stopColor="#110E15" />
+                <stop offset="100%" stopColor="#0C0A10" />
+              </linearGradient>
+              <linearGradient id="cp-arc-rim" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#B89EC9" stopOpacity="0.56" />
+                <stop offset="28%" stopColor="#7C638C" stopOpacity="0.28" />
+                <stop offset="68%" stopColor="#382D40" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="#141117" stopOpacity="0.03" />
+              </linearGradient>
+              <linearGradient id="cp-arc-wall" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#34283D" />
+                <stop offset="45%" stopColor="#18141E" />
+                <stop offset="100%" stopColor="#0C0A10" />
+              </linearGradient>
+              <filter id="cp-arc-glow" x="-12%" y="-12%" width="124%" height="124%">
+                <feGaussianBlur stdDeviation="8" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            {ARC_GLYPHS.map((g) => (
+              <g
+                key={g.char}
+                transform={`translate(${g.x}, ${g.y}) rotate(${g.rot}) skewX(-10) scale(${g.sx}, ${g.sy})`}
+              >
+                {EXTRUDE_STEPS.map((step) => {
+                  const t = step / 10;
+                  const ox = (g.dx * t).toFixed(1);
+                  const oy = (g.dy * t).toFixed(1);
+                  return (
+                    <text
+                      key={step}
+                      x={ox}
+                      y={oy}
+                      textAnchor="middle"
+                      className="cp-arc-svg-wall"
+                      fill={step > 6 ? "#0C0A10" : step > 3 ? "#15111B" : "url(#cp-arc-wall)"}
+                      opacity={step === 10 ? 0.85 : 1}
+                    >
+                      {g.char}
+                    </text>
+                  );
+                })}
+                <text
+                  x="0"
+                  y="0"
+                  textAnchor="middle"
+                  className="cp-arc-svg-glow"
+                  fill="none"
+                  stroke="#9C80B2"
+                  strokeWidth="2.8"
+                  strokeOpacity="0.26"
+                  filter="url(#cp-arc-glow)"
+                >
+                  {g.char}
+                </text>
+                <text
+                  x="0"
+                  y="0"
+                  textAnchor="middle"
+                  className="cp-arc-svg-face"
+                  fill="url(#cp-arc-face)"
+                  stroke="url(#cp-arc-rim)"
+                  strokeWidth="1.4"
+                  strokeLinejoin="round"
+                >
+                  {g.char}
+                </text>
+              </g>
             ))}
-          </div>
-          <div className="cp-arc-wing cp-arc-wing--right">
-            {ARC_RIGHT.map((g) => (
-              <span key={g.cls} className={`cp-arc-glyph ${g.cls}`}>
-                {g.char}
-              </span>
-            ))}
-          </div>
+          </svg>
         </div>
       </div>
       <div className="cp-shell cp-hero-grid">
@@ -154,17 +227,22 @@ export function HeroPoster() {
           <span>Captions</span> <span>that</span> <span>stop the</span>{" "}
           <span>scroll.</span>
         </h1>
-        <p>Turn speech into animated captions for Shorts, Reels, and TikToks.</p>
-        <div className="cp-actions">
-          <a className="cp-button cp-primary" href="/upload">
-            Upload a clip
-          </a>
-          <a className="cp-button" href="/studio">
-            Try the editor
-          </a>
-        </div>
         <div className="cp-hero-player">
-          <Player sample={samples[0]} label="Dance sample" style="Kinetic" hero />
+          <Player sample={samples[0]} label="Creator sample" style="Kinetic" hero keepVisibleCue />
+        </div>
+        <div className="cp-hero-cta-block">
+          <p className="cp-hero-desc">
+            Add timed captions to your clips. Fix the words, choose a style, and
+            download a video ready to post.
+          </p>
+          <div className="cp-actions">
+            <a className="cp-button cp-primary" href="/upload">
+              Upload a clip
+            </a>
+            <a className="cp-button cp-secondary" href="/studio">
+              Try the sample editor
+            </a>
+          </div>
         </div>
       </div>
     </section>

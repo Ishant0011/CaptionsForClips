@@ -27,7 +27,7 @@ export default async function ResetPasswordPage() {
       {user ? (
         <ResetPasswordForm />
       ) : (
-        <div className="cc-panel-enter w-full max-w-md rounded-2xl border border-[#3A2B24] bg-[#171310] p-6 text-center shadow-[0_24px_70px_rgba(0,0,0,0.6)] sm:p-7">
+        <div className="cc-panel-enter w-full max-w-md rounded-2xl border border-[#383043] bg-[#1B1722] p-6 text-center shadow-[0_24px_70px_rgba(0,0,0,0.6)] sm:p-7">
           <div className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-xl border border-amber-400/35 bg-amber-400/10 text-amber-200">
             <AlertCircle className="h-5 w-5" />
           </div>
