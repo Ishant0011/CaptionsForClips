@@ -107,15 +107,7 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
     const target = frame.current;
     if (!video || !target) return;
     const observer = new IntersectionObserver(([entry]) => {
-      const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
       if (!entry.isIntersecting) video.pause();
-      if (hero && entry.intersectionRatio >= 0.55 && !attempted.current) {
-        attempted.current = true;
-        if (!saveData && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          video.muted = true;
-          void video.play().catch(() => undefined);
-        }
-      }
     }, { threshold: [0, 0.55] });
     observer.observe(target);
     const pauseHidden = () => { if (document.hidden) video.pause(); };

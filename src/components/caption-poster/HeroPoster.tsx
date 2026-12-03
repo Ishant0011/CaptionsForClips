@@ -94,14 +94,14 @@ export function HeroPoster() {
       const target = heroRef.current;
       if (!target) return;
       const { x, y } = pointer.current;
-      // Distinct 3-layer depth ratios: 24px light, 12px midground arc, 5px rear frame
-      target.style.setProperty("--spot-x", `${(x * 24).toFixed(1)}px`);
-      target.style.setProperty("--spot-y", `${(y * 18).toFixed(1)}px`);
+      // Subtle desktop depth: 20px light, 12px rear letters, 2.6deg perspective turn
+      target.style.setProperty("--spot-x", `${(x * 20).toFixed(1)}px`);
+      target.style.setProperty("--spot-y", `${(y * 16).toFixed(1)}px`);
       target.style.setProperty("--arc-x", `${(x * -12).toFixed(1)}px`);
       target.style.setProperty("--arc-y", `${(y * -8).toFixed(1)}px`);
-      target.style.setProperty("--arc-ry", `${(x * 3.2).toFixed(2)}deg`);
-      target.style.setProperty("--glass-x", `${(x * 5).toFixed(1)}px`);
-      target.style.setProperty("--glass-y", `${(y * 4).toFixed(1)}px`);
+      target.style.setProperty("--arc-ry", `${(x * 2.6).toFixed(2)}deg`);
+      target.style.setProperty("--glass-x", `${(x * 4).toFixed(1)}px`);
+      target.style.setProperty("--glass-y", `${(y * 3).toFixed(1)}px`);
     });
   };
 
@@ -118,7 +118,14 @@ export function HeroPoster() {
         rel="preload"
         as="font"
         type="font/ttf"
-        href="/fonts/BarlowCondensed-Bold.ttf"
+        href="/fonts/Anton-Regular.ttf"
+        crossOrigin="anonymous"
+      />
+      <link
+        rel="preload"
+        as="font"
+        type="font/ttf"
+        href="/fonts/Inter-Bold.ttf"
         crossOrigin="anonymous"
       />
       {/* Background layer 1: Restrained dusty-lavender central halo */}
