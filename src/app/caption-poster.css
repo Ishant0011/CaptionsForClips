@@ -579,12 +579,22 @@
   .cp::after{background:var(--lavender)}
 }
 
-/* Header integrated directly into dark canvas (transparent so #604A6E upper halo shines through) */
+/* Header integrated directly into dark canvas at top; dark readable surface once scrolling begins */
 .cp-header{
   position:fixed;top:0;left:0;right:0;z-index:40;
   background:transparent;
   backdrop-filter:none;
-  border-bottom:none;
+  border-bottom:1px solid transparent;
+}
+@supports (animation-timeline: scroll()){
+  @keyframes cp-header-scrim{
+    0%,3%{background:transparent;border-bottom-color:transparent;backdrop-filter:none}
+    9%,100%{background:rgba(16,13,21,.94);border-bottom-color:#34313D;backdrop-filter:blur(12px)}
+  }
+  .cp-header{
+    animation:cp-header-scrim linear both;
+    animation-timeline:scroll(root);
+  }
 }
 .cp-header > .cp-shell{
   width:calc(1672 * var(--hero-u));

@@ -1094,25 +1094,20 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
     <div
       data-testid="projects-workspace"
       data-view-mode={viewMode}
-      className="lg:grid lg:grid-cols-[216px_minmax(0,1fr)] lg:items-start lg:gap-5"
+      className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-7"
     >
-      {/* Slim desktop library sidebar */}
+      {/* Persistent desktop library rail — single source of truth via statusCounts */}
       <aside
         aria-label="Library navigation"
-        className="hidden lg:sticky lg:top-20 lg:flex lg:flex-col lg:gap-1.5 lg:rounded-2xl lg:border lg:border-[#383043] lg:bg-[#1B1722] lg:p-3"
+        className="hidden lg:sticky lg:top-20 lg:flex lg:flex-col lg:gap-1 lg:rounded-2xl lg:border lg:border-[#383043] lg:bg-[#1B1722] lg:p-3"
       >
-        <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9F94A6]">
+        <p className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9F94A6]">
           Library
         </p>
         {(
           [
-            { id: "all", label: "All projects", count: projects.length },
-            { id: "starred", label: "Starred", count: starredIds.length },
-            {
-              id: "ready",
-              label: "Ready",
-              count: projects.filter((p) => p.status === "ready").length,
-            },
+            { id: "all", label: "All projects", count: statusCounts.all },
+            { id: "starred", label: "Starred", count: statusCounts.starred },
           ] as const
         ).map((item) => {
           const active = statusFilter === item.id;
@@ -1134,22 +1129,6 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
             </button>
           );
         })}
-
-        <div className="my-2 border-t border-[#383043]" />
-        <Link
-          href="/upload"
-          className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-[#B69ED8] px-3 py-1.5 text-xs font-semibold text-[#171321] transition hover:bg-[#C5B1E3]"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          <span>Add captions</span>
-        </Link>
-        <Link
-          href="/studio"
-          className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-[#383043] bg-[#241E2C] px-3 py-1.5 text-xs font-semibold text-[#FEF8E6] transition hover:border-[#B69ED8]/60"
-        >
-          <Play className="h-3 w-3 fill-current text-[#B69ED8]" />
-          <span>Try a sample</span>
-        </Link>
       </aside>
 
       <div className="min-w-0">

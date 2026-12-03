@@ -500,9 +500,9 @@ export function EditorGuideTour({
               type="button"
               data-testid="welcome-learn-btn"
               onClick={() => startOrReplayTour(0)}
-              className="inline-flex min-h-[32px] items-center justify-center rounded-lg bg-[#FEF8E6] px-3 py-1 text-xs font-semibold text-[#100E13] transition hover:bg-white"
+              className="inline-flex min-h-[32px] items-center justify-center rounded-lg bg-[#B69ED8] px-3 py-1 text-xs font-semibold text-[#171321] transition hover:bg-[#C5B1E3]"
             >
-              Learn the editor
+              Start guide
             </button>
             <button
               type="button"
@@ -510,7 +510,7 @@ export function EditorGuideTour({
               onClick={() => closeTour("dismissed")}
               className="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-[#383043] bg-[#1B1722] px-3 py-1 text-xs font-semibold text-[#FEF8E6] transition hover:border-[#B69ED8]"
             >
-              Skip for now
+              Skip
             </button>
           </div>
         </aside>

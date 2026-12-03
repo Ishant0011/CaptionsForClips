@@ -244,8 +244,8 @@ export function ProjectCaptionEditor({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [previewExpanded, setPreviewExpanded] = useState(false);
   const [appearanceCollapsed, setAppearanceCollapsed] = useState(false);
-  const [advancedToolsOpen, setAdvancedToolsOpen] = useState(false);
-  const [findCaptionsOpen, setFindCaptionsOpen] = useState(false);
+  const [advancedToolsOpen, setAdvancedToolsOpen] = useState(true);
+  const [findCaptionsOpen, setFindCaptionsOpen] = useState(true);
   const [pacingOpen, setPacingOpen] = useState(false);
   const [pacingMode, setPacingMode] = useState<CaptionPacingMode>("three-word");
   const [heatmapOpen, setHeatmapOpen] = useState(false);
@@ -256,8 +256,8 @@ export function ProjectCaptionEditor({
   const [coverPngError, setCoverPngError] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
   const guideTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const [desktopTask, setDesktopTask] = useState<"captions" | "style" | "timing">("captions");
-  const [desktopTimelineDockOpen, setDesktopTimelineDockOpen] = useState(false);
+  const [desktopTask, setDesktopTask] = useState<"captions" | "style" | "timing">("style");
+  const [desktopTimelineDockOpen, setDesktopTimelineDockOpen] = useState(true);
 
   const selectDesktopTask = useCallback((next: "captions" | "style" | "timing") => {
     setDesktopTask(next);
@@ -2548,10 +2548,10 @@ export function ProjectCaptionEditor({
           }
         >
           {viewMode === "editor" && <nav className="studio-tool-rail" aria-label="Editor tools">
+            <button type="button" aria-pressed={desktopTask === "style"} onClick={() => selectDesktopTask("style")}>Style</button>
             <button type="button" onClick={() => document.querySelector<HTMLInputElement>('[aria-label="Search transcript"]')?.focus()}>Captions</button>
-            <button type="button" onClick={() => selectDesktopTask("style")}>Styles</button>
-            <button type="button" onClick={openTimelineView}>Timing</button>
-            {!isSampleMode && <button type="button" onClick={() => setAiModalOpen(true)}>AI Assist</button>}
+            <button type="button" aria-pressed={desktopTask === "timing"} onClick={() => selectDesktopTask("timing")}>Timing</button>
+            {!isSampleMode && <button type="button" onClick={() => setAiModalOpen(true)}>AI</button>}
           </nav>}
           {/* =================================================================
               AREA 1 (LEFT ~65%): LARGE LIVE CANVAS + PLAYBACK TRANSPORT
@@ -3195,7 +3195,7 @@ export function ProjectCaptionEditor({
                       onClick={() => selectDesktopTask(tab.id)}
                       className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                         isActive
-                          ? "bg-accent text-page shadow-[0_1px_8px_rgba(255,121,95,0.22)]"
+                          ? "bg-accent text-[#171321] shadow-[0_1px_8px_rgba(182,158,216,0.24)]"
                           : "text-ink-secondary hover:bg-page/60 hover:text-ink"
                       }`}
                     >
@@ -3238,7 +3238,7 @@ export function ProjectCaptionEditor({
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       data-testid="find-captions-toggle"
@@ -3575,26 +3575,33 @@ export function ProjectCaptionEditor({
                   />
                 )}
 
-                {/* Power Words & Emoji + Bilingual Line for Selected Cue (Phase 2B #5 & #7) */}
-                {selectedCue && (
-                  <StudioPowerWordsBar
-                    cue={selectedCue}
-                    onUpdateWordEffect={handleUpdateWordEffect}
-                  />
-                )}
-                {selectedCue && style.bilingualEnabled && (
-                  <StudioBilingualCueInput
-                    cue={selectedCue}
-                    onChangeTranslation={handleChangeTranslation}
-                  />
-                )}
-
-                {/* Guest Sample Prepared AI Examples (Phase 3 #9 — local only) */}
-                {isSampleMode && (
-                  <StudioGuestAiExamples
-                    cues={cues}
-                    onApplyDemo={handleApplyGuestAiDemo}
-                  />
+                {/* Contextual Power Words & Guest AI Demo — collapsed by default so editable cues sit immediately at top */}
+                {(selectedCue || isSampleMode) && (
+                  <details className="mb-2 rounded-xl border border-ink/10 bg-page/60 px-2.5 py-1.5 text-[11px] text-ink-secondary">
+                    <summary className="cursor-pointer select-none font-semibold text-ink-secondary hover:text-ink">
+                      {isSampleMode ? "Word effects & AI examples" : "Word effects & bilingual line"}
+                    </summary>
+                    <div className="mt-2 space-y-2">
+                      {selectedCue && (
+                        <StudioPowerWordsBar
+                          cue={selectedCue}
+                          onUpdateWordEffect={handleUpdateWordEffect}
+                        />
+                      )}
+                      {selectedCue && style.bilingualEnabled && (
+                        <StudioBilingualCueInput
+                          cue={selectedCue}
+                          onChangeTranslation={handleChangeTranslation}
+                        />
+                      )}
+                      {isSampleMode && (
+                        <StudioGuestAiExamples
+                          cues={cues}
+                          onApplyDemo={handleApplyGuestAiDemo}
+                        />
+                      )}
+                    </div>
+                  </details>
                 )}
 
                 {/* Search Input (collapsed behind Find captions in simple mode until opened) */}
@@ -3712,7 +3719,7 @@ export function ProjectCaptionEditor({
                     data-testid="find-replace-drawer"
                     className="mt-2 space-y-2 rounded-xl border border-ink/12 bg-page p-2.5"
                   >
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <input
                         type="text"
                         data-testid="replace-input"
@@ -3962,7 +3969,7 @@ export function ProjectCaptionEditor({
                             )}
 
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
                                 <span className="font-mono text-[11px] font-medium tabular-nums text-ink-muted">
                                   {formatMsClock(cue.start_ms)}
                                 </span>
@@ -4025,7 +4032,7 @@ export function ProjectCaptionEditor({
                           className="relative overflow-hidden rounded-xl border border-accent bg-elevated p-3"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-1.5">
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => seekToMs(cue.start_ms, true)}
@@ -4616,7 +4623,7 @@ export function ProjectCaptionEditor({
                 canPlaySelectedCue={Boolean(selectedCue)}
               />
 
-              {selectedCue && (
+              {selectedCue && viewMode === "timeline" && (
                 <div
                   data-testid="timeline-selected-cue-inspector"
                   className="rounded-2xl border border-ink/10 bg-panel p-3 sm:px-4 sm:py-3"
