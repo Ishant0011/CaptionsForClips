@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import {
   GeminiServiceError,
   isGeminiConfigured,
+  runGeminiHookOrMoments,
   runGeminiPolishCaptions,
   runGeminiSocialKit,
   runGeminiTranslateCaptions,
@@ -185,9 +186,18 @@ export async function POST(request: NextRequest) {
   }
 
   const action = body.action as GeminiAssistAction;
-  if (action !== "polish" && action !== "translate" && action !== "social") {
+  if (
+    action !== "polish" &&
+    action !== "translate" &&
+    action !== "social" &&
+    action !== "hook-check" &&
+    action !== "best-moment"
+  ) {
     return noStoreJson(
-      { error: "Invalid AI action. Expected polish, translate, or social." },
+      {
+        error:
+          "Invalid AI action. Expected polish, translate, social, hook-check, or best-moment.",
+      },
       { status: 400 }
     );
   }
@@ -230,6 +240,19 @@ export async function POST(request: NextRequest) {
         cues: cueCheck.cues,
         targetLanguage,
         projectTitle,
+      });
+      return noStoreJson(result, { status: 200 });
+    }
+
+    if (action === "hook-check" || action === "best-moment") {
+      const result = await runGeminiHookOrMoments({
+        action,
+        cues: cueCheck.cues,
+        projectTitle,
+        clipDurationMs:
+          typeof ownedProject.duration_ms === "number"
+            ? ownedProject.duration_ms
+            : undefined,
       });
       return noStoreJson(result, { status: 200 });
     }

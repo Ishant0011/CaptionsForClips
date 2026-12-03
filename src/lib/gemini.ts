@@ -157,7 +157,28 @@ function formatSecondsMmSs(totalSec: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-export type GeminiAssistAction = "polish" | "translate" | "social";
+export type GeminiAssistAction =
+  | "polish"
+  | "translate"
+  | "social"
+  | "hook-check"
+  | "best-moment";
+
+export interface GeminiTimestampSuggestion {
+  id: string;
+  start_ms: number;
+  end_ms: number;
+  title: string;
+  reason: string;
+  suggestedText?: string;
+}
+
+export interface GeminiMomentsResult {
+  action: "hook-check" | "best-moment";
+  model: string;
+  summary: string;
+  suggestions: GeminiTimestampSuggestion[];
+}
 
 export interface GeminiCueInput {
   id: string;
@@ -564,5 +585,130 @@ export async function runGeminiSocialKit(input: {
     description,
     hashtags,
     chapters,
+  };
+}
+
+export async function runGeminiHookOrMoments(input: {
+  action: "hook-check" | "best-moment";
+  cues: GeminiCueInput[];
+  projectTitle?: string;
+  clipDurationMs?: number;
+}): Promise<GeminiMomentsResult> {
+  const client = getGeminiClient();
+  const maxMs = Math.max(
+    input.clipDurationMs ?? 0,
+    input.cues[input.cues.length - 1]?.end_ms ?? 3000
+  );
+
+  const schema = {
+    type: "object",
+    properties: {
+      summary: { type: "string" },
+      suggestions: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            start_ms: { type: "number" },
+            end_ms: { type: "number" },
+            title: { type: "string" },
+            reason: { type: "string" },
+            suggestedText: { type: "string" },
+          },
+          required: ["start_ms", "end_ms", "title", "reason"],
+        },
+      },
+    },
+    required: ["summary", "suggestions"],
+  };
+
+  const isHook = input.action === "hook-check";
+  const system_instruction = isHook
+    ? [
+        "You are an editorial video assistant for ClipCaptions.",
+        "Review the first 3 seconds (0ms to 3000ms) of the transcript and give 2 to 3 concrete, actionable opening suggestions.",
+        "Focus on clear claims, fast setup, and concise wording. Never claim to predict virality or engagement metrics.",
+        "Return start_ms and end_ms clamped within the clip duration, a short title, a 1-sentence reason, and an optional tighter suggestedText for the opening cue.",
+      ].join("\n")
+    : [
+        "You are an editorial video assistant for ClipCaptions.",
+        "Find 2 to 3 strong standalone 20–45 second segments (or proportional highlights for shorter clips) based on clear claims, strong opening lines, or fast setup.",
+        "Never claim to predict virality or views. Return start_ms and end_ms clamped within the clip duration, a short title, and a 1-sentence reason.",
+      ].join("\n");
+
+  const { outputText, modelUsed } = await createInteractionWithFallback(client, {
+    system_instruction,
+    input: [
+      input.projectTitle ? `Project title: ${input.projectTitle}` : null,
+      `Clip duration: ${(maxMs / 1000).toFixed(1)}s`,
+      "Timestamped transcript:",
+      buildCueTranscriptLines(input.cues),
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
+    response_format: {
+      type: "text",
+      mime_type: "application/json",
+      schema,
+    },
+  });
+
+  const parsed = extractJsonObject(outputText) as {
+    summary?: unknown;
+    suggestions?: unknown;
+  };
+  const rawList = Array.isArray(parsed.suggestions) ? parsed.suggestions : [];
+  const suggestions: GeminiTimestampSuggestion[] = rawList
+    .slice(0, 4)
+    .map((item, idx) => {
+      const s = item as Record<string, unknown>;
+      const start = Math.max(
+        0,
+        Math.min(
+          maxMs,
+          typeof s.start_ms === "number" && Number.isFinite(s.start_ms)
+            ? Math.round(s.start_ms)
+            : 0
+        )
+      );
+      const end = Math.max(
+        start + 500,
+        Math.min(
+          maxMs,
+          typeof s.end_ms === "number" && Number.isFinite(s.end_ms)
+            ? Math.round(s.end_ms)
+            : Math.min(maxMs, start + (isHook ? 3000 : 25000))
+        )
+      );
+      return {
+        id: `${input.action}-${idx + 1}`,
+        start_ms: start,
+        end_ms: end,
+        title:
+          typeof s.title === "string" && s.title.trim()
+            ? s.title.trim().slice(0, 80)
+            : isHook
+              ? `Opening note #${idx + 1}`
+              : `Segment #${idx + 1}`,
+        reason:
+          typeof s.reason === "string" && s.reason.trim()
+            ? s.reason.trim().slice(0, 220)
+            : "Strong editorial pacing and clear setup.",
+        ...(typeof s.suggestedText === "string" && s.suggestedText.trim()
+          ? { suggestedText: s.suggestedText.trim().slice(0, 180) }
+          : {}),
+      };
+    });
+
+  return {
+    action: input.action,
+    model: modelUsed,
+    summary:
+      typeof parsed.summary === "string" && parsed.summary.trim()
+        ? parsed.summary.trim()
+        : isHook
+          ? "Reviewed your opening 3 seconds for clarity and setup."
+          : "Identified timestamped highlight segments in your transcript.",
+    suggestions,
   };
 }

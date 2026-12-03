@@ -78,6 +78,10 @@ import {
   type PreviewGuidePlatform,
 } from "@/components/StudioPreviewGuides";
 import {
+  StudioBrandDictionary,
+  StudioHookMomentsPanel,
+} from "@/components/StudioBrandDictionary";
+import {
   StudioCommandPalette,
   type CommandPaletteAction,
 } from "@/components/StudioCommandPalette";
@@ -245,6 +249,8 @@ export function ProjectCaptionEditor({
   const [pacingOpen, setPacingOpen] = useState(false);
   const [pacingMode, setPacingMode] = useState<CaptionPacingMode>("three-word");
   const [heatmapOpen, setHeatmapOpen] = useState(false);
+  const [hookMomentsOpen, setHookMomentsOpen] = useState(false);
+  const [dictionaryOpen, setDictionaryOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [presetLinkNotice, setPresetLinkNotice] = useState<string | null>(null);
   const [coverPngError, setCoverPngError] = useState<string | null>(null);
@@ -2551,16 +2557,54 @@ export function ProjectCaptionEditor({
                   <div
                     data-testid="editor-audio-stage"
                     onClick={() => void togglePlay()}
-                    className="relative flex h-full w-full cursor-pointer flex-col items-center justify-center bg-gradient-to-b from-elevated via-panel to-page p-4 text-center"
+                    className={`relative flex h-full w-full cursor-pointer flex-col items-center justify-center p-4 text-center transition-colors ${
+                      style.audioBackdrop === "gradient"
+                        ? "bg-gradient-to-b from-[#1A293D] via-[#121926] to-[#0B0D11]"
+                        : "bg-gradient-to-b from-elevated via-panel to-page"
+                    }`}
                   >
                     <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-ink/15 bg-panel text-accent">
                       <AudioLines className="h-6 w-6" />
                     </span>
                     <p className="mt-2.5 max-w-full truncate text-xs font-semibold text-ink">
-                      {projectTitle}
+                      {style.audioCardTitle || projectTitle}
                     </p>
-                    <p className="mt-0.5 text-[10px] text-ink-muted">
-                      Audio preview
+                    <div
+                      aria-hidden="true"
+                      className="mt-3 flex h-8 items-center justify-center gap-1"
+                    >
+                      {[28, 56, 84, 62, 95, 48, 76, 40, 88, 52, 68, 34].map(
+                        (h, idx) => (
+                          <span
+                            key={idx}
+                            style={{
+                              height: `${
+                                isPlaying
+                                  ? Math.max(
+                                      18,
+                                      Math.round(
+                                        h *
+                                          (0.55 +
+                                            0.45 *
+                                              Math.abs(
+                                                Math.sin(
+                                                  currentTimeMs / 180 + idx * 0.7
+                                                )
+                                              ))
+                                      )
+                                    )
+                                  : Math.round(h * 0.45)
+                              }%`,
+                            }}
+                            className={`w-1 rounded-full bg-accent/80 transition-[height] duration-150 ${
+                              style.audioWaveformStyle === "line" ? "w-0.5" : "w-1"
+                            }`}
+                          />
+                        )
+                      )}
+                    </div>
+                    <p className="mt-1.5 text-[10px] text-ink-muted">
+                      Audio-reactive preview
                     </p>
                     <audio
                       ref={(el) => {
@@ -3198,6 +3242,39 @@ export function ProjectCaptionEditor({
                       <span>Heatmap</span>
                     </button>
 
+                    {!isSampleMode && projectId && (
+                      <>
+                        <button
+                          type="button"
+                          data-testid="toggle-hook-moments-btn"
+                          aria-pressed={hookMomentsOpen}
+                          onClick={() => setHookMomentsOpen((v) => !v)}
+                          title="Hook Check (0–3s) & Best Moment suggestions"
+                          className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${
+                            hookMomentsOpen
+                              ? "border-accent/55 bg-accent-soft text-accent-hover"
+                              : "border-ink/12 bg-page text-ink-secondary hover:border-ink/25 hover:text-ink"
+                          }`}
+                        >
+                          <span>Hook / Moments</span>
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="toggle-dictionary-btn"
+                          aria-pressed={dictionaryOpen}
+                          onClick={() => setDictionaryOpen((v) => !v)}
+                          title="Personal brand dictionary"
+                          className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${
+                            dictionaryOpen
+                              ? "border-accent/55 bg-accent-soft text-accent-hover"
+                              : "border-ink/12 bg-page text-ink-secondary hover:border-ink/25 hover:text-ink"
+                          }`}
+                        >
+                          <span>Dictionary</span>
+                        </button>
+                      </>
+                    )}
+
                     <button
                       type="button"
                       data-testid="follow-playback-toggle"
@@ -3355,6 +3432,87 @@ export function ProjectCaptionEditor({
                       Dismiss
                     </button>
                   </div>
+                )}
+
+                {/* Audio-only Stage Controls (Phase 4 #12) */}
+                {mediaKind === "audio" && (
+                  <div
+                    data-testid="audio-stage-controls"
+                    className="rounded-xl border border-ink/10 bg-page p-2.5 text-xs"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-ink">
+                        Audio-reactive stage
+                      </span>
+                      <div className="flex items-center gap-1.5 text-[10px]">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateStyle({
+                              audioBackdrop:
+                                style.audioBackdrop === "gradient"
+                                  ? "static"
+                                  : "gradient",
+                            })
+                          }
+                          className="rounded border border-ink/12 bg-inset px-2 py-0.5 font-semibold text-ink-secondary hover:text-ink"
+                        >
+                          Backdrop:{" "}
+                          {style.audioBackdrop === "gradient"
+                            ? "Gradient"
+                            : "Static"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateStyle({
+                              audioWaveformStyle:
+                                style.audioWaveformStyle === "line"
+                                  ? "bars"
+                                  : "line",
+                            })
+                          }
+                          className="rounded border border-ink/12 bg-inset px-2 py-0.5 font-semibold text-ink-secondary hover:text-ink"
+                        >
+                          Wave:{" "}
+                          {style.audioWaveformStyle === "line"
+                            ? "Line"
+                            : "Bars"}
+                        </button>
+                      </div>
+                    </div>
+                    <input
+                      type="text"
+                      value={style.audioCardTitle ?? ""}
+                      maxLength={80}
+                      onChange={(e) =>
+                        updateStyle({ audioCardTitle: e.target.value })
+                      }
+                      placeholder="Optional podcast / episode card title..."
+                      className="mt-2 w-full rounded-lg border border-ink/12 bg-inset px-2.5 py-1 text-[11px] text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                    />
+                  </div>
+                )}
+
+                {/* Signed-in Hook Check / Best Moment & Brand Dictionary (Phase 4 #14 & #15) */}
+                {!isSampleMode && projectId && hookMomentsOpen && (
+                  <StudioHookMomentsPanel
+                    projectId={projectId}
+                    projectTitle={projectTitle}
+                    cues={cues}
+                    onSeekToMs={seekToMs}
+                    onApplyHookText={(suggestedText) => {
+                      if (cues[0]) updateCueText(cues[0].id, suggestedText);
+                    }}
+                  />
+                )}
+                {!isSampleMode && projectId && dictionaryOpen && (
+                  <StudioBrandDictionary
+                    cues={cues}
+                    onAcceptMatch={(cueId, nextText) =>
+                      updateCueText(cueId, nextText)
+                    }
+                  />
                 )}
 
                 {/* Speaking-rate Pacing Heatmap (Phase 4 #13) */}
