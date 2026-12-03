@@ -88,14 +88,14 @@ export function StudioPlatformGuideOverlay({
     >
       {/* Top chrome band */}
       <div
-        className="absolute inset-x-0 top-0 border-b border-dashed border-[#9BB6D3]/45 bg-[#0D0F12]/25"
+        className="absolute inset-x-0 top-0 border-b border-dashed border-[#9BB6D3]/45 bg-[#100E13]/25"
         style={{ height: spec.topH }}
       />
 
       {/* Right-hand action controls outline (portrait / short-form UI) */}
       {!isLandscape && (
         <div
-          className="absolute right-[2.5%] flex flex-col items-center justify-end gap-2 rounded-lg border border-dashed border-[#9BB6D3]/45 bg-[#0D0F12]/20 p-1.5"
+          className="absolute right-[2.5%] flex flex-col items-center justify-end gap-2 rounded-lg border border-dashed border-[#9BB6D3]/45 bg-[#100E13]/20 p-1.5"
           style={{
             width: spec.railW,
             bottom: spec.railBottom,
@@ -110,14 +110,14 @@ export function StudioPlatformGuideOverlay({
 
       {/* Lower metadata / caption bar zone */}
       <div
-        className="absolute inset-x-0 bottom-0 border-t border-dashed border-[#9BB6D3]/45 bg-[#0D0F12]/30"
+        className="absolute inset-x-0 bottom-0 border-t border-dashed border-[#9BB6D3]/45 bg-[#100E13]/30"
         style={{ height: spec.bottomH }}
       />
 
       {/* Quiet approximate label */}
       <span
         data-testid="editor-preview-guide-label"
-        className="absolute left-2 top-2 rounded bg-[#0D0F12]/80 px-1.5 py-0.5 text-[9px] font-medium tracking-wide text-[#C4D5E8] backdrop-blur-sm"
+        className="absolute left-2 top-2 rounded bg-[#100E13]/80 px-1.5 py-0.5 text-[9px] font-medium tracking-wide text-[#C4D5E8] backdrop-blur-sm"
       >
         {spec.name} · Approximate
       </span>
@@ -157,8 +157,8 @@ export function StudioSnapGuides({ activeLabel }: StudioSnapGuidesProps) {
             <span
               className={`absolute right-2 -translate-y-1/2 rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${
                 isSnapped
-                  ? "bg-[#5C7C99] text-[#0D0F12]"
-                  : "bg-[#0D0F12]/75 text-[#9AA6B8]"
+                  ? "bg-[#5C7C99] text-[#100E13]"
+                  : "bg-[#100E13]/75 text-[#9AA6B8]"
               }`}
             >
               {target.label}
@@ -252,7 +252,7 @@ export function StudioCompareDivider({
       {splitPct > 12 && (
         <span
           data-testid="compare-label-original"
-          className="absolute left-2 top-2 rounded bg-[#0D0F12]/80 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#D6DDE7] backdrop-blur-sm"
+          className="absolute left-2 top-2 rounded bg-[#100E13]/80 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#D6DDE7] backdrop-blur-sm"
         >
           Original
         </span>
@@ -260,7 +260,7 @@ export function StudioCompareDivider({
       {splitPct < 88 && (
         <span
           data-testid="compare-label-captioned"
-          className="absolute right-2 top-2 rounded bg-[#0D0F12]/80 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#C4D8EE] backdrop-blur-sm"
+          className="absolute right-2 top-2 rounded bg-[#100E13]/80 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#C4D8EE] backdrop-blur-sm"
         >
           With captions
         </span>

@@ -46,6 +46,7 @@ export interface EditorGuideTourProps {
   onFocusExportControl: () => void;
   onOpenShortcuts?: () => void;
   onOpenAiAssist?: () => void;
+  renderInlineWelcome?: boolean;
 }
 
 function readStoredGuideState(): PersistedGuideState {
@@ -465,20 +466,20 @@ export function EditorGuideTour({
         {announcement}
       </div>
 
-      {/* 1. First-time compact non-blocking Welcome Card */}
+      {/* 1. First-time compact INLINE Welcome Card (never overlaps transcript rows) */}
       {guideState.status === "welcome" && !guideOpen && (
         <aside
           role="region"
           aria-label="Welcome to the ClipCaptions editor"
           data-testid="editor-welcome-card"
-          className="fixed bottom-3 right-3 z-40 w-[min(330px,calc(100vw-24px))] rounded-2xl border border-[#FF7658]/50 bg-[#171310]/98 p-4 shadow-[0_18px_48px_rgba(0,0,0,0.65)] backdrop-blur-md"
+          className="mb-2.5 rounded-xl border border-[#383043] bg-[#241E2C] p-3 text-[#FEF8E6]"
         >
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FF7658]/18 text-[#FF7658]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#2E253A] text-[#B69ED8]">
                 <BookOpen className="h-3.5 w-3.5" />
               </span>
-              <p className="text-xs font-bold text-[#FFF2E4]">
+              <p className="text-xs font-bold text-[#FEF8E6]">
                 Quick editor tour
               </p>
             </div>
@@ -486,21 +487,20 @@ export function EditorGuideTour({
               type="button"
               aria-label="Skip welcome card"
               onClick={() => closeTour("dismissed")}
-              className="rounded-lg p-1 text-[#C9B9AC] transition hover:bg-[#211A16] hover:text-[#FFF2E4]"
+              className="rounded-md p-1 text-[#9F94A6] transition hover:bg-[#2E253A] hover:text-[#FEF8E6]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-[#C9B9AC]">
-            Fix a caption, pick a style, and find your download in 5 short steps.
-            You can also start editing right away.
+          <p className="mt-1.5 text-[11px] leading-relaxed text-[#9F94A6]">
+            Fix a caption, pick a style, and find your download in 5 short steps — or start editing right away.
           </p>
-          <div className="mt-3.5 flex flex-wrap items-center gap-2">
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
             <button
               type="button"
               data-testid="welcome-learn-btn"
               onClick={() => startOrReplayTour(0)}
-              className="inline-flex min-h-[36px] flex-1 items-center justify-center rounded-xl bg-[#FF7658] px-3 py-1.5 text-xs font-semibold text-[#20110C] transition hover:bg-[#FF947A]"
+              className="inline-flex min-h-[32px] items-center justify-center rounded-lg bg-[#FEF8E6] px-3 py-1 text-xs font-semibold text-[#100E13] transition hover:bg-white"
             >
               Learn the editor
             </button>
@@ -508,7 +508,7 @@ export function EditorGuideTour({
               type="button"
               data-testid="welcome-skip-btn"
               onClick={() => closeTour("dismissed")}
-              className="inline-flex min-h-[36px] items-center justify-center rounded-xl border border-[#3A2B24] bg-[#211A16] px-3 py-1.5 text-xs font-semibold text-[#FFF2E4] transition hover:border-[#5E4940]"
+              className="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-[#383043] bg-[#1B1722] px-3 py-1 text-xs font-semibold text-[#FEF8E6] transition hover:border-[#B69ED8]"
             >
               Skip for now
             </button>
@@ -516,7 +516,7 @@ export function EditorGuideTour({
         </aside>
       )}
 
-      {/* 2. Active 5-Step Guided Tour Card (non-blocking so users can try controls live) */}
+      {/* 2. Active 5-Step Guided Tour Card — positioned opposite the active target so it never covers controls */}
       {guideState.status === "active" && !guideOpen && activeStep && (
         <aside
           ref={tourCardRef}
@@ -525,12 +525,14 @@ export function EditorGuideTour({
           aria-label={`Editor tour: Step ${guideState.step + 1} of 5 — ${activeStep.title}`}
           data-testid="editor-tour-card"
           data-tour-step={guideState.step + 1}
-          className="fixed bottom-3 right-3 z-40 w-[min(360px,calc(100vw-24px))] rounded-2xl border border-[#FF7658]/65 bg-[#171310]/98 p-4 shadow-[0_20px_54px_rgba(0,0,0,0.72)] backdrop-blur-md"
+          className={`mb-2.5 rounded-xl border border-[#B69ED8]/75 bg-[#1B1722] p-3.5 text-[#FEF8E6] shadow-[0_16px_42px_rgba(0,0,0,0.65)] lg:fixed lg:bottom-4 lg:z-40 lg:mb-0 lg:w-[348px] ${
+            guideState.step === 0 ? "lg:right-4" : "lg:left-4"
+          }`}
         >
           <div className="flex items-center justify-between gap-2">
             <span
               data-testid="tour-step-counter"
-              className="rounded-md bg-[#FF7658]/16 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#FF947A]"
+              className="rounded-md bg-[#2E253A] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#FEF8E6]"
             >
               Step {guideState.step + 1} of 5
             </span>
@@ -539,20 +541,20 @@ export function EditorGuideTour({
               data-testid="tour-close-btn"
               aria-label="Close tour"
               onClick={() => closeTour("dismissed")}
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[#C9B9AC] transition hover:bg-[#211A16] hover:text-[#FFF2E4]"
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[#9F94A6] transition hover:bg-[#241E2C] hover:text-[#FEF8E6]"
             >
               <span>Close</span>
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <h2 className="mt-2.5 text-sm font-bold text-[#FFF2E4]">
+          <h2 className="mt-2 text-sm font-bold text-[#FEF8E6]">
             {activeStep.title}
           </h2>
-          <p className="mt-1 text-xs leading-relaxed text-[#FFF2E4]/90">
+          <p className="mt-1 text-xs leading-relaxed text-[#FEF8E6]/90">
             {activeStep.body}
           </p>
-          <p className="mt-1.5 text-[11px] leading-relaxed text-[#C9B9AC]">
+          <p className="mt-1 text-[11px] leading-relaxed text-[#9F94A6]">
             {activeStep.detail}
           </p>
 
@@ -561,14 +563,14 @@ export function EditorGuideTour({
               type="button"
               data-testid="tour-step-action-btn"
               onClick={() => handleStepAction(guideState.step)}
-              className="mt-2.5 inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-[#FF7658]/40 bg-[#FF7658]/12 px-2.5 py-1 text-[11px] font-semibold text-[#FF947A] transition hover:bg-[#FF7658]/22"
+              className="mt-2 inline-flex min-h-[30px] items-center gap-1.5 rounded-lg border border-[#B69ED8]/45 bg-[#2E253A] px-2.5 py-1 text-[11px] font-semibold text-[#FEF8E6] transition hover:border-[#B69ED8]"
             >
-              <Search className="h-3 w-3" />
+              <Search className="h-3 w-3 text-[#B69ED8]" />
               <span>{activeStep.actionLabel}</span>
             </button>
           )}
 
-          <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-[#3A2B24] pt-3">
+          <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#383043] pt-2.5">
             <button
               type="button"
               data-testid="tour-back-btn"
@@ -579,7 +581,7 @@ export function EditorGuideTour({
                   step: Math.max(0, prev.step - 1),
                 }))
               }
-              className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-[#3A2B24] bg-[#211A16] px-3 py-1 text-xs font-semibold text-[#FFF2E4] transition hover:border-[#5E4940] disabled:opacity-40"
+              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[#383043] bg-[#241E2C] px-3 py-1 text-xs font-semibold text-[#FEF8E6] transition hover:border-[#B69ED8] disabled:opacity-40"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back</span>
@@ -595,7 +597,7 @@ export function EditorGuideTour({
                     step: Math.min(4, prev.step + 1),
                   }))
                 }
-                className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-[#FF7658] px-3.5 py-1 text-xs font-semibold text-[#20110C] transition hover:bg-[#FF947A]"
+                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-[#FEF8E6] px-3.5 py-1 text-xs font-semibold text-[#100E13] transition hover:bg-white"
               >
                 <span>Next</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -605,7 +607,7 @@ export function EditorGuideTour({
                 type="button"
                 data-testid="tour-done-btn"
                 onClick={() => closeTour("completed")}
-                className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-[#FF7658] px-4 py-1 text-xs font-semibold text-[#20110C] transition hover:bg-[#FF947A]"
+                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-[#FEF8E6] px-4 py-1 text-xs font-semibold text-[#100E13] transition hover:bg-white"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 <span>Done</span>
@@ -622,7 +624,7 @@ export function EditorGuideTour({
           aria-modal="true"
           aria-label="Editor guide"
           data-testid="editor-guide-panel"
-          className="fixed inset-0 z-50 flex items-center justify-end bg-black/55 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-end bg-black/60 backdrop-blur-xs"
           onClick={(event) => {
             if (event.target === event.currentTarget) {
               onGuideOpenChange(false);
@@ -630,11 +632,11 @@ export function EditorGuideTour({
             }
           }}
         >
-          <div className="flex h-full w-full max-w-md flex-col border-l border-[#3A2B24] bg-[#171310] text-[#FFF2E4] shadow-2xl">
-            <div className="flex items-center justify-between gap-3 border-b border-[#3A2B24] px-4 py-3.5">
+          <div className="flex h-full w-full max-w-md flex-col border-l border-[#383043] bg-[#1B1722] text-[#FEF8E6] shadow-2xl">
+            <div className="flex items-center justify-between gap-3 border-b border-[#383043] px-4 py-3.5">
               <div className="flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-[#FF7658]" />
-                <h2 className="text-sm font-bold text-[#FFF2E4]">
+                <BookOpen className="h-4 w-4 text-[#B69ED8]" />
+                <h2 className="text-sm font-bold text-[#FEF8E6]">
                   Editor guide
                 </h2>
               </div>
@@ -646,7 +648,7 @@ export function EditorGuideTour({
                   onGuideOpenChange(false);
                   restoreFocusToTrigger();
                 }}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#3A2B24] bg-[#211A16] text-[#C9B9AC] transition hover:border-[#5E4940] hover:text-[#FFF2E4]"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#383043] bg-[#241E2C] text-[#9F94A6] transition hover:border-[#B69ED8] hover:text-[#FEF8E6]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -654,11 +656,11 @@ export function EditorGuideTour({
 
             <div className="flex-1 space-y-3 overflow-y-auto p-4">
               {/* Quick tour launcher */}
-              <div className="rounded-2xl border border-[#FF7658]/40 bg-[#211A16] p-3.5">
-                <p className="text-xs font-bold text-[#FFF2E4]">
+              <div className="rounded-xl border border-[#383043] bg-[#241E2C] p-3.5">
+                <p className="text-xs font-bold text-[#FEF8E6]">
                   5-step interactive walkthrough
                 </p>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#C9B9AC]">
+                <p className="mt-1 text-[11px] leading-relaxed text-[#9F94A6]">
                   Step through previewing, editing captions, picking a style,
                   checking timing, and downloading your result.
                 </p>
@@ -668,7 +670,7 @@ export function EditorGuideTour({
                       type="button"
                       data-testid="guide-resume-tour-btn"
                       onClick={() => startOrReplayTour(guideState.step)}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-[#FF7658] px-3.5 py-1.5 text-xs font-semibold text-[#20110C] transition hover:bg-[#FF947A]"
+                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#FEF8E6] px-3.5 py-1.5 text-xs font-semibold text-[#100E13] transition hover:bg-white"
                     >
                       <span>Resume tour (Step {guideState.step + 1} of 5)</span>
                     </button>
@@ -677,10 +679,10 @@ export function EditorGuideTour({
                     type="button"
                     data-testid="guide-replay-tour-btn"
                     onClick={() => startOrReplayTour(0)}
-                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                    className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
                       isResumable
-                        ? "border border-[#3A2B24] bg-[#171310] text-[#FFF2E4] hover:border-[#5E4940]"
-                        : "bg-[#FF7658] text-[#20110C] hover:bg-[#FF947A]"
+                        ? "border border-[#383043] bg-[#1B1722] text-[#FEF8E6] hover:border-[#B69ED8]"
+                        : "bg-[#FEF8E6] text-[#100E13] hover:bg-white"
                     }`}
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
@@ -696,7 +698,7 @@ export function EditorGuideTour({
 
               {/* Topic List */}
               <div className="space-y-2">
-                <p className="px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9B9AC]">
+                <p className="px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9F94A6]">
                   Editor topics
                 </p>
                 {topics.map((topic) => {
@@ -704,30 +706,30 @@ export function EditorGuideTour({
                   return (
                     <div
                       key={topic.id}
-                      className="rounded-xl border border-[#3A2B24] bg-[#14100D] p-3"
+                      className="rounded-xl border border-[#383043] bg-[#15121B] p-3"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <Icon className="h-3.5 w-3.5 shrink-0 text-[#FF7658]" />
-                          <h3 className="text-xs font-semibold text-[#FFF2E4]">
+                          <Icon className="h-3.5 w-3.5 shrink-0 text-[#B69ED8]" />
+                          <h3 className="text-xs font-semibold text-[#FEF8E6]">
                             {topic.title}
                           </h3>
                         </div>
                         <button
                           type="button"
                           onClick={topic.onAction}
-                          className="shrink-0 rounded-lg border border-[#3A2B24] bg-[#211A16] px-2 py-1 text-[11px] font-medium text-[#FF947A] transition hover:border-[#FF7658]/60 hover:text-[#FFF2E4]"
+                          className="shrink-0 rounded-lg border border-[#383043] bg-[#241E2C] px-2 py-1 text-[11px] font-medium text-[#FEF8E6] transition hover:border-[#B69ED8] hover:bg-[#2E253A]"
                         >
                           {topic.actionLabel}
                         </button>
                       </div>
-                      <p className="mt-1.5 text-[11px] text-[#C9B9AC]">
-                        <span className="font-semibold text-[#FFF2E4]/85">
+                      <p className="mt-1.5 text-[11px] text-[#9F94A6]">
+                        <span className="font-semibold text-[#FEF8E6]/90">
                           When to use:{" "}
                         </span>
                         {topic.when}
                       </p>
-                      <p className="mt-1 text-[11px] leading-relaxed text-[#C9B9AC]">
+                      <p className="mt-1 text-[11px] leading-relaxed text-[#9F94A6]">
                         {topic.steps}
                       </p>
                     </div>

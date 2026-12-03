@@ -1722,7 +1722,7 @@ export function ProjectCaptionEditor({
       } else {
         const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
         grad.addColorStop(0, "#1A202B");
-        grad.addColorStop(1, "#0D0F12");
+        grad.addColorStop(1, "#100E13");
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
@@ -2067,7 +2067,7 @@ export function ProjectCaptionEditor({
       className="min-h-screen studio-workspace overflow-x-clip bg-page text-ink lg:flex lg:h-screen lg:flex-col lg:overflow-hidden"
     >
       {/* Compact Header */}
-      <header className="sticky top-0 z-30 shrink-0 border-b border-ink/10 bg-[#100C0B]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 shrink-0 border-b border-ink/10 bg-page/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-1.5 sm:flex-nowrap sm:gap-3 sm:px-4 lg:px-5">
           <Link
             href={isSampleMode ? "/" : "/projects"}
@@ -2194,7 +2194,7 @@ export function ProjectCaptionEditor({
                   type="button"
                   data-testid="sample-download-srt-btn"
                   onClick={() => handleDownloadSampleSrt(cues)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-xs font-semibold text-page transition hover:bg-accent-hover sm:gap-1.5 sm:px-3.5 sm:py-1.5"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#FEF8E6] px-2.5 py-1 text-xs font-semibold text-[#100E13] transition hover:bg-white sm:gap-1.5 sm:px-3.5 sm:py-1.5"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Download SRT</span>
@@ -2481,6 +2481,57 @@ export function ProjectCaptionEditor({
           </div>
         )}
 
+        {/* Inline First-Time Welcome Banner / Non-Overlapping 5-Step Guided Tour */}
+        <EditorGuideTour
+          isSampleMode={isSampleMode}
+          hasMedia={Boolean(previewUrl)}
+          hasCaptions={cues.length > 0}
+          hasExportMov={!isSampleMode}
+          hasAiAssist={!isSampleMode}
+          guideOpen={guideOpen}
+          onGuideOpenChange={setGuideOpen}
+          guideTriggerRef={guideTriggerRef}
+          onOpenCaptionsTab={() => {
+            setMobileTab("captions");
+            if (!advancedToolsOpen) selectDesktopTask("captions");
+          }}
+          onOpenStyleTab={() => {
+            setMobileTab("style");
+            selectDesktopTask("style");
+          }}
+          onOpenTimingTools={() => {
+            setAdvancedToolsOpen(true);
+            setDesktopTimelineDockOpen(true);
+            selectDesktopTask("timing");
+          }}
+          onOpenFindCaptions={() => {
+            setMobileTab("captions");
+            if (!advancedToolsOpen) selectDesktopTask("captions");
+            setFindCaptionsOpen(true);
+            window.setTimeout(() => searchInputRef.current?.focus(), 40);
+          }}
+          onFocusPlayControl={() => {
+            document
+              .querySelector<HTMLButtonElement>('[data-testid="player-play-btn"]')
+              ?.focus();
+          }}
+          onFocusExportControl={() => {
+            const sel = isSampleMode
+              ? '[data-testid="sample-download-srt-btn"]'
+              : '[data-testid="header-export-btn"]';
+            document.querySelector<HTMLElement>(sel)?.focus();
+          }}
+          onOpenShortcuts={() => setShortcutsOpen(true)}
+          onOpenAiAssist={
+            !isSampleMode
+              ? () => {
+                  setAdvancedToolsOpen(true);
+                  setAiModalOpen(true);
+                }
+              : undefined
+          }
+        />
+
         {/* 2-AREA CANVAS-FIRST DESKTOP LAYOUT (~65% Canvas Left | ~35% Single Task Panel Right) */}
         <div
           data-testid="editor-canvas-first-layout"
@@ -2510,7 +2561,7 @@ export function ProjectCaptionEditor({
             className="order-1 flex studio-preview min-w-0 flex-col lg:order-1 lg:min-h-0"
           >
             <div
-              className={`relative flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-ink/10 bg-[#15100E] px-2.5 transition-[padding] duration-200 ${
+              className={`relative flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-ink/10 bg-inset px-2.5 transition-[padding] duration-200 ${
                 viewMode === "timeline"
                   ? "py-2"
                   : "py-2 sm:px-4 lg:min-h-0 lg:py-2.5"
@@ -3120,7 +3171,7 @@ export function ProjectCaptionEditor({
                 role="tablist"
                 aria-label="Editor panels"
                 data-testid="desktop-task-tabs"
-                className="hidden shrink-0 grid-cols-2 gap-1 rounded-xl border border-ink/10 bg-[#1A1412] p-1 lg:grid"
+                className="hidden shrink-0 grid-cols-2 gap-1 rounded-xl border border-ink/10 bg-panel p-1 lg:grid"
               >
                 {(advancedToolsOpen
                   ? ([
@@ -3175,7 +3226,7 @@ export function ProjectCaptionEditor({
                   mobileTab === "captions" ? "flex" : "hidden"
                 } ${advancedToolsOpen || desktopTask === "captions" ? "lg:flex" : "lg:hidden"}`}
               >
-              <div className="flex flex-col rounded-2xl border border-ink/10 bg-[#1A1412] p-3 lg:h-full lg:min-h-0">
+              <div className="flex flex-col rounded-2xl border border-ink/10 bg-panel p-3 lg:h-full lg:min-h-0">
                 {/* Transcript Header: Title, Visible Follow Playback Toggle, and Timeline Action */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
                   <div className="flex min-w-0 items-center gap-2">
@@ -3405,7 +3456,7 @@ export function ProjectCaptionEditor({
                         data-testid="apply-pacing-btn"
                         disabled={!pacingPreview.changed}
                         onClick={handleApplyPacing}
-                        className="rounded-lg bg-[#E8EBEF] px-3 py-1 text-[11px] font-semibold text-[#0D0F12] transition hover:bg-white disabled:opacity-45"
+                        className="rounded-lg bg-[#FEF8E6] px-3 py-1 text-[11px] font-semibold text-[#100E13] transition hover:bg-white disabled:opacity-45"
                       >
                         Apply pacing
                       </button>
@@ -4330,7 +4381,7 @@ export function ProjectCaptionEditor({
                   desktopTask === "timing" ? "lg:flex" : "lg:hidden"
                 }`}
               >
-                <div className="flex flex-col gap-3 rounded-2xl border border-ink/10 bg-[#1A1412] p-3.5 lg:h-full">
+                <div className="flex flex-col gap-3 rounded-2xl border border-ink/10 bg-panel p-3.5 lg:h-full">
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <h2 className="text-sm font-semibold tracking-tight text-ink">
@@ -4708,7 +4759,7 @@ export function ProjectCaptionEditor({
         {viewMode === "editor" && advancedToolsOpen && (
           <div
             data-testid="desktop-timeline-dock-bar"
-            className="mt-2 hidden shrink-0 items-center justify-between gap-3 rounded-xl border border-ink/10 bg-[#1A1412] px-3 py-1.5 lg:flex"
+            className="mt-2 hidden shrink-0 items-center justify-between gap-3 rounded-xl border border-ink/10 bg-panel px-3 py-1.5 lg:flex"
           >
             <button
               type="button"
@@ -4767,56 +4818,6 @@ export function ProjectCaptionEditor({
         projectTitle={projectTitle}
         cues={cues}
         onApplyCaptionUpdates={applyAiCaptionUpdates}
-      />
-
-      <EditorGuideTour
-        isSampleMode={isSampleMode}
-        hasMedia={Boolean(previewUrl)}
-        hasCaptions={cues.length > 0}
-        hasExportMov={!isSampleMode}
-        hasAiAssist={!isSampleMode}
-        guideOpen={guideOpen}
-        onGuideOpenChange={setGuideOpen}
-        guideTriggerRef={guideTriggerRef}
-        onOpenCaptionsTab={() => {
-          setMobileTab("captions");
-          if (!advancedToolsOpen) selectDesktopTask("captions");
-        }}
-        onOpenStyleTab={() => {
-          setMobileTab("style");
-          selectDesktopTask("style");
-        }}
-        onOpenTimingTools={() => {
-          setAdvancedToolsOpen(true);
-          setDesktopTimelineDockOpen(true);
-          selectDesktopTask("timing");
-        }}
-        onOpenFindCaptions={() => {
-          setMobileTab("captions");
-          if (!advancedToolsOpen) selectDesktopTask("captions");
-          setFindCaptionsOpen(true);
-          window.setTimeout(() => searchInputRef.current?.focus(), 40);
-        }}
-        onFocusPlayControl={() => {
-          document
-            .querySelector<HTMLButtonElement>('[data-testid="player-play-btn"]')
-            ?.focus();
-        }}
-        onFocusExportControl={() => {
-          const sel = isSampleMode
-            ? '[data-testid="sample-download-srt-btn"]'
-            : '[data-testid="header-export-btn"]';
-          document.querySelector<HTMLElement>(sel)?.focus();
-        }}
-        onOpenShortcuts={() => setShortcutsOpen(true)}
-        onOpenAiAssist={
-          !isSampleMode
-            ? () => {
-                setAdvancedToolsOpen(true);
-                setAiModalOpen(true);
-              }
-            : undefined
-        }
       />
 
       {!isSampleMode && projectId && (

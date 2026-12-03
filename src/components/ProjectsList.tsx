@@ -355,7 +355,7 @@ function ProjectPoster({ src, compact = false, onError }: {
   }, [state]);
 
   return <>
-    {state !== "ready" && <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#15100E] text-[#A69589]">
+    {state !== "ready" && <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#15100E] text-[#9F94A6]">
       <Film aria-hidden="true" className={compact ? "h-4 w-4" : "h-7 w-7"} />
       <span className={compact ? "sr-only" : "text-xs"}>{state === "waiting" ? "Loading preview…" : "Preview unavailable"}</span>
     </div>}
@@ -1056,15 +1056,15 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
     return (
       <div
         data-testid="projects-empty-state"
-        className="rounded-[1.75rem] border border-[#352924] bg-[#1A1412] px-6 py-14 text-center sm:px-10"
+        className="rounded-[1.75rem] border border-[#383043] bg-[#1B1722] px-6 py-14 text-center sm:px-10"
       >
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#352924] bg-[#231B18]">
-          <Film className="h-5 w-5 text-[#FF795F]" />
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#383043] bg-[#241E2C]">
+          <Film className="h-5 w-5 text-[#B69ED8]" />
         </div>
-        <h2 className="mt-4 text-xl font-bold text-[#FFF3E3]">
+        <h2 className="mt-4 text-xl font-bold text-[#FEF8E6]">
           No projects yet
         </h2>
-        <p className="mx-auto mt-1.5 max-w-md text-sm text-[#D8C8BC]">
+        <p className="mx-auto mt-1.5 max-w-md text-sm text-[#C6BDC7]">
           Upload your first MP4, MOV, MP3, or WAV clip to generate word-timed
           captions and export a ready-to-post MP4.
         </p>
@@ -1072,7 +1072,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
           <Link
             href="/upload"
             data-testid="empty-new-project-btn"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF7658] px-5 py-2.5 text-sm font-semibold text-[#20110C] transition hover:bg-[#FF947A]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#B69ED8] px-5 py-2.5 text-sm font-semibold text-[#171321] transition hover:bg-[#C5B1E3]"
           >
             <Plus className="h-4 w-4" />
             <span>Add captions</span>
@@ -1080,9 +1080,9 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
           <Link
             href="/studio"
             data-testid="empty-sample-studio-link"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#5E4940] bg-[#211A16] px-4 py-2.5 text-sm font-semibold text-[#FFF2E4] transition hover:border-[#FF7658]/60 hover:bg-[#2B221D]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#5E496C] bg-[#241E2C] px-4 py-2.5 text-sm font-semibold text-[#FEF8E6] transition hover:border-[#B69ED8]/60 hover:bg-[#2B221D]"
           >
-            <Play className="h-4 w-4 fill-current text-[#FF7658]" />
+            <Play className="h-4 w-4 fill-current text-[#B69ED8]" />
             <span>Try a sample</span>
           </Link>
         </div>
@@ -1099,9 +1099,9 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
       {/* Slim desktop library sidebar */}
       <aside
         aria-label="Library navigation"
-        className="hidden lg:sticky lg:top-20 lg:flex lg:flex-col lg:gap-1.5 lg:rounded-2xl lg:border lg:border-[#3A2B24] lg:bg-[#171310] lg:p-3"
+        className="hidden lg:sticky lg:top-20 lg:flex lg:flex-col lg:gap-1.5 lg:rounded-2xl lg:border lg:border-[#383043] lg:bg-[#1B1722] lg:p-3"
       >
-        <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9B9AC]">
+        <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9F94A6]">
           Library
         </p>
         {(
@@ -1123,31 +1123,31 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
               onClick={() => setStatusFilter(item.id)}
               className={`flex min-h-[38px] items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition ${
                 active
-                  ? "border-l-2 border-[#FF7658] bg-[#211A16] text-[#FFF2E4]"
-                  : "border-l-2 border-transparent text-[#C9B9AC] hover:bg-[#211A16]/60 hover:text-[#FFF2E4]"
+                  ? "border-l-2 border-[#B69ED8] bg-[#241E2C] text-[#FEF8E6]"
+                  : "border-l-2 border-transparent text-[#9F94A6] hover:bg-[#241E2C]/60 hover:text-[#FEF8E6]"
               }`}
             >
               <span>{item.label}</span>
-              <span className="font-mono text-[11px] tabular-nums text-[#A69589]">
+              <span className="font-mono text-[11px] tabular-nums text-[#9F94A6]">
                 {item.count}
               </span>
             </button>
           );
         })}
 
-        <div className="my-2 border-t border-[#3A2B24]" />
+        <div className="my-2 border-t border-[#383043]" />
         <Link
           href="/upload"
-          className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-[#FF7658] px-3 py-1.5 text-xs font-semibold text-[#20110C] transition hover:bg-[#FF947A]"
+          className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-[#B69ED8] px-3 py-1.5 text-xs font-semibold text-[#171321] transition hover:bg-[#C5B1E3]"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Add captions</span>
         </Link>
         <Link
           href="/studio"
-          className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-[#3A2B24] bg-[#211A16] px-3 py-1.5 text-xs font-semibold text-[#FFF2E4] transition hover:border-[#FF7658]/60"
+          className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-[#383043] bg-[#241E2C] px-3 py-1.5 text-xs font-semibold text-[#FEF8E6] transition hover:border-[#B69ED8]/60"
         >
-          <Play className="h-3 w-3 fill-current text-[#FF7658]" />
+          <Play className="h-3 w-3 fill-current text-[#B69ED8]" />
           <span>Try a sample</span>
         </Link>
       </aside>
@@ -1163,7 +1163,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
         <div
           role="alert"
           data-testid="projects-error-banner"
-          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F87171]/35 bg-[#F87171]/10 px-4 py-3 text-xs text-[#FFF3E3]"
+          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F87171]/35 bg-[#F87171]/10 px-4 py-3 text-xs text-[#FEF8E6]"
         >
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0 text-[#F87171]" />
@@ -1174,7 +1174,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
             data-testid="projects-retry-fetch-btn"
             disabled={retryingFetch}
             onClick={() => void refreshProjects(true)}
-            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-[#FFF3E3] px-3 py-1 text-xs font-semibold text-[#210C07] transition hover:bg-white disabled:opacity-60"
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-[#B69ED8] px-3 py-1 text-xs font-semibold text-[#171321] transition hover:bg-[#C5B1E3] disabled:opacity-60"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${retryingFetch ? "animate-spin" : ""}`}
@@ -1188,14 +1188,14 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
         <div
           role="status"
           data-testid="projects-rename-notice"
-          className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-[#FF795F]/35 bg-[#FF795F]/10 px-4 py-2.5 text-xs text-[#FFF3E3]"
+          className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-[#B69ED8]/35 bg-[#B69ED8]/10 px-4 py-2.5 text-xs text-[#FEF8E6]"
         >
           <span>{renameNotice}</span>
           <button
             type="button"
             onClick={() => setRenameNotice(null)}
             aria-label="Dismiss notice"
-            className="text-[#D8C8BC] hover:text-[#FFF3E3]"
+            className="text-[#C6BDC7] hover:text-[#FEF8E6]"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -1205,10 +1205,10 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
       {/* 1. COMPACT HEADING + SINGLE ROW OF SHORT ACTION CARDS */}
       <div className="mb-3 flex items-center justify-between gap-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <h1 className="text-xl font-extrabold tracking-tight text-[#FFF2E4] sm:text-2xl">
+          <h1 className="text-xl font-extrabold tracking-tight text-[#FEF8E6] sm:text-2xl">
             Projects
           </h1>
-          <span className="rounded-full border border-[#3A2B24] bg-[#171310] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#C9B9AC]">
+          <span className="rounded-full border border-[#383043] bg-[#1B1722] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#9F94A6]">
             {projects.length}
           </span>
         </div>
@@ -1218,16 +1218,16 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
         <Link
           href="/upload"
           data-testid="new-project-header-btn"
-          className="group flex min-h-[68px] items-center gap-3 rounded-xl border border-[#FF7658]/50 bg-[#FF7658] px-3.5 py-2.5 text-[#20110C] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#FF947A]"
+          className="group flex min-h-[68px] items-center gap-3 rounded-xl border border-[#B69ED8]/50 bg-[#B69ED8] px-3.5 py-2.5 text-[#171321] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#C5B1E3]"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#20110C]/15">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#100E13]/15">
             <Plus className="h-4 w-4" />
           </span>
           <span className="min-w-0">
             <span className="block text-sm font-bold leading-tight">
               Add captions
             </span>
-            <span className="mt-0.5 block truncate text-[11px] text-[#20110C]/80">
+            <span className="mt-0.5 block truncate text-[11px] text-[#171321]/80">
               Upload a clip to generate timed captions
             </span>
           </span>
@@ -1238,33 +1238,33 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
             type="button"
             data-testid="projects-continue-btn"
             onClick={() => navigateToEditor(continueProject.id)}
-            className="group flex min-h-[68px] items-center justify-between gap-3 rounded-xl border border-[#3A2B24] bg-[#171310] px-3.5 py-2.5 text-left transition hover:-translate-y-0.5 hover:border-[#FF7658]/60 hover:bg-[#211A16]"
+            className="group flex min-h-[68px] items-center justify-between gap-3 rounded-xl border border-[#383043] bg-[#1B1722] px-3.5 py-2.5 text-left transition hover:-translate-y-0.5 hover:border-[#B69ED8]/60 hover:bg-[#241E2C]"
           >
             <span className="min-w-0">
-              <span className="block text-sm font-bold leading-tight text-[#FFF2E4]">
+              <span className="block text-sm font-bold leading-tight text-[#FEF8E6]">
                 Continue editing
               </span>
-              <span className="mt-0.5 block truncate text-[11px] text-[#C9B9AC]">
+              <span className="mt-0.5 block truncate text-[11px] text-[#9F94A6]">
                 {continueProject.title}
               </span>
             </span>
-            <ArrowRight className="h-4 w-4 shrink-0 text-[#FF7658] transition group-hover:translate-x-0.5" />
+            <ArrowRight className="h-4 w-4 shrink-0 text-[#B69ED8] transition group-hover:translate-x-0.5" />
           </button>
         )}
 
         <Link
           href="/studio"
           data-testid="projects-try-sample-btn"
-          className="group flex min-h-[68px] items-center gap-3 rounded-xl border border-[#3A2B24] bg-[#171310] px-3.5 py-2.5 text-left transition hover:-translate-y-0.5 hover:border-[#FF7658]/60 hover:bg-[#211A16]"
+          className="group flex min-h-[68px] items-center gap-3 rounded-xl border border-[#383043] bg-[#1B1722] px-3.5 py-2.5 text-left transition hover:-translate-y-0.5 hover:border-[#B69ED8]/60 hover:bg-[#241E2C]"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#3A2B24] bg-[#211A16] text-[#FF7658]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#383043] bg-[#241E2C] text-[#B69ED8]">
             <Play className="h-3.5 w-3.5 fill-current" />
           </span>
           <span className="min-w-0">
-            <span className="block text-sm font-bold leading-tight text-[#FFF2E4]">
+            <span className="block text-sm font-bold leading-tight text-[#FEF8E6]">
               Try a sample
             </span>
-            <span className="mt-0.5 block truncate text-[11px] text-[#C9B9AC]">
+            <span className="mt-0.5 block truncate text-[11px] text-[#9F94A6]">
               Open the local sample editor right away
             </span>
           </span>
@@ -1274,12 +1274,12 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
       {/* 2. COMPACT UNIFIED SEARCH, FILTERS, SORT, VIEW & STATUS TOOLBAR */}
       <div
         data-testid="projects-controls"
-        className="mb-4 space-y-2 rounded-2xl border border-[#352924] bg-[#1A1412] p-2.5 sm:p-3"
+        className="mb-4 space-y-2 rounded-2xl border border-[#383043] bg-[#1B1722] p-2.5 sm:p-3"
       >
         {/* Top toolbar row: Search + Filters popover + Sort + Grid/List + Inspector toggle */}
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
-          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#352924] bg-[#15100E] px-3 py-1.5 focus-within:border-[#FF795F]">
-            <Search className="h-4 w-4 shrink-0 text-[#A69589]" />
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#383043] bg-[#15100E] px-3 py-1.5 focus-within:border-[#B69ED8]">
+            <Search className="h-4 w-4 shrink-0 text-[#9F94A6]" />
             <input
               type="text"
               data-testid="projects-search-input"
@@ -1287,7 +1287,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search projects by title or filename..."
               aria-label="Search projects"
-              className="min-w-0 flex-1 bg-transparent text-sm text-[#FFF3E3] placeholder:text-[#A69589] focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent text-sm text-[#FEF8E6] placeholder:text-[#9F94A6] focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -1295,7 +1295,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                 data-testid="projects-search-clear"
                 onClick={() => setSearchQuery("")}
                 aria-label="Clear search"
-                className="rounded p-0.5 text-[#A69589] hover:text-[#FFF3E3]"
+                className="rounded p-0.5 text-[#9F94A6] hover:text-[#FEF8E6]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1312,14 +1312,14 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                 onClick={() => setFiltersMenuOpen((v) => !v)}
                 className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
                   activeSecondaryFilterCount > 0 || filtersMenuOpen
-                    ? "border-[#FF795F]/60 bg-[#FF795F]/10 text-[#FF795F]"
-                    : "border-[#352924] bg-[#15100E] text-[#FFF3E3] hover:border-[#FF795F]/65 hover:shadow-[0_0_18px_#ff795f22]"
+                    ? "border-[#B69ED8]/60 bg-[#B69ED8]/10 text-[#B69ED8]"
+                    : "border-[#383043] bg-[#15100E] text-[#FEF8E6] hover:border-[#B69ED8]/65 hover:shadow-[0_0_18px_#ff795f22]"
                 }`}
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
                 <span>Filters</span>
                 {activeSecondaryFilterCount > 0 && (
-                  <span className="rounded-full bg-[#FF795F] px-1.5 py-0.2 font-mono text-[10px] font-bold text-[#210C07]">
+                  <span className="rounded-full bg-[#B69ED8] px-1.5 py-0.2 font-mono text-[10px] font-bold text-[#171321]">
                     {activeSecondaryFilterCount}
                   </span>
                 )}
@@ -1328,11 +1328,11 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
               {filtersMenuOpen && (
                 <div
                   data-testid="projects-filters-popover"
-                  className="absolute left-0 top-full z-30 mt-1.5 w-60 rounded-2xl border border-[#352924] bg-[#231B18] p-3 shadow-2xl lg:left-auto lg:right-0"
+                  className="absolute left-0 top-full z-30 mt-1.5 w-60 rounded-2xl border border-[#383043] bg-[#241E2C] p-3 shadow-2xl lg:left-auto lg:right-0"
                 >
                   <div className="space-y-3">
                     <div>
-                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#A69589]">
+                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#9F94A6]">
                         Saved
                       </p>
                       <button
@@ -1346,8 +1346,8 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                         }
                         className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-xs font-medium transition ${
                           statusFilter === "starred"
-                            ? "border-[#FF795F]/60 bg-[#FF795F]/12 text-[#FF795F]"
-                            : "border-[#352924] bg-[#1A1412] text-[#FFF3E3] hover:border-[#FF795F]/65 hover:shadow-[0_0_18px_#ff795f22]"
+                            ? "border-[#B69ED8]/60 bg-[#B69ED8]/12 text-[#B69ED8]"
+                            : "border-[#383043] bg-[#1B1722] text-[#FEF8E6] hover:border-[#B69ED8]/65 hover:shadow-[0_0_18px_#ff795f22]"
                         }`}
                       >
                         <span className="inline-flex items-center gap-1.5">
@@ -1367,7 +1367,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                     <div>
                       <label
                         htmlFor="projects-media-filter"
-                        className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#A69589]"
+                        className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#9F94A6]"
                       >
                         Media type
                       </label>
@@ -1378,7 +1378,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                         onChange={(e) =>
                           setMediaFilter(e.target.value as ProjectsMediaFilter)
                         }
-                        className="min-h-[38px] w-full rounded-xl border border-[#352924] bg-[#1A1412] px-2.5 py-1.5 text-xs font-medium text-[#FFF3E3] focus:border-[#FF795F] focus:outline-none"
+                        className="min-h-[38px] w-full rounded-xl border border-[#383043] bg-[#1B1722] px-2.5 py-1.5 text-xs font-medium text-[#FEF8E6] focus:border-[#B69ED8] focus:outline-none"
                       >
                         <option value="all">All media</option>
                         <option value="video">Video only</option>
@@ -1391,8 +1391,8 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
             </div>
 
             {/* Sort order */}
-            <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#352924] bg-[#15100E] px-2.5">
-              <ArrowUpDown className="h-3.5 w-3.5 text-[#A69589]" />
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#383043] bg-[#15100E] px-2.5">
+              <ArrowUpDown className="h-3.5 w-3.5 text-[#9F94A6]" />
               <label className="sr-only" htmlFor="projects-sort-select">
                 Sort projects
               </label>
@@ -1403,7 +1403,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                 onChange={(e) =>
                   setSortOrder(e.target.value as ProjectsSortOrder)
                 }
-                className="min-h-[38px] bg-[#15100E] py-1.5 text-xs font-medium text-[#FFF3E3] focus:outline-none"
+                className="min-h-[38px] bg-[#15100E] py-1.5 text-xs font-medium text-[#FEF8E6] focus:outline-none"
               >
                 <option value="recent">Recently edited</option>
                 <option value="oldest">Oldest</option>
@@ -1416,7 +1416,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
             <div
               role="group"
               aria-label="Library view"
-              className="inline-flex rounded-xl border border-[#352924] bg-[#15100E] p-0.5"
+              className="inline-flex rounded-xl border border-[#383043] bg-[#15100E] p-0.5"
             >
               <button
                 type="button"
@@ -1426,8 +1426,8 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                 onClick={() => changeViewMode("grid")}
                 className={`inline-flex h-[36px] w-[36px] items-center justify-center rounded-lg transition ${
                   viewMode === "grid"
-                    ? "bg-[#FF795F] text-[#210C07]"
-                    : "text-[#A69589] hover:text-[#FFF3E3]"
+                    ? "bg-[#B69ED8] text-[#171321]"
+                    : "text-[#9F94A6] hover:text-[#FEF8E6]"
                 }`}
               >
                 <LayoutGrid className="h-4 w-4" />
@@ -1440,8 +1440,8 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                 onClick={() => changeViewMode("list")}
                 className={`inline-flex h-[36px] w-[36px] items-center justify-center rounded-lg transition ${
                   viewMode === "list"
-                    ? "bg-[#FF795F] text-[#210C07]"
-                    : "text-[#A69589] hover:text-[#FFF3E3]"
+                    ? "bg-[#B69ED8] text-[#171321]"
+                    : "text-[#9F94A6] hover:text-[#FEF8E6]"
                 }`}
               >
                 <List className="h-4 w-4" />
@@ -1454,9 +1454,9 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                 type="button"
                 data-testid="projects-detail-reopen"
                 onClick={() => setDetailPanelOpen(true)}
-                className="hidden min-h-[40px] items-center gap-1.5 rounded-xl border border-[#352924] bg-[#15100E] px-3 py-1.5 text-xs font-medium text-[#D8C8BC] transition hover:border-[#5E4940] hover:text-[#FFF3E3] lg:inline-flex"
+                className="hidden min-h-[40px] items-center gap-1.5 rounded-xl border border-[#383043] bg-[#15100E] px-3 py-1.5 text-xs font-medium text-[#C6BDC7] transition hover:border-[#5E496C] hover:text-[#FEF8E6] lg:inline-flex"
               >
-                <PanelRightOpen className="h-3.5 w-3.5 text-[#FF795F]" />
+                <PanelRightOpen className="h-3.5 w-3.5 text-[#B69ED8]" />
                 <span>Details</span>
               </button>
             )}
@@ -1464,7 +1464,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
         </div>
 
         {/* Bottom toolbar row: Status filters + In progress shortcut + Result count */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#352924] pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#383043] pt-2">
           <div
             role="group"
             aria-label="Filter projects by status"
@@ -1489,14 +1489,14 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                   onClick={() => setStatusFilter(chip.id)}
                   className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
                     active
-                      ? "bg-[#FF795F] text-[#210C07]"
-                      : "border border-[#352924] bg-[#231B18] text-[#D8C8BC] hover:border-[#5E4940] hover:text-[#FFF3E3]"
+                      ? "bg-[#B69ED8] text-[#171321]"
+                      : "border border-[#383043] bg-[#241E2C] text-[#C6BDC7] hover:border-[#5E496C] hover:text-[#FEF8E6]"
                   }`}
                 >
                   <span>{chip.label}</span>
                   <span
                     className={`font-mono text-[11px] ${
-                      active ? "text-[#210C07]/75" : "text-[#A69589]"
+                      active ? "text-[#171321]/75" : "text-[#9F94A6]"
                     }`}
                   >
                     {count}
@@ -1519,7 +1519,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
             )}
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-[#A69589]">
+          <div className="flex items-center gap-3 text-xs text-[#9F94A6]">
             <span data-testid="projects-result-count">
               {filteredProjects.length}{" "}
               {filteredProjects.length === 1 ? "project" : "projects"}
@@ -1529,7 +1529,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                 type="button"
                 data-testid="projects-clear-filters"
                 onClick={clearFilters}
-                className="font-semibold text-[#FF795F] hover:underline"
+                className="font-semibold text-[#B69ED8] hover:underline"
               >
                 Clear filters
               </button>
@@ -1542,26 +1542,26 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
       {filteredProjects.length === 0 ? (
         <div
           data-testid="projects-no-matches"
-          className="rounded-2xl border border-[#352924] bg-[#1A1412] px-6 py-12 text-center"
+          className="rounded-2xl border border-[#383043] bg-[#1B1722] px-6 py-12 text-center"
         >
           {statusFilter === "starred" && !searchQuery.trim() ? (
             <>
-              <Star className="mx-auto h-6 w-6 text-[#A69589]" />
-              <p className="mt-3 text-base font-bold text-[#FFF3E3]">
+              <Star className="mx-auto h-6 w-6 text-[#9F94A6]" />
+              <p className="mt-3 text-base font-bold text-[#FEF8E6]">
                 No starred projects yet
               </p>
-              <p className="mx-auto mt-1 max-w-md text-xs text-[#A69589]">
+              <p className="mx-auto mt-1 max-w-md text-xs text-[#9F94A6]">
                 Use the options menu on any project to star it. Stars and recent
                 shortcuts are saved locally in this browser for your account.
               </p>
             </>
           ) : (
             <>
-              <Search className="mx-auto h-6 w-6 text-[#A69589]" />
-              <p className="mt-3 text-base font-bold text-[#FFF3E3]">
+              <Search className="mx-auto h-6 w-6 text-[#9F94A6]" />
+              <p className="mt-3 text-base font-bold text-[#FEF8E6]">
                 No matching projects
               </p>
-              <p className="mt-1 text-xs text-[#A69589]">
+              <p className="mt-1 text-xs text-[#9F94A6]">
                 Try a different search term or clear your active filters.
               </p>
             </>
@@ -1569,7 +1569,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
           <button
             type="button"
             onClick={clearFilters}
-            className="mt-4 inline-flex min-h-[40px] items-center rounded-xl bg-[#FF7658] px-4 py-2 text-xs font-semibold text-[#20110C] transition hover:bg-[#FF947A]"
+            className="mt-4 inline-flex min-h-[40px] items-center rounded-xl bg-[#B69ED8] px-4 py-2 text-xs font-semibold text-[#171321] transition hover:bg-[#C5B1E3]"
           >
             Show all projects
           </button>
@@ -1631,20 +1631,20 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                     selectProject(project, e.currentTarget);
                   }
                 }}
-                className={`group relative flex cursor-pointer flex-col rounded-2xl border bg-[#1A1412] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF795F] ${
+                className={`group relative flex cursor-pointer flex-col rounded-2xl border bg-[#1B1722] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B69ED8] ${
                   isSelected
-                    ? "border-[#FF795F]/80 ring-1 ring-[#FF795F]/35 shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
+                    ? "border-[#B69ED8]/80 ring-1 ring-[#B69ED8]/35 shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
                     : isNewlyReady
-                      ? "border-[#FF795F]/55 shadow-[0_0_0_1px_rgba(255,121,95,0.24)]"
-                      : "border-[#352924] hover:border-[#FF795F]/65 hover:shadow-[0_0_18px_#ff795f22]"
+                      ? "border-[#B69ED8]/55 shadow-[0_0_0_1px_rgba(255,121,95,0.24)]"
+                      : "border-[#383043] hover:border-[#B69ED8]/65 hover:shadow-[0_0_18px_#ff795f22]"
                 }`}
               >
                 {/* Reserved 16:9 Media Thumbnail Frame */}
-                <div className="relative aspect-[2.35/1] w-full overflow-hidden rounded-t-2xl sm:aspect-video bg-[#100C0B]">
+                <div className="relative aspect-[2.35/1] w-full overflow-hidden rounded-t-2xl sm:aspect-video bg-[#100E13]">
                   {audio ? (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#1A1412] to-[#100C0B]">
-                      <AudioLines className="h-8 w-8 text-[#FF795F]" />
-                      <span className="text-xs font-medium text-[#A69589]">
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#1B1722] to-[#100E13]">
+                      <AudioLines className="h-8 w-8 text-[#B69ED8]" />
+                      <span className="text-xs font-medium text-[#9F94A6]">
                         Audio clip
                       </span>
                     </div>
@@ -1661,15 +1661,15 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md ${
                         state.kind === "ready"
-                          ? "bg-[#100C0B]/80 text-[#FF795F] ring-1 ring-[#FF795F]/35"
+                          ? "bg-[#100E13]/80 text-[#B69ED8] ring-1 ring-[#B69ED8]/35"
                           : state.kind === "no_speech"
-                            ? "bg-[#100C0B]/80 text-[#D8C8BC] ring-1 ring-[#535A70]"
+                            ? "bg-[#100E13]/80 text-[#C6BDC7] ring-1 ring-[#535A70]"
                             : state.kind === "processing" ||
                                 state.kind === "uploading"
-                              ? "bg-[#100C0B]/80 text-[#FBBF24] ring-1 ring-[#FBBF24]/40"
+                              ? "bg-[#100E13]/80 text-[#FBBF24] ring-1 ring-[#FBBF24]/40"
                               : state.kind === "failed"
-                                ? "bg-[#100C0B]/85 text-[#F87171] ring-1 ring-[#F87171]/45"
-                                : "bg-[#100C0B]/80 text-[#FFF3E3] ring-1 ring-[#535A70]"
+                                ? "bg-[#100E13]/85 text-[#F87171] ring-1 ring-[#F87171]/45"
+                                : "bg-[#100E13]/80 text-[#FEF8E6] ring-1 ring-[#535A70]"
                       }`}
                     >
                       {state.kind === "processing" && (
@@ -1694,7 +1694,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                       <span
                         data-testid={`project-starred-badge-${project.id}`}
                         aria-label="Starred project"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#100C0B]/80 text-[#FF795F] ring-1 ring-[#FF795F]/40"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#100E13]/80 text-[#B69ED8] ring-1 ring-[#B69ED8]/40"
                       >
                         <Star className="h-3.5 w-3.5 fill-current" />
                       </span>
@@ -1702,7 +1702,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                   </div>
 
                   {durationStr && (
-                    <span className="absolute bottom-2.5 right-2.5 rounded-md bg-[#100C0B]/85 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#FFF3E3]">
+                    <span className="absolute bottom-2.5 right-2.5 rounded-md bg-[#100E13]/85 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#FEF8E6]">
                       {durationStr}
                     </span>
                   )}
@@ -1740,7 +1740,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                             }
                           }}
                           onChange={(e) => setDraftTitle(e.target.value)}
-                          className="w-full rounded-xl border border-[#FF795F] bg-[#15100E] px-3 py-1.5 text-sm font-semibold text-[#FFF3E3] focus:outline-none"
+                          className="w-full rounded-xl border border-[#B69ED8] bg-[#15100E] px-3 py-1.5 text-sm font-semibold text-[#FEF8E6] focus:outline-none"
                         />
                         {renameError && (
                           <p
@@ -1756,7 +1756,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                             type="submit"
                             data-testid={`rename-save-${project.id}`}
                             disabled={savingId === project.id}
-                            className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-[#FFF3E3] px-3.5 py-1 text-xs font-semibold text-[#210C07] transition hover:bg-white disabled:opacity-60"
+                            className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-[#B69ED8] px-3.5 py-1 text-xs font-semibold text-[#171321] transition hover:bg-[#C5B1E3] disabled:opacity-60"
                           >
                             {savingId === project.id ? (
                               <Loader2 className="h-3 w-3 animate-spin" />
@@ -1772,7 +1772,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                               setEditingId(null);
                               setRenameError(null);
                             }}
-                            className="inline-flex min-h-[34px] items-center rounded-full border border-[#352924] bg-[#231B18] px-3 py-1 text-xs font-semibold text-[#D8C8BC] hover:text-[#FFF3E3]"
+                            className="inline-flex min-h-[34px] items-center rounded-full border border-[#383043] bg-[#241E2C] px-3 py-1 text-xs font-semibold text-[#C6BDC7] hover:text-[#FEF8E6]"
                           >
                             Cancel
                           </button>
@@ -1780,7 +1780,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                       </form>
                     ) : (
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="line-clamp-2 text-sm font-bold leading-snug text-[#FFF3E3]">
+                        <h3 className="line-clamp-2 text-sm font-bold leading-snug text-[#FEF8E6]">
                           {project.title}
                         </h3>
 
@@ -1802,7 +1802,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                                 curr === project.id ? null : project.id
                               )
                             }
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#352924] bg-[#231B18] text-[#D8C8BC] transition hover:border-[#5E4940] hover:text-[#FFF3E3]"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#383043] bg-[#241E2C] text-[#C6BDC7] transition hover:border-[#5E496C] hover:text-[#FEF8E6]"
                           >
                             <MoreHorizontal className="h-4 w-4" />
                           </button>
@@ -1810,7 +1810,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                           {openMenuId === project.id && (
                             <div
                               data-testid={`project-menu-${project.id}`}
-                              className="absolute right-0 top-full z-30 mt-1.5 w-44 rounded-xl border border-[#352924] bg-[#231B18] p-1 shadow-2xl"
+                              className="absolute right-0 top-full z-30 mt-1.5 w-44 rounded-xl border border-[#383043] bg-[#241E2C] p-1 shadow-2xl"
                             >
                               <button
                                 type="button"
@@ -1821,9 +1821,9 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                                   setDraftTitle(project.title);
                                   setRenameError(null);
                                 }}
-                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#FFF3E3] hover:bg-[#352924]"
+                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#FEF8E6] hover:bg-[#383043]"
                               >
-                                <Pencil className="h-3.5 w-3.5 text-[#A69589]" />
+                                <Pencil className="h-3.5 w-3.5 text-[#9F94A6]" />
                                 <span>Rename</span>
                               </button>
                               <button
@@ -1836,9 +1836,9 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                                     true
                                   )
                                 }
-                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#FFF3E3] hover:bg-[#352924]"
+                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#FEF8E6] hover:bg-[#383043]"
                               >
-                                <Play className="h-3.5 w-3.5 text-[#FF795F]" />
+                                <Play className="h-3.5 w-3.5 text-[#B69ED8]" />
                                 <span>Preview clip</span>
                               </button>
                               <button
@@ -1851,9 +1851,9 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                                     false
                                   )
                                 }
-                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#FFF3E3] hover:bg-[#352924]"
+                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#FEF8E6] hover:bg-[#383043]"
                               >
-                                <Info className="h-3.5 w-3.5 text-[#A69589]" />
+                                <Info className="h-3.5 w-3.5 text-[#9F94A6]" />
                                 <span>Details</span>
                               </button>
                               <button
@@ -1863,13 +1863,13 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                                   toggleStar(project.id);
                                   setOpenMenuId(null);
                                 }}
-                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#FFF3E3] hover:bg-[#352924]"
+                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#FEF8E6] hover:bg-[#383043]"
                               >
                                 <Star
                                   className={`h-3.5 w-3.5 ${
                                     isStarred
-                                      ? "fill-[#FF795F] text-[#FF795F]"
-                                      : "text-[#A69589]"
+                                      ? "fill-[#B69ED8] text-[#B69ED8]"
+                                      : "text-[#9F94A6]"
                                   }`}
                                 />
                                 <span>{isStarred ? "Unstar" : "Star"}</span>
@@ -1881,7 +1881,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                     )}
 
                     {/* Compact Meta Line */}
-                    <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#A69589]">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#9F94A6]">
                       {projects.some((item) => item.id !== project.id && item.title === project.title) && (
                         <span title={project.media_assets?.[0]?.original_filename ?? undefined}>{project.media_assets?.[0]?.original_filename || `Project ${project.id.slice(-6)}`}</span>
                       )}
@@ -1904,21 +1904,21 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                     {state.detail &&
                       (state.kind === "failed" ||
                         state.kind === "no_speech") && (
-                        <p className="mt-2 line-clamp-2 text-xs text-[#D8C8BC]">
+                        <p className="mt-2 line-clamp-2 text-xs text-[#C6BDC7]">
                           {state.detail}
                         </p>
                       )}
                   </div>
 
                   {/* Single Clear Primary Next Action */}
-                  {(state.editable || state.canStartOrRetry) && <div className="mt-4 pt-3 border-t border-[#352924]">
+                  {(state.editable || state.canStartOrRetry) && <div className="mt-4 pt-3 border-t border-[#383043]">
                     {state.editable ? (
                       <button
                         type="button"
                         data-testid={`project-open-editor-${project.id}`}
                         disabled={isOpening}
                         onClick={() => navigateToEditor(project.id)}
-                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#FF795F] px-4 py-2 text-xs font-semibold text-[#210C07] transition hover:bg-white disabled:opacity-65"
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#B69ED8] px-4 py-2 text-xs font-semibold text-[#171321] transition hover:bg-[#C5B1E3] disabled:opacity-65"
                       >
                         {isOpening ? (
                           <>
@@ -1935,12 +1935,12 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                         data-testid={`project-process-btn-${project.id}`}
                         disabled={isStarting}
                         onClick={() => void startOrRetryProcessing(project.id)}
-                        className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-full border border-[#5E4940] bg-[#231B18] px-4 py-2 text-xs font-semibold text-[#FFF3E3] transition hover:bg-[#352924] disabled:opacity-60"
+                        className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-full border border-[#5E496C] bg-[#241E2C] px-4 py-2 text-xs font-semibold text-[#FEF8E6] transition hover:bg-[#383043] disabled:opacity-60"
                       >
                         {isStarting ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FF795F]" />
+                          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#B69ED8]" />
                         ) : (
-                          <RefreshCw className="h-3.5 w-3.5 text-[#FF795F]" />
+                          <RefreshCw className="h-3.5 w-3.5 text-[#B69ED8]" />
                         )}
                         <span>
                           {isStarting ? "Starting..." : state.actionLabel}
@@ -1957,7 +1957,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
         /* 5B. LIST VIEW (Compact scannable rows on desktop, stacked rows on phone — zero sideways scroll) */
         <div
           data-testid="projects-list"
-          className="divide-y divide-[#352924] rounded-2xl border border-[#352924] bg-[#1A1412]"
+          className="divide-y divide-[#383043] rounded-2xl border border-[#383043] bg-[#1B1722]"
         >
           {filteredProjects.map((project) => {
             const state = getProjectState(project);
@@ -1999,17 +1999,17 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                     selectProject(project, e.currentTarget);
                   }
                 }}
-                className={`flex cursor-pointer flex-col gap-3 p-4 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF795F] sm:flex-row sm:items-center sm:justify-between ${
+                className={`flex cursor-pointer flex-col gap-3 p-4 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B69ED8] sm:flex-row sm:items-center sm:justify-between ${
                   isSelected
-                    ? "bg-[#231B18] shadow-[inset_3px_0_0_#FF795F]"
-                    : "hover:bg-[#231B18]/60"
+                    ? "bg-[#241E2C] shadow-[inset_3px_0_0_#B69ED8]"
+                    : "hover:bg-[#241E2C]/60"
                 }`}
               >
                 <div className="flex min-w-0 flex-1 items-center gap-3.5">
-                  <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-xl border border-[#352924] bg-[#100C0B]">
+                  <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-xl border border-[#383043] bg-[#100E13]">
                     {audio ? (
                       <div className="flex h-full w-full items-center justify-center">
-                        <AudioLines className="h-4 w-4 text-[#FF795F]" />
+                        <AudioLines className="h-4 w-4 text-[#B69ED8]" />
                       </div>
                     ) : (
                       <ProjectPoster
@@ -2044,12 +2044,12 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                             }
                           }}
                           onChange={(e) => setDraftTitle(e.target.value)}
-                          className="min-w-0 flex-1 rounded-lg border border-[#FF795F] bg-[#15100E] px-2.5 py-1 text-sm font-semibold text-[#FFF3E3]"
+                          className="min-w-0 flex-1 rounded-lg border border-[#B69ED8] bg-[#15100E] px-2.5 py-1 text-sm font-semibold text-[#FEF8E6]"
                         />
                         <button
                           type="submit"
                           data-testid={`rename-save-${project.id}`}
-                          className="rounded-full bg-[#FFF3E3] px-3 py-1 text-xs font-semibold text-[#210C07]"
+                          className="rounded-full bg-[#B69ED8] px-3 py-1 text-xs font-semibold text-[#171321]"
                         >
                           Save
                         </button>
@@ -2059,32 +2059,32 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                             setEditingId(null);
                             setRenameError(null);
                           }}
-                          className="rounded-full border border-[#352924] px-3 py-1 text-xs text-[#D8C8BC]"
+                          className="rounded-full border border-[#383043] px-3 py-1 text-xs text-[#C6BDC7]"
                         >
                           Cancel
                         </button>
                       </form>
                     ) : (
                       <div className="flex items-center gap-2">
-                        <p className="truncate text-sm font-bold text-[#FFF3E3]">
+                        <p className="truncate text-sm font-bold text-[#FEF8E6]">
                           {project.title}
                         </p>
                         {isStarred && (
-                          <Star className="h-3.5 w-3.5 shrink-0 fill-[#FF795F] text-[#FF795F]" />
+                          <Star className="h-3.5 w-3.5 shrink-0 fill-[#B69ED8] text-[#B69ED8]" />
                         )}
                       </div>
                     )}
 
-                    <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#A69589]">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#9F94A6]">
                       <span
                         className={`font-semibold ${
                           state.kind === "ready"
-                            ? "text-[#FF795F]"
+                            ? "text-[#B69ED8]"
                             : state.kind === "failed"
                               ? "text-[#F87171]"
                               : state.kind === "processing"
                                 ? "text-[#FBBF24]"
-                                : "text-[#D8C8BC]"
+                                : "text-[#C6BDC7]"
                         }`}
                       >
                         {state.label}
@@ -2122,7 +2122,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                       data-testid={`project-open-editor-${project.id}`}
                       disabled={isOpening}
                       onClick={() => navigateToEditor(project.id)}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#FF795F] px-4 py-1.5 text-xs font-semibold text-[#210C07] transition hover:bg-white"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#B69ED8] px-4 py-1.5 text-xs font-semibold text-[#171321] transition hover:bg-[#C5B1E3]"
                     >
                       {isOpening ? "Opening..." : "Open editor"}
                     </button>
@@ -2132,7 +2132,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                       data-testid={`project-process-btn-${project.id}`}
                       disabled={isStarting}
                       onClick={() => void startOrRetryProcessing(project.id)}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#5E4940] bg-[#231B18] px-3.5 py-1.5 text-xs font-semibold text-[#FFF3E3]"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#5E496C] bg-[#241E2C] px-3.5 py-1.5 text-xs font-semibold text-[#FEF8E6]"
                     >
                       <span>
                         {isStarting ? "Starting..." : state.actionLabel}
@@ -2154,7 +2154,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                           curr === project.id ? null : project.id
                         )
                       }
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#352924] bg-[#231B18] text-[#D8C8BC] hover:border-[#5E4940] hover:text-[#FFF3E3]"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#383043] bg-[#241E2C] text-[#C6BDC7] hover:border-[#5E496C] hover:text-[#FEF8E6]"
                     >
                       <MoreHorizontal className="h-4 w-4" />
                     </button>
@@ -2162,7 +2162,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                     {openMenuId === project.id && (
                       <div
                         data-testid={`project-menu-${project.id}`}
-                        className="absolute right-0 top-full z-30 mt-1.5 w-44 rounded-xl border border-[#352924] bg-[#231B18] p-1 shadow-2xl"
+                        className="absolute right-0 top-full z-30 mt-1.5 w-44 rounded-xl border border-[#383043] bg-[#241E2C] p-1 shadow-2xl"
                       >
                         <button
                           type="button"
@@ -2172,9 +2172,9 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                             setDraftTitle(project.title);
                             setRenameError(null);
                           }}
-                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#FFF3E3] hover:bg-[#352924]"
+                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#FEF8E6] hover:bg-[#383043]"
                         >
-                          <Pencil className="h-3.5 w-3.5 text-[#A69589]" />
+                          <Pencil className="h-3.5 w-3.5 text-[#9F94A6]" />
                           <span>Rename</span>
                         </button>
                         <button
@@ -2186,9 +2186,9 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                               true
                             )
                           }
-                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#FFF3E3] hover:bg-[#352924]"
+                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#FEF8E6] hover:bg-[#383043]"
                         >
-                          <Play className="h-3.5 w-3.5 text-[#FF795F]" />
+                          <Play className="h-3.5 w-3.5 text-[#B69ED8]" />
                           <span>Preview clip</span>
                         </button>
                         <button
@@ -2200,9 +2200,9 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                               false
                             )
                           }
-                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#FFF3E3] hover:bg-[#352924]"
+                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#FEF8E6] hover:bg-[#383043]"
                         >
-                          <Info className="h-3.5 w-3.5 text-[#A69589]" />
+                          <Info className="h-3.5 w-3.5 text-[#9F94A6]" />
                           <span>Details</span>
                         </button>
                         <button
@@ -2211,13 +2211,13 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                             toggleStar(project.id);
                             setOpenMenuId(null);
                           }}
-                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#FFF3E3] hover:bg-[#352924]"
+                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#FEF8E6] hover:bg-[#383043]"
                         >
                           <Star
                             className={`h-3.5 w-3.5 ${
                               isStarred
-                                ? "fill-[#FF795F] text-[#FF795F]"
-                                : "text-[#A69589]"
+                                ? "fill-[#B69ED8] text-[#B69ED8]"
+                                : "text-[#9F94A6]"
                             }`}
                           />
                           <span>{isStarred ? "Unstar" : "Star"}</span>
@@ -2269,26 +2269,26 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                 data-selected-project-id={selectedProject.id}
                 className="hidden lg:sticky lg:top-20 lg:flex lg:w-[360px] lg:shrink-0 lg:flex-col xl:w-[396px]"
               >
-                <div className="overflow-hidden rounded-2xl border border-[#352924] bg-[#1A1412] shadow-[0_18px_48px_rgba(0,0,0,0.45)]">
+                <div className="overflow-hidden rounded-2xl border border-[#383043] bg-[#1B1722] shadow-[0_18px_48px_rgba(0,0,0,0.45)]">
                   {/* Panel Header */}
-                  <div className="flex items-start justify-between gap-2.5 border-b border-[#352924] px-4 py-3.5">
+                  <div className="flex items-start justify-between gap-2.5 border-b border-[#383043] px-4 py-3.5">
                     <div className="min-w-0">
                       <h2
                         data-testid="detail-panel-title"
-                        className="truncate text-sm font-bold text-[#FFF3E3]"
+                        className="truncate text-sm font-bold text-[#FEF8E6]"
                       >
                         {selectedProject.title}
                       </h2>
-                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#A69589]">
+                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#9F94A6]">
                         <span
                           className={`font-semibold ${
                             pState.kind === "ready"
-                              ? "text-[#FF795F]"
+                              ? "text-[#B69ED8]"
                               : pState.kind === "failed"
                                 ? "text-[#F87171]"
                                 : pState.kind === "processing"
                                   ? "text-[#FBBF24]"
-                                  : "text-[#D8C8BC]"
+                                  : "text-[#C6BDC7]"
                           }`}
                         >
                           {pState.label}
@@ -2306,7 +2306,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                       data-testid="projects-detail-close"
                       aria-label="Close selected project panel"
                       onClick={closeDesktopDetailPanel}
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#352924] bg-[#231B18] text-[#D8C8BC] transition hover:border-[#5E4940] hover:text-[#FFF3E3]"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#383043] bg-[#241E2C] text-[#C6BDC7] transition hover:border-[#5E496C] hover:text-[#FEF8E6]"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -2314,11 +2314,11 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
 
                   {/* Generous Natural-Aspect Preview Area (explicit Play — NO autoplay) */}
                   <div className="p-4 pb-0">
-                    <div className="relative overflow-hidden rounded-xl border border-[#352924] bg-[#100C0B]">
+                    <div className="relative overflow-hidden rounded-xl border border-[#383043] bg-[#100E13]">
                       {clipPreview?.projectId === selectedProject.id ? (
                         clipPreview.loading ? (
-                          <div className="flex aspect-video items-center justify-center gap-2 text-xs text-[#D8C8BC]">
-                            <Loader2 className="h-4 w-4 animate-spin text-[#FF795F]" />
+                          <div className="flex aspect-video items-center justify-center gap-2 text-xs text-[#C6BDC7]">
+                            <Loader2 className="h-4 w-4 animate-spin text-[#B69ED8]" />
                             <span>Loading authorized preview...</span>
                           </div>
                         ) : clipPreview.error ? (
@@ -2327,14 +2327,14 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                             className="flex aspect-video flex-col items-center justify-center gap-2.5 p-4 text-center"
                           >
                             <AlertCircle className="h-5 w-5 text-[#F87171]" />
-                            <p className="text-xs text-[#FFF3E3]">
+                            <p className="text-xs text-[#FEF8E6]">
                               {clipPreview.error}
                             </p>
                             <button
                               type="button"
                               data-testid="detail-panel-preview-retry"
                               onClick={() => void loadSignedPreview(selectedProject)}
-                              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-[#FFF3E3] px-3 py-1 text-xs font-semibold text-[#210C07]"
+                              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-[#B69ED8] px-3 py-1 text-xs font-semibold text-[#171321]"
                             >
                               <RefreshCw className="h-3.5 w-3.5" />
                               <span>Retry</span>
@@ -2343,7 +2343,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                         ) : clipPreview.url ? (
                           pAudio ? (
                             <div className="flex flex-col items-center gap-3 p-5">
-                              <AudioLines className="h-8 w-8 text-[#FF795F]" />
+                              <AudioLines className="h-8 w-8 text-[#B69ED8]" />
                               <audio
                                 ref={(el) => {
                                   previewMediaRef.current = el;
@@ -2387,7 +2387,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                                     : prev
                                 )
                               }
-                              className={`w-full object-contain bg-[#100C0B] ${
+                              className={`w-full object-contain bg-[#100E13] ${
                                 isPortrait ? "max-h-[300px]" : "aspect-video"
                               }`}
                             />
@@ -2395,7 +2395,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                         ) : null
                       ) : (
                         <div
-                          className={`relative flex w-full items-center justify-center bg-[#100C0B] ${
+                          className={`relative flex w-full items-center justify-center bg-[#100E13] ${
                             pAudio
                               ? "aspect-video"
                               : isPortrait
@@ -2405,8 +2405,8 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                         >
                           {pAudio ? (
                             <div className="flex flex-col items-center gap-2">
-                              <AudioLines className="h-9 w-9 text-[#FF795F]" />
-                              <span className="text-xs text-[#A69589]">
+                              <AudioLines className="h-9 w-9 text-[#B69ED8]" />
+                              <span className="text-xs text-[#9F94A6]">
                                 Audio clip
                               </span>
                             </div>
@@ -2429,9 +2429,9 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                               type="button"
                               data-testid="detail-play-preview-btn"
                               onClick={() => void loadSignedPreview(selectedProject)}
-                              className="absolute inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#100C0B]/85 px-4 py-2 text-xs font-semibold text-[#FFF3E3] shadow-lg backdrop-blur-md transition hover:border-[#FF795F]/70 hover:bg-[#210C07]"
+                              className="absolute inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#100E13]/85 px-4 py-2 text-xs font-semibold text-[#FEF8E6] shadow-lg backdrop-blur-md transition hover:border-[#B69ED8]/70 hover:bg-[#100E13]"
                             >
-                              <Play className="h-3.5 w-3.5 fill-current text-[#FF795F]" />
+                              <Play className="h-3.5 w-3.5 fill-current text-[#B69ED8]" />
                               <span>Play preview</span>
                             </button>
                           )}
@@ -2443,7 +2443,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                   {/* Body: Status detail, Obvious Next Action, Ready MP4, Collapsible Technical Details */}
                   <div className="space-y-3.5 p-4">
                     {pState.detail && (
-                      <p className="text-xs leading-relaxed text-[#D8C8BC]">
+                      <p className="text-xs leading-relaxed text-[#C6BDC7]">
                         {pState.detail}
                       </p>
                     )}
@@ -2455,7 +2455,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                         data-testid="detail-panel-open-editor"
                         disabled={isOpening}
                         onClick={() => navigateToEditor(selectedProject.id)}
-                        className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full bg-[#FFF3E3] px-4 py-2 text-xs font-semibold text-[#210C07] transition hover:bg-white disabled:opacity-65"
+                        className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full bg-[#B69ED8] px-4 py-2 text-xs font-semibold text-[#171321] transition hover:bg-[#C5B1E3] disabled:opacity-65"
                       >
                         {isOpening ? (
                           <>
@@ -2472,17 +2472,17 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                         data-testid="detail-panel-process-btn"
                         disabled={isStarting}
                         onClick={() => void startOrRetryProcessing(selectedProject.id)}
-                        className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full border border-[#5E4940] bg-[#231B18] px-4 py-2 text-xs font-semibold text-[#FFF3E3] transition hover:bg-[#352924] disabled:opacity-60"
+                        className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full border border-[#5E496C] bg-[#241E2C] px-4 py-2 text-xs font-semibold text-[#FEF8E6] transition hover:bg-[#383043] disabled:opacity-60"
                       >
                         {isStarting ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FF795F]" />
+                          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#B69ED8]" />
                         ) : (
-                          <RefreshCw className="h-3.5 w-3.5 text-[#FF795F]" />
+                          <RefreshCw className="h-3.5 w-3.5 text-[#B69ED8]" />
                         )}
                         <span>{isStarting ? "Starting..." : pState.actionLabel}</span>
                       </button>
                     ) : (
-                      <div className="flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-[#352924] bg-[#15100E] px-4 py-2 text-xs font-medium text-[#A69589]">
+                      <div className="flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-[#383043] bg-[#15100E] px-4 py-2 text-xs font-medium text-[#9F94A6]">
                         {pState.kind === "processing" && (
                           <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FBBF24]" />
                         )}
@@ -2494,13 +2494,13 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                     {readyMp4 && (
                       <div className="flex items-center justify-between gap-2.5 rounded-xl border border-[#4ADE80]/30 bg-[#4ADE80]/8 p-3">
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-[#FFF3E3]">
+                          <p className="text-xs font-semibold text-[#FEF8E6]">
                             MP4 ready
                             {readyMp4.output_width && readyMp4.output_height
                               ? ` · ${readyMp4.output_width}×${readyMp4.output_height}`
                               : ""}
                           </p>
-                          <p className="mt-0.5 text-[11px] text-[#D8C8BC]">
+                          <p className="mt-0.5 text-[11px] text-[#C6BDC7]">
                             {mp4MatchesCurrent
                               ? "Latest saved edit"
                               : "Earlier revision"}
@@ -2509,7 +2509,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                         <a
                           href={`/api/exports/${readyMp4.id}/download`}
                           data-testid="detail-panel-download-mp4"
-                          className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full bg-[#FFF3E3] px-3 py-1 text-xs font-semibold text-[#210C07] hover:bg-white"
+                          className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full bg-[#B69ED8] px-3 py-1 text-xs font-semibold text-[#171321] hover:bg-[#C5B1E3]"
                         >
                           <Download className="h-3.5 w-3.5" />
                           <span>Download</span>
@@ -2520,58 +2520,58 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                     {/* Collapsible Technical Details */}
                     <details
                       data-testid="detail-panel-tech-details"
-                      className="group rounded-xl border border-[#352924] bg-[#15100E]"
+                      className="group rounded-xl border border-[#383043] bg-[#15100E]"
                     >
-                      <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-xs font-semibold text-[#D8C8BC] hover:text-[#FFF3E3]">
+                      <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-xs font-semibold text-[#C6BDC7] hover:text-[#FEF8E6]">
                         <span>Technical details</span>
                         <ChevronDown className="h-3.5 w-3.5 transition group-open:rotate-180" />
                       </summary>
-                      <dl className="grid grid-cols-2 gap-2.5 border-t border-[#352924] px-3 py-3 text-[11px]">
+                      <dl className="grid grid-cols-2 gap-2.5 border-t border-[#383043] px-3 py-3 text-[11px]">
                         <div>
-                          <dt className="text-[#A69589]">Media type</dt>
-                          <dd className="mt-0.5 font-medium text-[#FFF3E3]">
+                          <dt className="text-[#9F94A6]">Media type</dt>
+                          <dd className="mt-0.5 font-medium text-[#FEF8E6]">
                             {pAudio ? "Audio" : "Video"}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[#A69589]">Duration</dt>
-                          <dd className="mt-0.5 font-mono text-[#FFF3E3]">
+                          <dt className="text-[#9F94A6]">Duration</dt>
+                          <dd className="mt-0.5 font-mono text-[#FEF8E6]">
                             {pDur ?? "Unavailable"}
                           </dd>
                         </div>
                         {dims && (
                           <div>
-                            <dt className="text-[#A69589]">Dimensions</dt>
-                            <dd className="mt-0.5 font-mono text-[#FFF3E3]">
+                            <dt className="text-[#9F94A6]">Dimensions</dt>
+                            <dd className="mt-0.5 font-mono text-[#FEF8E6]">
                               {dims}
                             </dd>
                           </div>
                         )}
                         {primaryAsset?.verified_size_bytes && (
                           <div>
-                            <dt className="text-[#A69589]">File size</dt>
-                            <dd className="mt-0.5 font-mono text-[#FFF3E3]">
+                            <dt className="text-[#9F94A6]">File size</dt>
+                            <dd className="mt-0.5 font-mono text-[#FEF8E6]">
                               {formatBytes(primaryAsset.verified_size_bytes)}
                             </dd>
                           </div>
                         )}
                         {primaryAsset?.original_filename && (
                           <div className="col-span-2">
-                            <dt className="text-[#A69589]">Original file</dt>
-                            <dd className="mt-0.5 break-all font-mono text-[10px] text-[#FFF3E3]">
+                            <dt className="text-[#9F94A6]">Original file</dt>
+                            <dd className="mt-0.5 break-all font-mono text-[10px] text-[#FEF8E6]">
                               {primaryAsset.original_filename}
                             </dd>
                           </div>
                         )}
                         <div>
-                          <dt className="text-[#A69589]">Edited</dt>
-                          <dd className="mt-0.5 text-[#FFF3E3]">
+                          <dt className="text-[#9F94A6]">Edited</dt>
+                          <dd className="mt-0.5 text-[#FEF8E6]">
                             {formatRelativeDate(getLastEditedIso(selectedProject))}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[#A69589]">Created</dt>
-                          <dd className="mt-0.5 text-[#FFF3E3]">
+                          <dt className="text-[#9F94A6]">Created</dt>
+                          <dd className="mt-0.5 text-[#FEF8E6]">
                             {formatRelativeDate(selectedProject.created_at)}
                           </dd>
                         </div>
@@ -2610,21 +2610,21 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
             aria-modal="true"
             aria-labelledby="project-details-title"
             data-testid="project-details-modal"
-            className="fixed inset-0 z-50 flex items-end justify-center bg-[#100C0B]/80 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-[#100E13]/80 p-0 backdrop-blur-sm sm:items-center sm:p-4"
             onClick={(e) => {
               if (e.target === e.currentTarget) stopAndCloseDetails();
             }}
           >
-            <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-t-[1.75rem] border border-[#352924] bg-[#1A1412] shadow-2xl sm:rounded-[1.75rem]">
-              <div className="flex items-start justify-between gap-3 border-b border-[#352924] px-5 py-4">
+            <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-t-[1.75rem] border border-[#383043] bg-[#1B1722] shadow-2xl sm:rounded-[1.75rem]">
+              <div className="flex items-start justify-between gap-3 border-b border-[#383043] px-5 py-4">
                 <div className="min-w-0">
                   <h2
                     id="project-details-title"
-                    className="truncate text-base font-extrabold text-[#FFF3E3]"
+                    className="truncate text-base font-extrabold text-[#FEF8E6]"
                   >
                     {detailsProject.title}
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#A69589]">
+                  <p className="mt-0.5 text-xs text-[#9F94A6]">
                     {dState.label}
                   </p>
                 </div>
@@ -2634,7 +2634,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                   data-testid="details-close-btn"
                   aria-label="Close project details"
                   onClick={stopAndCloseDetails}
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#352924] bg-[#231B18] text-[#FFF3E3] hover:border-[#FF795F]/65 hover:shadow-[0_0_18px_#ff795f22]"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#383043] bg-[#241E2C] text-[#FEF8E6] hover:border-[#B69ED8]/65 hover:shadow-[0_0_18px_#ff795f22]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -2642,11 +2642,11 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
 
               <div className="space-y-5 p-5">
                 {/* Explicit Authorized Clip Preview Area */}
-                <div className="overflow-hidden rounded-2xl border border-[#352924] bg-[#100C0B]">
+                <div className="overflow-hidden rounded-2xl border border-[#383043] bg-[#100E13]">
                   {clipPreview?.projectId === detailsProject.id ? (
                     clipPreview.loading ? (
-                      <div className="flex aspect-video items-center justify-center gap-2 text-xs text-[#D8C8BC]">
-                        <Loader2 className="h-4 w-4 animate-spin text-[#FF795F]" />
+                      <div className="flex aspect-video items-center justify-center gap-2 text-xs text-[#C6BDC7]">
+                        <Loader2 className="h-4 w-4 animate-spin text-[#B69ED8]" />
                         <span>Loading authorized preview...</span>
                       </div>
                     ) : clipPreview.error ? (
@@ -2655,14 +2655,14 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                         className="flex aspect-video flex-col items-center justify-center gap-2.5 p-4 text-center"
                       >
                         <AlertCircle className="h-5 w-5 text-[#F87171]" />
-                        <p className="text-xs text-[#FFF3E3]">
+                        <p className="text-xs text-[#FEF8E6]">
                           {clipPreview.error}
                         </p>
                         <button
                           type="button"
                           data-testid="details-preview-retry"
                           onClick={() => void loadSignedPreview(detailsProject)}
-                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#FFF3E3] px-3.5 py-1.5 text-xs font-semibold text-[#210C07]"
+                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#B69ED8] px-3.5 py-1.5 text-xs font-semibold text-[#171321]"
                         >
                           <RefreshCw className="h-3.5 w-3.5" />
                           <span>Retry preview</span>
@@ -2671,7 +2671,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                     ) : clipPreview.url ? (
                       dAudio ? (
                         <div className="flex flex-col items-center gap-3 p-6">
-                          <AudioLines className="h-8 w-8 text-[#FF795F]" />
+                          <AudioLines className="h-8 w-8 text-[#B69ED8]" />
                           <audio
                             ref={(el) => {
                               previewMediaRef.current = el;
@@ -2721,16 +2721,16 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                     ) : null
                   ) : (
                     <div className="flex items-center justify-between gap-3 p-4">
-                      <span className="text-xs text-[#D8C8BC]">
+                      <span className="text-xs text-[#C6BDC7]">
                         Stream a private preview directly from your account.
                       </span>
                       <button
                         type="button"
                         data-testid="details-load-preview-btn"
                         onClick={() => void loadSignedPreview(detailsProject)}
-                        className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border border-[#5E4940] bg-[#231B18] px-3.5 py-1.5 text-xs font-semibold text-[#FFF3E3] hover:bg-[#352924]"
+                        className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border border-[#5E496C] bg-[#241E2C] px-3.5 py-1.5 text-xs font-semibold text-[#FEF8E6] hover:bg-[#383043]"
                       >
-                        <Play className="h-3.5 w-3.5 fill-current text-[#FF795F]" />
+                        <Play className="h-3.5 w-3.5 fill-current text-[#B69ED8]" />
                         <span>Preview clip</span>
                       </button>
                     </div>
@@ -2740,58 +2740,58 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                 {/* Collapsible Technical Details (mobile sheet) */}
                 <details
                   data-testid="mobile-sheet-tech-details"
-                  className="group rounded-2xl border border-[#352924] bg-[#15100E]"
+                  className="group rounded-2xl border border-[#383043] bg-[#15100E]"
                 >
-                  <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-xs font-semibold text-[#D8C8BC] hover:text-[#FFF3E3]">
+                  <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-xs font-semibold text-[#C6BDC7] hover:text-[#FEF8E6]">
                     <span>Technical details</span>
                     <ChevronDown className="h-3.5 w-3.5 transition group-open:rotate-180" />
                   </summary>
-                  <dl className="grid grid-cols-2 gap-3 border-t border-[#352924] p-4 text-xs">
+                  <dl className="grid grid-cols-2 gap-3 border-t border-[#383043] p-4 text-xs">
                     <div>
-                      <dt className="text-[#A69589]">Media type</dt>
-                      <dd className="mt-0.5 font-semibold text-[#FFF3E3]">
+                      <dt className="text-[#9F94A6]">Media type</dt>
+                      <dd className="mt-0.5 font-semibold text-[#FEF8E6]">
                         {dAudio ? "Audio" : "Video"}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#A69589]">Duration</dt>
-                      <dd className="mt-0.5 font-semibold text-[#FFF3E3]">
+                      <dt className="text-[#9F94A6]">Duration</dt>
+                      <dd className="mt-0.5 font-semibold text-[#FEF8E6]">
                         {dDur ?? "Unavailable"}
                       </dd>
                     </div>
                     {primaryAsset?.original_filename && (
                       <div className="col-span-2">
-                        <dt className="text-[#A69589]">Original filename</dt>
-                        <dd className="mt-0.5 break-all font-mono text-[11px] text-[#FFF3E3]">
+                        <dt className="text-[#9F94A6]">Original filename</dt>
+                        <dd className="mt-0.5 break-all font-mono text-[11px] text-[#FEF8E6]">
                           {primaryAsset.original_filename}
                         </dd>
                       </div>
                     )}
                     {dims && (
                       <div>
-                        <dt className="text-[#A69589]">Dimensions</dt>
-                        <dd className="mt-0.5 font-semibold text-[#FFF3E3]">
+                        <dt className="text-[#9F94A6]">Dimensions</dt>
+                        <dd className="mt-0.5 font-semibold text-[#FEF8E6]">
                           {dims}
                         </dd>
                       </div>
                     )}
                     {primaryAsset?.verified_size_bytes && (
                       <div>
-                        <dt className="text-[#A69589]">File size</dt>
-                        <dd className="mt-0.5 font-semibold text-[#FFF3E3]">
+                        <dt className="text-[#9F94A6]">File size</dt>
+                        <dd className="mt-0.5 font-semibold text-[#FEF8E6]">
                           {formatBytes(primaryAsset.verified_size_bytes)}
                         </dd>
                       </div>
                     )}
                     <div>
-                      <dt className="text-[#A69589]">Created</dt>
-                      <dd className="mt-0.5 text-[#FFF3E3]">
+                      <dt className="text-[#9F94A6]">Created</dt>
+                      <dd className="mt-0.5 text-[#FEF8E6]">
                         {formatFullDate(detailsProject.created_at)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#A69589]">Last edited</dt>
-                      <dd className="mt-0.5 text-[#FFF3E3]">
+                      <dt className="text-[#9F94A6]">Last edited</dt>
+                      <dd className="mt-0.5 text-[#FEF8E6]">
                         {formatFullDate(getLastEditedIso(detailsProject))}
                       </dd>
                     </div>
@@ -2802,13 +2802,13 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                 {readyMp4 && (
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#4ADE80]/30 bg-[#4ADE80]/8 p-4">
                     <div>
-                      <p className="text-xs font-bold text-[#FFF3E3]">
+                      <p className="text-xs font-bold text-[#FEF8E6]">
                         MP4 export ready
                         {readyMp4.output_width && readyMp4.output_height
                           ? ` · ${readyMp4.output_width}×${readyMp4.output_height}`
                           : ""}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#D8C8BC]">
+                      <p className="mt-0.5 text-[11px] text-[#C6BDC7]">
                         {mp4MatchesCurrent
                           ? "Matches your latest saved edit."
                           : "From an earlier saved revision — open editor to re-export."}
@@ -2817,7 +2817,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                     <a
                       href={`/api/exports/${readyMp4.id}/download`}
                       data-testid="details-download-mp4"
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#FF795F] px-3.5 py-1.5 text-xs font-semibold text-[#210C07] hover:bg-white"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#B69ED8] px-3.5 py-1.5 text-xs font-semibold text-[#171321] hover:bg-[#C5B1E3]"
                     >
                       <Download className="h-3.5 w-3.5" />
                       <span>Download MP4</span>
@@ -2825,7 +2825,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#352924] pt-4">
+                <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#383043] pt-4">
                   {dState.editable && (
                     <button
                       type="button"
@@ -2834,7 +2834,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                         stopAndCloseDetails();
                         navigateToEditor(id);
                       }}
-                      className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#FFF3E3] px-5 py-2 text-xs font-semibold text-[#210C07] hover:bg-white"
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#B69ED8] px-5 py-2 text-xs font-semibold text-[#171321] hover:bg-[#C5B1E3]"
                     >
                       <span>Open editor</span>
                       <Clock className="hidden" />
@@ -2843,7 +2843,7 @@ export function ProjectsList({ initialProjects, userId }: ProjectsListProps) {
                   <button
                     type="button"
                     onClick={stopAndCloseDetails}
-                    className="inline-flex min-h-[42px] items-center rounded-full border border-[#5E4940] bg-[#231B18] px-4 py-2 text-xs font-semibold text-[#FFF3E3] hover:bg-[#352924]"
+                    className="inline-flex min-h-[42px] items-center rounded-full border border-[#5E496C] bg-[#241E2C] px-4 py-2 text-xs font-semibold text-[#FEF8E6] hover:bg-[#383043]"
                   >
                     Close
                   </button>

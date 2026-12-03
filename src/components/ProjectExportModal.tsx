@@ -834,7 +834,7 @@ export function ProjectExportModal({
       captionStyle?.backgroundEnabled !== false);
   const captionBgColor = captionBgEnabled
     ? hexToRgba(
-        captionStyle?.backgroundColor || "#0D0F12",
+        captionStyle?.backgroundColor || "#100E13",
         captionStyle?.backgroundOpacity ?? (captionStyle?.preset === "boxed" ? 75 : 60)
       )
     : "transparent";
@@ -877,7 +877,7 @@ export function ProjectExportModal({
             <div
               role="tablist"
               aria-label="Export views"
-              className="inline-flex rounded-lg border border-white/10 bg-[#0D0F12] p-0.5 text-xs"
+              className="inline-flex rounded-lg border border-white/10 bg-[#100E13] p-0.5 text-xs"
             >
               <button
                 type="button"
@@ -1006,7 +1006,7 @@ export function ProjectExportModal({
                   )}
 
                   {previewState !== "ready" && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-gradient-to-b from-[#171C24] to-[#0D0F12] px-4 text-center">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-gradient-to-b from-[#171C24] to-[#100E13] px-4 text-center">
                       {previewState === "loading" ? (
                         <>
                           <Loader2 className="h-5 w-5 animate-spin text-[#7C9BB8]" />
@@ -1155,7 +1155,7 @@ export function ProjectExportModal({
                             className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
                               isSelected
                                 ? "border-[#7C9BB8]/50 bg-[#5C7C99]/20 text-[#D4E6F8]"
-                                : "border-white/10 bg-[#111419] text-[#8E9AAF]"
+                                : "border-white/10 bg-[#15121B] text-[#8E9AAF]"
                             }`}
                           >
                             <Icon className="h-3.5 w-3.5" />
@@ -1373,7 +1373,7 @@ export function ProjectExportModal({
                                     e.target.value as SupportedFrameRateKey
                                   )
                                 }
-                                className="rounded-lg border border-white/15 bg-[#0D0F12] px-2 py-1 font-mono text-[11px] text-[#ECEFF4]"
+                                className="rounded-lg border border-white/15 bg-[#100E13] px-2 py-1 font-mono text-[11px] text-[#ECEFF4]"
                               >
                                 {FCPXML_FRAME_RATE_LIST.map((spec) => (
                                   <option key={spec.key} value={spec.key}>
@@ -1539,7 +1539,7 @@ export function ProjectExportModal({
                                     : "export-history-download"
                                 }
                                 onClick={() => void downloadExport(job)}
-                                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#E8EBEF] px-3.5 py-1.5 text-xs font-semibold text-[#0D0F12] transition hover:bg-white disabled:opacity-60"
+                                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#B69ED8] px-3.5 py-1.5 text-xs font-semibold text-[#171321] transition hover:bg-[#C5B1E3] disabled:opacity-60"
                               >
                                 {downloadingId === job.id ? (
                                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1659,7 +1659,7 @@ export function ProjectExportModal({
                   data-testid={primaryTestId}
                   disabled={primaryButtonDisabled}
                   onClick={handlePrimaryAction}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#E8EBEF] px-4 py-1.5 text-xs font-semibold text-[#0D0F12] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-45"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#B69ED8] px-4 py-1.5 text-xs font-semibold text-[#171321] transition hover:bg-[#C5B1E3] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   {primaryButtonLoading ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1689,7 +1689,7 @@ export function ProjectExportModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="inline-flex min-h-[36px] items-center rounded-lg bg-[#E8EBEF] px-4 py-1.5 text-xs font-semibold text-[#0D0F12] transition hover:bg-white"
+                  className="inline-flex min-h-[36px] items-center rounded-lg bg-[#B69ED8] px-4 py-1.5 text-xs font-semibold text-[#171321] transition hover:bg-[#C5B1E3]"
                 >
                   Done
                 </button>
