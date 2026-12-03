@@ -5,14 +5,14 @@ import { Player } from "./Player";
 import { samples } from "./media";
 
 const ARC_GLYPHS = [
-  { char: "C", x: 112, y: 500, rot: -8, sx: 0.94, sy: 1.0, dx: 20, dy: 14 },
-  { char: "A", x: 306, y: 468, rot: -5, sx: 0.96, sy: 1.02, dx: 15, dy: 12 },
-  { char: "P", x: 514, y: 444, rot: -2.5, sx: 0.98, sy: 1.03, dx: 10, dy: 10 },
-  { char: "T", x: 716, y: 430, rot: -0.8, sx: 1.0, sy: 1.04, dx: 4, dy: 9 },
-  { char: "I", x: 866, y: 428, rot: 0.8, sx: 1.0, sy: 1.04, dx: -4, dy: 9 },
-  { char: "O", x: 1020, y: 438, rot: 2.5, sx: 0.98, sy: 1.03, dx: -10, dy: 10 },
-  { char: "N", x: 1244, y: 462, rot: 5, sx: 0.96, sy: 1.02, dx: -15, dy: 12 },
-  { char: "S", x: 1476, y: 498, rot: 8, sx: 0.94, sy: 1.0, dx: -20, dy: 14 },
+  { char: "C", x: 112, y: 526, rot: -8, sx: 0.94, sy: 1.0, dx: 20, dy: 14 },
+  { char: "A", x: 306, y: 494, rot: -5, sx: 0.96, sy: 1.02, dx: 15, dy: 12 },
+  { char: "P", x: 514, y: 470, rot: -2.5, sx: 0.98, sy: 1.03, dx: 10, dy: 10 },
+  { char: "T", x: 716, y: 456, rot: -0.8, sx: 1.0, sy: 1.04, dx: 4, dy: 9 },
+  { char: "I", x: 866, y: 454, rot: 0.8, sx: 1.0, sy: 1.04, dx: -4, dy: 9 },
+  { char: "O", x: 1020, y: 464, rot: 2.5, sx: 0.98, sy: 1.03, dx: -10, dy: 10 },
+  { char: "N", x: 1244, y: 488, rot: 5, sx: 0.96, sy: 1.02, dx: -15, dy: 12 },
+  { char: "S", x: 1476, y: 524, rot: 8, sx: 0.94, sy: 1.0, dx: -20, dy: 14 },
 ];
 
 const EXTRUDE_STEPS = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
@@ -145,24 +145,24 @@ export function HeroPoster() {
           >
             <defs>
               <linearGradient id="cp-arc-face" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#1E1920" />
-                <stop offset="42%" stopColor="#1B1821" />
-                <stop offset="82%" stopColor="#15121B" />
-                <stop offset="100%" stopColor="#0C0910" />
+                <stop offset="0%" stopColor="#16131A" />
+                <stop offset="45%" stopColor="#141117" />
+                <stop offset="85%" stopColor="#110E15" />
+                <stop offset="100%" stopColor="#0C0A10" />
               </linearGradient>
               <linearGradient id="cp-arc-rim" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#B89EC9" stopOpacity="0.82" />
-                <stop offset="28%" stopColor="#7C638C" stopOpacity="0.46" />
-                <stop offset="68%" stopColor="#3B303E" stopOpacity="0.24" />
-                <stop offset="100%" stopColor="#15121B" stopOpacity="0.06" />
+                <stop offset="0%" stopColor="#B89EC9" stopOpacity="0.56" />
+                <stop offset="28%" stopColor="#7C638C" stopOpacity="0.28" />
+                <stop offset="68%" stopColor="#382D40" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="#141117" stopOpacity="0.03" />
               </linearGradient>
               <linearGradient id="cp-arc-wall" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#36293A" />
-                <stop offset="45%" stopColor="#19161F" />
-                <stop offset="100%" stopColor="#0C0910" />
+                <stop offset="0%" stopColor="#34283D" />
+                <stop offset="45%" stopColor="#18141E" />
+                <stop offset="100%" stopColor="#0C0A10" />
               </linearGradient>
-              <filter id="cp-arc-glow" x="-10%" y="-10%" width="120%" height="120%">
-                <feGaussianBlur stdDeviation="7" result="blur" />
+              <filter id="cp-arc-glow" x="-12%" y="-12%" width="124%" height="124%">
+                <feGaussianBlur stdDeviation="8" result="blur" />
                 <feMerge>
                   <feMergeNode in="blur" />
                   <feMergeNode in="SourceGraphic" />
@@ -185,8 +185,8 @@ export function HeroPoster() {
                       y={oy}
                       textAnchor="middle"
                       className="cp-arc-svg-wall"
-                      fill={step > 6 ? "#0C0910" : step > 3 ? "#19161F" : "url(#cp-arc-wall)"}
-                      opacity={step === 10 ? 0.88 : 1}
+                      fill={step > 6 ? "#0C0A10" : step > 3 ? "#15111B" : "url(#cp-arc-wall)"}
+                      opacity={step === 10 ? 0.85 : 1}
                     >
                       {g.char}
                     </text>
@@ -198,9 +198,9 @@ export function HeroPoster() {
                   textAnchor="middle"
                   className="cp-arc-svg-glow"
                   fill="none"
-                  stroke="#8C719D"
-                  strokeWidth="3.2"
-                  strokeOpacity="0.28"
+                  stroke="#9C80B2"
+                  strokeWidth="2.8"
+                  strokeOpacity="0.26"
                   filter="url(#cp-arc-glow)"
                 >
                   {g.char}
@@ -212,7 +212,7 @@ export function HeroPoster() {
                   className="cp-arc-svg-face"
                   fill="url(#cp-arc-face)"
                   stroke="url(#cp-arc-rim)"
-                  strokeWidth="2.1"
+                  strokeWidth="1.4"
                   strokeLinejoin="round"
                 >
                   {g.char}
