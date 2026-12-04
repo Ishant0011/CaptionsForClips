@@ -7,11 +7,13 @@ import { ChevronDown, FolderKanban, LogOut, Upload, User } from "lucide-react";
 interface AccountMenuProps {
   userEmail: string;
   compactMobile?: boolean;
+  compactDesktop?: boolean;
 }
 
 export function AccountMenu({
   userEmail,
   compactMobile = false,
+  compactDesktop = false,
 }: AccountMenuProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -56,11 +58,19 @@ export function AccountMenu({
         </span>
         <span
           data-testid="user-email"
-          className="hidden max-w-[160px] truncate sm:inline"
+          className={
+            compactDesktop
+              ? "sr-only"
+              : "hidden max-w-[160px] truncate sm:inline"
+          }
         >
           {userEmail}
         </span>
-        {!compactMobile && <span className="sm:hidden">Account</span>}
+        {compactDesktop ? (
+          <span className="hidden sm:inline">Account</span>
+        ) : (
+          !compactMobile && <span className="sm:hidden">Account</span>
+        )}
         <ChevronDown
           className={`h-3.5 w-3.5 text-ink-muted transition ${
             open ? "rotate-180" : ""

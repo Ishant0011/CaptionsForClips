@@ -5,7 +5,6 @@ import { HOMEPAGE_TITLE, SITE_DESCRIPTION, SITE_NAME, getPublicOrigin } from "@/
 import { getVerifiedUser } from "@/lib/supabase/server";
 import { HeroPoster } from "@/components/caption-poster/HeroPoster";
 import { PosterDemos } from "@/components/caption-poster/PosterDemos";
-import { HomeLiveHookDemo } from "@/components/HomeLiveHookDemo";
 import manifest from "@/components/caption-poster/manifest.json";
 import "./caption-poster.css";
 
@@ -51,20 +50,20 @@ export default async function HomePage() {
           <Link className="cp-brand" href="/" prefetch={false}><CaptionMark animate />ClipCaptions</Link>
           <div className="cp-nav">
             <a href="#how-it-works">How it works</a>
-            {user ? <><a className="cp-nav-action" href="/projects">Projects</a>{user.email && <AccountMenu userEmail={user.email} compactMobile />}</> : <a className="cp-nav-action" href="/login?mode=signin">Sign in</a>}
+            {user ? <><a className="cp-nav-action" href="/projects">Projects</a>{user.email && <AccountMenu userEmail={user.email} compactMobile compactDesktop />}</> : <a className="cp-nav-action" href="/login?mode=signin">Sign in</a>}
           </div>
         </nav>
       </header>
       <main>
         <HeroPoster />
         <PosterDemos />
-        <div className="cp-shell pb-10">
-          <HomeLiveHookDemo />
-        </div>
         <section id="faq" className="cp-section cp-faq">
-          <div className="cp-shell cp-split">
-            <h2>Before you upload.</h2>
-            <div>
+          <div className="cp-shell cp-faq-layout">
+            <div className="cp-faq-intro">
+              <h2>Before you upload.</h2>
+              <p>Quick answers on accounts, caption timing, formats, and private footage.</p>
+            </div>
+            <div className="cp-faq-list">
               {faq.map(([id, question, answer]) => (
                 <details key={id} id={`faq-${id}`} open={id === "privacy" || undefined}>
                   <summary>{question}</summary><p>{answer}</p>
@@ -75,29 +74,45 @@ export default async function HomePage() {
         </section>
         <section className="cp-section cp-close">
           <div aria-hidden="true" className="cp-close-frames"><i /><i /><i /></div>
-          <h2>Caption your next clip.</h2>
-          <p style={{ margin: "0 auto 1.25rem", textAlign: "center" }}>Start with your own video or try the sample editor.</p>
-          <div className="cp-actions">
-            <a className="cp-button cp-primary" href="/upload">Upload a clip</a>
-            <a className="cp-button" href="/studio">Try the editor</a>
+          <div className="cp-shell cp-close-inner">
+            <h2>Caption your next clip.</h2>
+            <p className="cp-close-desc">Start with your own video or try the sample editor.</p>
+            <div className="cp-actions">
+              <a className="cp-button cp-primary" href="/upload">Upload a clip</a>
+              <a className="cp-button cp-secondary" href="/studio">Try the sample editor</a>
+            </div>
           </div>
         </section>
       </main>
-      <footer className="cp-footer cp-shell">
-        <Link className="cp-brand" href="/" prefetch={false}><CaptionMark />ClipCaptions</Link>
-        <nav aria-label="Footer navigation">
-          <a href="/upload">Upload</a><a href="/studio">Sample Studio</a>
-          {user && <a href="/projects">Projects</a>}
-          <a href="#how-it-works">How it works</a><a href="#gallery">Caption styles</a>
-          <a href="#faq-privacy">Footage privacy FAQ</a>
-          <Link href="/privacy" prefetch={false}>Privacy</Link>
-          <Link href="/terms" prefetch={false}>Terms</Link>
-          <Link href="/copyright" prefetch={false}>Copyright</Link>
-        </nav>
-        <details><summary>Sample media credits</summary>
-          <p>Edited stock footage from Pexels with synthetic, off-camera English narration by Flite.</p>
-          <ul>{manifest.files.map((clip) => <li key={clip.filename}><a href={clip.source}>{clip.credit}</a></li>)}</ul>
-        </details>
+      <footer className="cp-footer">
+        <div className="cp-shell cp-footer-grid">
+          <div>
+            <Link className="cp-brand" href="/" prefetch={false}><CaptionMark />ClipCaptions</Link>
+            <p className="cp-footer-note">Word-timed captions styled for vertical clips and exported cleanly to MP4 or SRT.</p>
+          </div>
+          <nav className="cp-footer-col" aria-label="Product links">
+            <h3>Product</h3>
+            <a href="/upload">Upload a clip</a>
+            <a href="/studio">Try the sample editor</a>
+            {user && <a href="/projects">Projects</a>}
+            <a href="#how-it-works">How it works</a>
+            <a href="#gallery">Caption styles</a>
+          </nav>
+          <nav className="cp-footer-col" aria-label="Legal and privacy links">
+            <h3>Policies</h3>
+            <a href="#faq-privacy">Footage privacy FAQ</a>
+            <Link href="/privacy" prefetch={false}>Privacy</Link>
+            <Link href="/terms" prefetch={false}>Terms</Link>
+            <Link href="/copyright" prefetch={false}>Copyright</Link>
+          </nav>
+          <div className="cp-footer-col">
+            <h3>Sample credits</h3>
+            <details><summary>Sample media credits</summary>
+              <p>Edited stock footage from Pexels with synthetic, off-camera English narration by Flite.</p>
+              <ul>{manifest.files.map((clip) => <li key={clip.filename}><a href={clip.source}>{clip.credit}</a></li>)}</ul>
+            </details>
+          </div>
+        </div>
       </footer>
     </div>
   );
