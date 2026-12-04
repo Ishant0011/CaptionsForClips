@@ -266,11 +266,6 @@ export function HeroPoster() {
           <span>Captions</span> <span>that</span> <span>stop the</span>{" "}
           <span>scroll.</span>
         </h1>
-        <div className="cp-hero-player">
-          <div className="cp-hero-player-scroll">
-            <Player sample={samples[0]} label="Creator sample" style="Kinetic" hero keepVisibleCue />
-          </div>
-        </div>
         <div className="cp-hero-cta-block">
           <p className="cp-hero-desc">
             Automatically caption your videos. Edit the words, timing, and style, then download a clip ready to post.
@@ -284,6 +279,11 @@ export function HeroPoster() {
             </a>
           </div>
           <p className="cp-hero-sample-note">No account needed for the sample</p>
+        </div>
+        <div className="cp-hero-player">
+          <div className="cp-hero-player-scroll">
+            <Player sample={samples[0]} label="Creator sample" style="Kinetic" hero keepVisibleCue />
+          </div>
         </div>
       </div>
     </section>
