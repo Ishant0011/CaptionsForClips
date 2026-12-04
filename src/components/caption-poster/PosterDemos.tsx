@@ -351,7 +351,7 @@ function HowItWorksDemo() {
           <section ref={placement} className="cp-placement-card" id="placement">
             <span className="cp-step-badge cp-step-badge--light">3 · Caption placement</span>
             <h3>Caption placement.</h3>
-            <p>Move the caption into the frame&rsquo;s safe area so feed controls never cover your words.</p>
+            <p>Preview where feed controls might cover your caption.</p>
             <div ref={mobilePreview} className="cp-mobile-preview cp-preview-slot" style={cameraPoster} />
             <div className="cp-timing-row-head">
               <label htmlFor="cp-position">Caption position</label>
@@ -411,24 +411,30 @@ function FinishedExportDemo() {
  * Per brand rules, no lookalike marks, unlicensed icon-pack brand glyphs, or hotlinked remote SVGs are used.
  * Each platform uses an equally weighted text-labeled card with a clean slot ready for verified local official marks.
  */
-const PLATFORM_CARDS = [
+const PLATFORM_CHOICES = [
+  {
+    id: null,
+    name: "Clean",
+    slotCode: "CLEAN",
+    hint: "Exact downloadable MP4 without guide overlays",
+  },
   {
     id: 1,
     name: "Instagram Reels",
     slotCode: "REELS",
-    hint: "Check bottom caption & right action rail",
+    hint: "Bottom caption & right action rail",
   },
   {
     id: 2,
     name: "TikTok",
     slotCode: "TIKTOK",
-    hint: "Check lower handle stack & right action rail",
+    hint: "Lower handle stack & right action rail",
   },
   {
     id: 0,
     name: "YouTube Shorts",
     slotCode: "SHORTS",
-    hint: "Check lower title area & right action column",
+    hint: "Lower title area & right action column",
   },
 ] as const;
 
@@ -436,48 +442,39 @@ function PlatformShowcase() {
   const [platform, setPlatform] = useState<number | null>(null);
   return <section className="cp-section cp-light cp-platforms-showcase" id="platforms" data-testid="home-platforms-showcase">
     <div className="cp-shell">
-      <div className="cp-platforms-header">
-        <h2>One export. Three feeds.</h2>
-        <p>Download a vertical MP4 with captions, then upload it to Instagram Reels, TikTok, or YouTube Shorts.</p>
-      </div>
+      <div className="cp-platforms-layout">
+        <div className="cp-platforms-main">
+          <div className="cp-platforms-header">
+            <h2>One export. Three feeds.</h2>
+            <p>Download a vertical MP4 with captions above, then upload it yourself to Instagram Reels, TikTok, or YouTube Shorts.</p>
+          </div>
 
-      <div
-        className="cp-platforms-cards"
-        role="radiogroup"
-        aria-label="Preview platform guides"
-        data-testid="platform-guides-selector"
-      >
-        {PLATFORM_CARDS.map((card) => {
-          const selected = platform === card.id;
-          return (
-            <button
-              key={card.name}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              data-testid={`guide-choice-${card.name.toLowerCase().replaceAll(" ", "-")}`}
-              className={selected ? "cp-platform-card is-selected" : "cp-platform-card"}
-              onClick={() => setPlatform(card.id)}
-            >
-              <span className="cp-platform-logo-slot" aria-hidden="true">{card.slotCode}</span>
-              <span className="cp-platform-card-name">{card.name}</span>
-              <span className="cp-platform-card-hint">{card.hint}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="cp-platforms-stage">
-        <div className="cp-platforms-controls">
-          <button
-            type="button"
-            aria-pressed={platform === null}
-            data-testid="guide-choice-clean"
-            className={platform === null ? "cp-clean-btn is-selected" : "cp-clean-btn"}
-            onClick={() => setPlatform(null)}
+          <div
+            className="cp-platforms-cards"
+            role="radiogroup"
+            aria-label="Preview platform guides"
+            data-testid="platform-guides-selector"
           >
-            Clean preview
-          </button>
+            {PLATFORM_CHOICES.map((card) => {
+              const selected = platform === card.id;
+              return (
+                <button
+                  key={card.name}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  data-testid={`guide-choice-${card.name.toLowerCase().replaceAll(" ", "-")}`}
+                  className={selected ? "cp-platform-card is-selected" : "cp-platform-card"}
+                  onClick={() => setPlatform(card.id)}
+                >
+                  <span className="cp-platform-logo-slot" aria-hidden="true">{card.slotCode}</span>
+                  <span className="cp-platform-card-name">{card.name}</span>
+                  <span className="cp-platform-card-hint">{card.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+
           <p className="cp-platforms-disclaimer">
             Preview guides are approximate and vary by device and placement. Guides aren&rsquo;t included in the downloaded video.
           </p>

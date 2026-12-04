@@ -3,27 +3,36 @@ import { BILLING_PLANS, type BillingMode } from "@/lib/billing/catalog";
 interface PricingSectionProps {
   billingMode: BillingMode;
   isSignedIn: boolean;
+  headingLevel?: "h1" | "h2";
 }
 
 export function PricingSection({
   billingMode,
   isSignedIn,
+  headingLevel = "h2",
 }: PricingSectionProps) {
   const isTestMode = billingMode === "test";
+  const Heading = headingLevel;
 
   return (
     <section
       className="cp-section cp-pricing"
       id="pricing"
-      data-testid="home-pricing"
+      data-testid="standalone-pricing"
     >
       <div className="cp-shell">
         <div className="cp-pricing-header">
-          <h2>Pricing</h2>
+          <Heading>Pricing</Heading>
           <p>
             Monthly INR plans for India checkout. Caption minutes are measured
             from the duration of media submitted for transcription.
           </p>
+          {!isTestMode && (
+            <p className="cp-pricing-availability" role="status">
+              Paid checkout is currently disabled while India billing is in
+              review. First Cut and the guest sample editor are live today.
+            </p>
+          )}
         </div>
 
         <div className="cp-pricing-grid">
@@ -53,7 +62,7 @@ export function PricingSection({
                     )}
                   </div>
 
-                  {/* Identical aligned slot on every card: Price -> Minutes -> Export ceiling */}
+                  {/* Identical aligned slot on every card: Price -> Minutes -> Export ceiling (shown once) */}
                   <div className="cp-pricing-price">
                     <span className="cp-pricing-amount">
                       {plan.priceLabelInr}
@@ -70,7 +79,11 @@ export function PricingSection({
                     </div>
                     <div>
                       <dt>Export ceiling</dt>
-                      <dd>{plan.maxExportLabel}</dd>
+                      <dd>
+                        {plan.id === "master_cut"
+                          ? "MP4 up to 4K (where supported)"
+                          : plan.maxExportLabel}
+                      </dd>
                     </div>
                   </dl>
                 </div>
@@ -83,7 +96,7 @@ export function PricingSection({
 
                 <div className="cp-pricing-action">
                   {!isPaid ? (
-                    <a className="cp-button cp-pricing-btn" href="/upload">
+                    <a className="cp-button cp-primary cp-pricing-btn" href="/upload">
                       Start with First Cut
                     </a>
                   ) : isTestMode ? (
@@ -102,7 +115,7 @@ export function PricingSection({
                       className="cp-pricing-status"
                       data-testid={`pricing-unavailable-${plan.id}`}
                     >
-                      India checkout coming soon
+                      Checkout disabled
                     </span>
                   )}
                 </div>
@@ -131,7 +144,7 @@ export function PricingSection({
             their original resolution and are not automatically upscaled.
             {isTestMode
               ? " Razorpay India Test Mode is enabled for approved testers; live charging is off."
-              : " Paid plans are informational while live billing is disabled."}
+              : " Live charging is disabled."}
           </p>
         </div>
       </div>

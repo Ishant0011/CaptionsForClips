@@ -149,6 +149,12 @@ export function BillingAccountView({
         </div>
         <div className="flex items-center gap-3">
           <Link
+            href="/pricing"
+            className="rounded-xl border border-[#383043] bg-[#1B1722] px-4 py-2 text-xs font-semibold text-[#D6C9EE] transition hover:border-[#B59ED8]"
+          >
+            View plans
+          </Link>
+          <Link
             href="/projects"
             className="rounded-xl border border-[#383043] bg-[#1B1722] px-4 py-2 text-xs font-semibold text-[#FEF8E8] transition hover:border-[#B59ED8]"
           >
