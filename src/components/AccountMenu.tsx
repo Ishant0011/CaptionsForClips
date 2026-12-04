@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, FolderKanban, LogOut, Upload, User } from "lucide-react";
+import { ChevronDown, CreditCard, FolderKanban, LogOut, Upload, User } from "lucide-react";
 
 interface AccountMenuProps {
   userEmail: string;
@@ -112,6 +112,16 @@ export function AccountMenu({
             >
               <Upload className="h-3.5 w-3.5 text-accent" />
               <span>Upload clip</span>
+            </Link>
+
+            <Link
+              href="/billing"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-ink-secondary transition hover:bg-elevated hover:text-ink"
+            >
+              <CreditCard className="h-3.5 w-3.5 text-accent" />
+              <span>Billing</span>
             </Link>
           </div>
 
