@@ -20,28 +20,28 @@ export function ClipCaptionsMark({
       aria-hidden="true"
       className={className}
     >
-      <rect width="64" height="64" rx="16" fill="#100E13" />
+      <rect width="64" height="64" rx="16" fill="#120F14" />
       <rect
         x="4"
         y="4"
         width="56"
         height="56"
         rx="13"
-        stroke="#B69ED8"
+        stroke="#B59ED8"
         strokeWidth="4"
       />
-      <rect x="13" y="20" width="22" height="8" rx="4" fill="#FEF8E6" />
+      <rect x="13" y="20" width="22" height="8" rx="4" fill="#FEF8E8" />
       <rect
         x="39"
         y="20"
         width="12"
         height="8"
         rx="4"
-        fill="#FEF8E6"
+        fill="#FEF8E8"
         fillOpacity="0.68"
       />
-      <rect x="13" y="36" width="20" height="8" rx="4" fill="#B69ED8" />
-      <rect x="37" y="36" width="14" height="8" rx="4" fill="#FEF8E6" />
+      <rect x="13" y="36" width="20" height="8" rx="4" fill="#B59ED8" />
+      <rect x="37" y="36" width="14" height="8" rx="4" fill="#FEF8E8" />
     </svg>
   );
 }

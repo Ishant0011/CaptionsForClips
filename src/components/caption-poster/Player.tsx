@@ -163,7 +163,19 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
               setTime(video.currentTime);
               if (!video.requestVideoFrameCallback) paintOriginal();
             }} />
-          {platform !== undefined && platform !== null && <div key={platform} className="cp-platform-guide" data-platform={platform} aria-hidden="true"><i /><i /><i /><b /><b /></div>}
+          {/* Approximate vertical feed UI occlusion zones (not pixel-perfect organic layouts;
+              referenced conceptually from standard 9:16 Reels, TikTok, and Shorts ad safe-area guides).
+              Anchored directly to .cp-frame (which matches the 9:16 displayed video rect) and never baked into downloads. */}
+          {platform !== undefined && platform !== null && (
+            <div key={platform} className="cp-platform-guide" data-platform={platform} aria-hidden="true">
+              <div className="cp-pg-rail">
+                <span>Actions</span>
+              </div>
+              <div className="cp-pg-bottom">
+                <span>Caption &amp; handle</span>
+              </div>
+            </div>
+          )}
           {guides && <div className="cp-guides" role="img" aria-label="Caption safe area" />}
           {!baked && captions && <div className={compare && !captioned ? "cp-desktop-caption" : undefined}><Caption cue={cue} style={style} time={displayTime} position={position} /></div>}
         </div>

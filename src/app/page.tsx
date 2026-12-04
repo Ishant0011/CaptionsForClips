@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AccountMenu } from "@/components/AccountMenu";
+import { ClipCaptionsMark } from "@/components/ClipCaptionsLogo";
 import { HOMEPAGE_TITLE, SITE_DESCRIPTION, SITE_NAME, getPublicOrigin } from "@/lib/site";
 import { getVerifiedUser } from "@/lib/supabase/server";
 import { HeroPoster } from "@/components/caption-poster/HeroPoster";
@@ -16,27 +17,32 @@ export const metadata: Metadata = {
 };
 
 const faq = [
-  ["signin", "Can I try it without an account?", "Yes. Try the homepage demos and edit the built-in clip in Sample Studio. Sign in to upload footage or save a project."],
-  ["generation", "Where do captions come from?", "ClipCaptions transcribes the audio and uses word timestamps to build captions you can edit."],
-  ["editing", "Can I edit words and timing?", "Yes. Correct transcript text and adjust cue and word timing in the project editor."],
-  ["formats", "What files can I upload?", "Upload MP4, MOV, MP3, or WAV up to 150 MiB and 3 minutes. Audio-only files get a vertical stage for MP4 export."],
-  ["export", "Are captions baked into the MP4?", "Yes. The rendered MP4 includes the captions in the picture, so they show on playback without a separate subtitle file."],
-  ["privacy", "How is my footage handled?", "Uploads and rendered exports use private storage. The app checks project ownership before issuing short-lived media links. The homepage demos use prepared samples."],
+  [
+    "signin",
+    "Can I try it first?",
+    "Yes. Try the homepage demos and edit the built-in clip in Sample Studio without an account. Sign in to upload your own footage or save a project.",
+  ],
+  [
+    "formats",
+    "Which files can I upload?",
+    "Upload MP4, MOV, MP3, or WAV up to 150 MiB and 3 minutes. Audio-only files get a vertical stage for MP4 export.",
+  ],
+  [
+    "editing",
+    "Can I edit words and timing?",
+    "Yes. Correct transcript text, adjust cue and word timing, and change caption placement in the project editor.",
+  ],
+  [
+    "export",
+    "What is the difference between MP4 and SRT?",
+    "MP4 renders your chosen caption style directly into the video so it plays anywhere without a separate subtitle file. SRT exports editable subtitle text and timing for video editors and platforms that support separate subtitle tracks.",
+  ],
+  [
+    "privacy",
+    "How is footage handled?",
+    "Uploads and rendered exports use private storage. The app checks project ownership before issuing short-lived media links. The homepage demos use prepared local samples.",
+  ],
 ] as const;
-
-function CaptionMark({ animate = false }: { animate?: boolean }) {
-  return (
-    <svg className="cp-caption-mark" data-intro={animate || undefined} viewBox="0 0 32 32" width="25" height="25" aria-hidden="true">
-      <path className="cp-mark-corners" d="M4 10V6a2 2 0 0 1 2-2h4m12 0h4a2 2 0 0 1 2 2v4m0 12v4a2 2 0 0 1-2 2h-4m-12 0H6a2 2 0 0 1-2-2v-4" />
-      <path className="cp-mark-wave" d="M9 14v4m3-7v10m4-12v14m4-12v10m3-7v4" />
-      <path className="cp-mark-lines" d="M9 12h14M9 19h5" />
-      <g className="cp-mark-chip">
-        <rect x="17" y="16.5" width="8" height="5.5" rx="1.2" />
-        <path d="M19 19.25h4" />
-      </g>
-    </svg>
-  );
-}
 
 export default async function HomePage() {
   const user = await getVerifiedUser();
@@ -47,7 +53,10 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(website).replace(/</g, "\\u003c") }} />
       <header className="cp-header">
         <nav className="cp-shell" aria-label="Main navigation">
-          <Link className="cp-brand" href="/" prefetch={false}><CaptionMark animate />ClipCaptions</Link>
+          <Link className="cp-brand" href="/" prefetch={false} aria-label="ClipCaptions home">
+            <ClipCaptionsMark size={24} className="cp-brand-mark" />
+            ClipCaptions
+          </Link>
           <div className="cp-nav">
             <a href="#how-it-works">How it works</a>
             {user ? <><a className="cp-nav-action" href="/projects">Projects</a>{user.email && <AccountMenu userEmail={user.email} compactMobile compactDesktop />}</> : <a className="cp-nav-action" href="/login?mode=signin">Sign in</a>}
@@ -61,7 +70,7 @@ export default async function HomePage() {
           <div className="cp-shell cp-faq-layout">
             <div className="cp-faq-intro">
               <h2>Before you upload.</h2>
-              <p>Quick answers on accounts, caption timing, formats, and private footage.</p>
+              <p>Plain answers on trying it first, file limits, editing, MP4 vs. SRT, and private footage.</p>
             </div>
             <div className="cp-faq-list">
               {faq.map(([id, question, answer]) => (
@@ -87,7 +96,10 @@ export default async function HomePage() {
       <footer className="cp-footer">
         <div className="cp-shell cp-footer-grid">
           <div>
-            <Link className="cp-brand" href="/" prefetch={false}><CaptionMark />ClipCaptions</Link>
+            <Link className="cp-brand cp-footer-brand" href="/" prefetch={false} aria-label="ClipCaptions home">
+              <ClipCaptionsMark size={24} className="cp-footer-mark" />
+              ClipCaptions
+            </Link>
             <p className="cp-footer-note">Word-timed captions styled for vertical clips and exported cleanly to MP4 or SRT.</p>
           </div>
           <nav className="cp-footer-col" aria-label="Product links">
@@ -95,8 +107,9 @@ export default async function HomePage() {
             <a href="/upload">Upload a clip</a>
             <a href="/studio">Try the sample editor</a>
             {user && <a href="/projects">Projects</a>}
+            <a href="#why-clipcaptions">Why ClipCaptions?</a>
             <a href="#how-it-works">How it works</a>
-            <a href="#gallery">Caption styles</a>
+            <a href="#platforms">Platform guides</a>
           </nav>
           <nav className="cp-footer-col" aria-label="Legal and privacy links">
             <h3>Policies</h3>
