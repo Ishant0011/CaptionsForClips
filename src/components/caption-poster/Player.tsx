@@ -136,11 +136,11 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
 
   return <div ref={frame} className={`cp-player${compare ? " cp-compare-player" : ""}`} aria-label={label}>
     {compare && <div className="cp-mobile-toggle" aria-label="Comparison view">
-      <button type="button" aria-pressed={!captioned} onClick={() => setCaptioned(false)}>Without captions</button>
+      <button type="button" aria-pressed={!captioned} onClick={() => setCaptioned(false)}>Original</button>
       <button type="button" aria-pressed={captioned} onClick={() => setCaptioned(true)}>With captions</button>
     </div>}
     <div className="cp-video-grid">
-      {compare && <div className="cp-original"><span className="cp-frame-label">Without captions</span><div className="cp-frame">
+      {compare && <div className="cp-original"><span className="cp-frame-label">Original</span><div className="cp-frame">
         <canvas ref={mirror} width={360} height={640} aria-hidden="true" style={{ backgroundImage: `url(${poster})` }} />
       </div></div>}
       <div className="cp-main-video">
