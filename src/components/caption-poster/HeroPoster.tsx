@@ -273,8 +273,7 @@ export function HeroPoster() {
         </div>
         <div className="cp-hero-cta-block">
           <p className="cp-hero-desc">
-            Add timed captions to your clips. Fix the words, choose a style, and
-            download a video ready to post.
+            Automatically caption your videos. Edit the words, timing, and style, then download a clip ready to post.
           </p>
           <div className="cp-actions">
             <a className="cp-button cp-primary" href="/upload">
@@ -284,6 +283,7 @@ export function HeroPoster() {
               Try the sample editor
             </a>
           </div>
+          <p className="cp-hero-sample-note">No account needed for the sample</p>
         </div>
       </div>
     </section>

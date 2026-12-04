@@ -556,15 +556,15 @@
 @font-face{font-family:HeroBrand;src:url("/fonts/Inter-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
 
 .cp{
-  --ink:#FEF8E8;
-  --muted:#CAC4CD;
-  --paper:#F0EDF6;
-  --coral:#B59ED8;
-  --lavender:#B59ED8;
+  --ink:#FAF4E4;
+  --muted:#C9C1D0;
+  --paper:#EDE8F3;
+  --coral:#B39BD3;
+  --lavender:#B39BD3;
   --lavender-deep:#554262;
-  --surface:#151415;
+  --surface:#1A1620;
   --hero-u:min(calc(100vw / 1672),calc(100svh / 941),1.06px);
-  background:#120F14;
+  background:#100D15;
   color:var(--ink);
   overflow-x:clip;
 }
@@ -954,6 +954,18 @@
 .cp .cp-hero .cp-hero-cta-block .cp-secondary:hover{
   background:#282030;border-color:#FEF8E6;
 }
+.cp .cp-hero .cp-hero-sample-note{
+  position:absolute;
+  left:calc(836 * var(--hero-u));
+  top:calc(908 * var(--hero-u));
+  width:calc(357 * var(--hero-u));
+  margin:0;
+  font-family:Inter,Arial,sans-serif;
+  font-size:calc(13.5 * var(--hero-u));
+  color:#ACA3B6;
+  text-align:center;
+  z-index:5;
+}
 
 /* Tablet & Phone (<= 900px): header -> unified headline -> sentence -> actions -> portrait */
 @media(max-width:900px){
@@ -996,6 +1008,9 @@
   }
   .cp .cp-hero .cp-hero-cta-block .cp-button{
     width:min(100%,280px);height:50px;border-radius:18px;font-size:1rem;
+  }
+  .cp .cp-hero .cp-hero-sample-note{
+    position:static;width:auto;font-size:.82rem;margin-top:-4px;
   }
   .cp .cp-hero-player{
     order:3;position:relative;left:auto;top:auto;
@@ -1142,9 +1157,9 @@
    Continuous Editing & Export Stages, Hook Demo, Aligned Gallery, Tight Footer
    ========================================================================== */
 .cp-continuous{background:#120F14;border-block:1px solid #383043}
-.cp-light{background:#F0EDF6;color:#171321}
+.cp-light{background:#EDE8F3;color:#18121D}
 .cp-light p,.cp-light .cp-transcript p,.cp-light details p{color:#2E263B}
-.cp-light .cp-transcript summary,.cp-light details summary{color:#171321;font-weight:700}
+.cp-light .cp-transcript summary,.cp-light details summary{color:#18121D;font-weight:700}
 
 /* Scene A -> B clean cut & cohesive comparison unit */
 .cp-compare-demo{
@@ -1163,22 +1178,37 @@
 /* Scene B: One clip. Your style. + Type your own hook */
 .cp-styles-split{gap:clamp(24px,3.6vw,52px);align-items:start}
 .cp-styles .cp-rail{margin-block:1rem 1.15rem}
-.cp-styles .cp-style-card{display:flex;flex-direction:column;align-items:stretch;height:100%;padding:5px;border-radius:10px}
+.cp-styles .cp-style-card{display:flex;flex-direction:column;align-items:stretch;height:100%;padding:5px;border-radius:10px;transition:transform 180ms ease,border-color 180ms ease,box-shadow 180ms ease}
 .cp-styles .cp-thumbnail{width:100%}
-.cp-styles .cp-style-card-label{display:block;padding:7px 5px 5px;font-size:.82rem;font-weight:700;line-height:1.2;color:#FEF8E8}
-.cp-styles .cp-style-card[aria-pressed=true]{outline:2px solid #554262;outline-offset:2px;border-color:#B59ED8}
+.cp-styles .cp-style-card-label{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 6px 5px;font-size:.82rem;font-weight:700;line-height:1.2;color:#FAF4E4}
+.cp-styles .cp-style-check{color:#B39BD3;flex:none}
+.cp-styles .cp-style-card[aria-pressed=true]{outline:2px solid #554262;outline-offset:2px;border-color:#B39BD3;transform:translateY(-2px)}
 .cp-styles .cp-style-card:focus-visible{outline:3px solid #171321;outline-offset:3px}
 .cp-styles-actions{margin-top:4px}
 
 .cp-hook-wrap{margin-top:clamp(28px,3.6vw,44px);padding-top:clamp(24px,3vw,34px);border-top:1px solid rgba(23,19,33,.14)}
-.cp-hook-card{
-  background:#FFFFFF;
-  border:1px solid rgba(23,19,33,.14);
-  border-radius:16px;
-  padding:clamp(18px,2.4vw,26px);
-  color:#171321;
-  box-shadow:0 12px 30px rgba(23,19,33,.06);
+.cp-hook-wrap--dark{border-top-color:#34303D}
+.cp-hook-disclosure{border-radius:16px;border:1px solid #34303D;background:#1A1620;overflow:hidden}
+.cp-hook-summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px 22px;font-weight:700;font-size:.96rem;color:#FAF4E4;list-style:none;
 }
+.cp-hook-summary-hint{font-size:.78rem;font-weight:500;color:#C9C1D0}
+.cp-hook-card{
+  background:#F7F4FB;
+  border-top:1px solid rgba(24,18,29,.12);
+  padding:clamp(18px,2.4vw,26px);
+  color:#18121D;
+}
+.cp-hook-card label,.cp-hook-card h3{color:#18121D}
+.cp-hook-card .cp-hook-pill{
+  min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid transparent;
+  background:transparent;color:#3A3148;font-size:.8rem;font-weight:700;
+}
+.cp-hook-card .cp-hook-pill:hover{background:rgba(24,18,29,.06);border-color:transparent;color:#18121D}
+.cp-hook-card .cp-hook-pill.is-active{background:#18121D;color:#FAF4E4;border-color:#18121D}
+.cp-hook-card .cp-hook-reset{min-height:34px;padding:4px 12px;border-radius:8px;font-size:.78rem;background:#EDE8F3;color:#18121D;border:1px solid rgba(24,18,29,.24)}
+.cp-hook-card .cp-hook-reset:hover:not(:disabled){background:#FFFFFF;border-color:#554262}
 .cp-hook-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 20px}
 .cp-hook-head h3{margin:0;font-family:Inter,Arial,sans-serif;font-size:1.1rem;font-weight:800;letter-spacing:-.015em;color:#171321}
 .cp-hook-head p{margin:4px 0 0;max-width:56ch;font-size:.88rem;color:#3D344C}
@@ -1438,8 +1468,8 @@
 
 /* Dedicated Platform Showcase (#platforms): unified 4-choice group alongside single preview */
 .cp-platforms-showcase{
-  background:#F0EDF6;color:#171321;
-  border-top:1px solid rgba(23,19,33,.14);
+  background:#EDE8F3;color:#18121D;
+  border-top:1px solid rgba(24,18,29,.14);
 }
 .cp-platforms-layout{
   display:grid;
@@ -1449,7 +1479,7 @@
 }
 .cp-platforms-main{min-width:0;display:flex;flex-direction:column;gap:20px}
 .cp-platforms-header{max-width:56ch;margin-bottom:0}
-.cp-platforms-header h2{font-size:clamp(2.6rem,4.8vw,4.4rem);line-height:.9;margin-bottom:.65rem;color:#171321}
+.cp-platforms-header h2{font-size:clamp(2.5rem,4.6vw,4.2rem);line-height:.9;margin-bottom:.65rem;color:#18121D}
 .cp-platforms-header p{margin:0;color:#2E263B;font-size:1rem;line-height:1.5}
 .cp-platforms-cards{
   display:grid;
@@ -1458,30 +1488,22 @@
 }
 .cp .cp-platform-card{
   display:flex;flex-direction:column;align-items:flex-start;gap:6px;
-  width:100%;padding:15px 16px;border-radius:14px;text-align:left;
-  background:#FFFFFF;color:#171321;border:2px solid rgba(23,19,33,.16);
-  transition:border-color 160ms ease,background-color 160ms ease,box-shadow 160ms ease;
+  width:100%;padding:16px 18px;border-radius:14px;text-align:left;
+  background:#F7F4FB;color:#18121D;border:2px solid rgba(24,18,29,.16);
+  transition:border-color 180ms ease,background-color 180ms ease,box-shadow 180ms ease;
 }
 .cp .cp-platform-card:hover{border-color:#554262;background:#FFFFFF}
 .cp .cp-platform-card.is-selected{
-  background:#171321;color:#FEF8E8;border-color:#171321;
-  box-shadow:0 12px 26px rgba(23,19,33,.18);
+  background:#18121D;color:#FAF4E4;border-color:#18121D;
+  box-shadow:0 12px 26px rgba(24,18,29,.18);
 }
 .cp .cp-platform-card:focus-visible{outline:3px solid #554262;outline-offset:3px}
-.cp-platform-logo-slot{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-width:58px;height:26px;padding:0 9px;border-radius:7px;
-  background:#F0EDF6;border:1px solid rgba(23,19,33,.16);
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  font-size:.68rem;font-weight:800;letter-spacing:.08em;color:#171321;
-}
-.cp-platform-card.is-selected .cp-platform-logo-slot{
-  background:#2A2236;border-color:rgba(181,158,216,.55);color:#FEF8E8;
-}
-.cp-platform-card-name{font-size:1.02rem;font-weight:800;letter-spacing:-.015em;line-height:1.2}
-.cp-platform-card-hint{font-size:.8rem;line-height:1.35;color:#483E58}
+.cp-platform-card-top{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px}
+.cp-platform-check{color:#B39BD3;flex:none}
+.cp-platform-card-name{font-size:1.05rem;font-weight:800;letter-spacing:-.015em;line-height:1.2}
+.cp-platform-card-hint{font-size:.82rem;line-height:1.38;color:#483E58}
 .cp-platform-card.is-selected .cp-platform-card-hint{color:#D6C9EE}
-.cp-platforms-disclaimer{margin:0;font-size:.86rem;line-height:1.48;color:#2E263B;max-width:54ch}
+.cp-platforms-disclaimer{margin:0;font-size:.88rem;line-height:1.5;color:#2E263B;max-width:56ch}
 .cp-platforms-player-wrap{width:100%;max-width:330px;margin-inline:auto}
 
 @media(max-height:740px){

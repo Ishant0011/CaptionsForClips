@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, ChevronLeft, ChevronRight, Play } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { Caption, Player, type Transport } from "./Player";
 import { finishedFile, finishedPoster, mediaRoot, samples, styles, type CaptionStyle } from "./media";
 import { HomeLiveHookDemo } from "@/components/HomeLiveHookDemo";
@@ -33,21 +33,21 @@ function Rail({ name, children }: { name: string; children: ReactNode }) {
   </div>;
 }
 
-function WhyClipCaptions() {
+function WhyCaptionMyClips() {
   const heroCues = samples[0].cues.slice(0, 2);
   const exportCue = samples[8].cues[0];
   return <section className="cp-section cp-why" id="why-clipcaptions" data-testid="home-why-clipcaptions">
     <div className="cp-shell">
       <div className="cp-why-header">
-        <h2>Why ClipCaptions?</h2>
-        <p>Start with timed captions. Keep the final say on every word, every cue, and how it looks.</p>
+        <h2>Why CaptionMyClips?</h2>
+        <p>Start with a timed draft. Make it yours before you hit export.</p>
       </div>
 
       <div className="cp-why-grid">
         <article className="cp-why-card">
           <div className="cp-why-copy">
-            <h3>Start with a timed draft.</h3>
-            <p>Turn speech into captions you can review and edit. Skip typing and timing every line by hand.</p>
+            <h3>Generate a timed draft</h3>
+            <p>Turn speech into captions you can review and edit instead of typing every timestamp by hand.</p>
           </div>
           <div className="cp-why-proof cp-why-cues" aria-label="Sample timed draft cues">
             {heroCues.map((cue, idx) => (
@@ -65,7 +65,7 @@ function WhyClipCaptions() {
 
         <article className="cp-why-card">
           <div className="cp-why-copy">
-            <h3>Get the details right.</h3>
+            <h3>Fix words and timing</h3>
             <p>Correct a word, adjust when it appears, and move the caption while you watch.</p>
           </div>
           <div className="cp-why-proof cp-why-diff" aria-label="Before and after caption word correction">
@@ -86,8 +86,8 @@ function WhyClipCaptions() {
 
         <article className="cp-why-card">
           <div className="cp-why-copy">
-            <h3>Take the file you need.</h3>
-            <p>Download an MP4 with the styled captions visible, or an SRT with editable text and timing.</p>
+            <h3>Download the file you need</h3>
+            <p>Download an MP4 with styled captions visible, or an SRT with editable text and timing.</p>
           </div>
           <div className="cp-why-proof cp-why-files" aria-label="MP4 captioned still and SRT timed text comparison">
             <div className="cp-why-file-mp4">
@@ -109,7 +109,7 @@ function WhyClipCaptions() {
 
       <div className="cp-why-cta">
         <a className="cp-button cp-why-cta-btn" href="/studio">Try the sample editor</a>
-        <p className="cp-why-cta-note">Try it without uploading a clip or signing in.</p>
+        <p className="cp-why-cta-note">No account needed for the sample.</p>
       </div>
     </div>
   </section>;
@@ -122,15 +122,21 @@ function StyleDemo() {
       <div className="cp-split cp-styles-split">
         <div className="cp-style-copy">
           <h2>One clip. Your style.</h2>
-          <p>Preview nine caption styles on the same clip without losing your place.</p>
+          <p>Switch between nine caption looks while playback keeps its place.</p>
           <Rail name="caption treatment">
-            {styles.map((item) => <button type="button" key={item} className="cp-style-card" data-testid={`style-choice-${item.toLowerCase().replaceAll(" ", "-")}`} aria-pressed={item === style}
-              onClick={() => setStyle(item)}>
-              <span className="cp-thumbnail" style={{ backgroundImage: `url(${mediaRoot + coffee.poster})` }}>
-                <Caption cue={coffee.cues[0]} style={item} time={0.9} />
-              </span>
-              <span className="cp-style-card-label">{item}</span>
-            </button>)}
+            {styles.map((item) => {
+              const selected = item === style;
+              return <button type="button" key={item} className="cp-style-card" data-testid={`style-choice-${item.toLowerCase().replaceAll(" ", "-")}`} aria-pressed={selected}
+                onClick={() => setStyle(item)}>
+                <span className="cp-thumbnail" style={{ backgroundImage: `url(${mediaRoot + coffee.poster})` }}>
+                  <Caption cue={coffee.cues[0]} style={item} time={0.9} />
+                </span>
+                <span className="cp-style-card-label">
+                  <span>{item}</span>
+                  {selected && <Check size={14} aria-hidden="true" className="cp-style-check" />}
+                </span>
+              </button>;
+            })}
           </Rail>
           <div className="cp-styles-actions">
             <EditorLink>Open sample editor</EditorLink>
@@ -138,54 +144,6 @@ function StyleDemo() {
         </div>
         <div className="cp-style-preview"><Player sample={coffee} label="Coffee sample" style={style} keepVisibleCue /></div>
       </div>
-      <div className="cp-hook-wrap">
-        <HomeLiveHookDemo />
-      </div>
-    </div>
-  </section>;
-}
-
-const galleryStyles = ["Bold Stack", "Neon Trace", "Quiet Serif", "Editorial Stack"] as const;
-
-function Gallery() {
-  const [selection, setSelection] = useState<number>(0);
-  return <section className="cp-section cp-gallery" id="gallery">
-    <div className="cp-shell">
-      <div className="cp-section-header">
-        <h2>See the styles in motion.</h2>
-        <p>Select any card to play that caption look with real audio and synchronized timing.</p>
-      </div>
-      <Rail name="gallery card">
-        {galleryStyles.map((style, index) => {
-          const isActive = selection === index;
-          const clip = samples[index + 4];
-          return <article className={`cp-gallery-card${isActive ? " is-active" : ""}`} key={style}>
-            <div className="cp-gallery-head">
-              <h3>{style}</h3>
-              <span className="cp-gallery-state">{isActive ? "Active preview" : "Ready"}</span>
-            </div>
-            {isActive ? (
-              <div className="cp-gallery-media">
-                <Player sample={clip} label={`${style} example`} style={style} gallery keepVisibleCue />
-              </div>
-            ) : (
-              <div className="cp-gallery-media">
-                <button className="cp-gallery-poster" type="button" aria-label={`Play ${style} example`} onClick={() => setSelection(index)}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- local, sized poster */}
-                  <img src={mediaRoot + clip.poster} alt="" loading="lazy" width={540} height={960} />
-                  <Caption cue={clip.cues[0]} style={style} time={clip.posterTime} />
-                </button>
-                <div className="cp-gallery-slot">
-                  <button type="button" className="cp-gallery-action" onClick={() => setSelection(index)}>
-                    <Play size={15} fill="currentColor" stroke="none" aria-hidden="true" />
-                    <span>Play {style}</span>
-                  </button>
-                </div>
-              </div>
-            )}
-          </article>;
-        })}
-      </Rail>
     </div>
   </section>;
 }
@@ -199,15 +157,9 @@ const cameraPeaks = [
 function Waveform({ id, onSeek }: { id?: string; onSeek?: (time: number) => void }) {
   return <div className="cp-wave">
     <div aria-hidden="true">{cameraPeaks.map((peak, index) => <i key={index} style={{ height: `${peak}%` }} />)}</div>
-    {onSeek && <input id={id} type="range" aria-label="Seek on waveform" min="0" max={camera.seconds} step="0.01" defaultValue="0" onChange={(event) => onSeek(event.currentTarget.valueAsNumber)} />}
+    {onSeek && <input id={id} type="range" aria-label="Jump to a moment on waveform" min="0" max={camera.seconds} step="0.01" defaultValue="0" onChange={(event) => onSeek(event.currentTarget.valueAsNumber)} />}
   </div>;
 }
-
-const workflowSteps = [
-  { num: "01", title: "Upload", desc: "Add a vertical, landscape, or audio-only clip up to 3 minutes." },
-  { num: "02", title: "Edit and style", desc: "Fix a word like “Take too steps back.”, check timing, and choose your caption look." },
-  { num: "03", title: "Download", desc: "Export a burned-in MP4 or editable SRT ready to upload to your feed." },
-] as const;
 
 // A single video element follows the two beats on phones, preserving its transport.
 function SharedPreview({ mobile, poster, children }: { mobile: RefObject<HTMLDivElement | null>; poster: CSSProperties; children: ReactNode }) {
@@ -247,7 +199,7 @@ function SharedPreview({ mobile, poster, children }: { mobile: RefObject<HTMLDiv
 const initialText = "Take too steps back.";
 const editorStyles = ["Clean", "Highlight", "Quiet Serif", "Editorial Stack"] as const;
 
-function HowItWorksDemo() {
+function EditingWorkspaceDemo() {
   const player = useRef<Transport>(null);
   const placement = useRef<HTMLElement>(null);
   const mobilePreview = useRef<HTMLDivElement>(null);
@@ -272,24 +224,12 @@ function HowItWorksDemo() {
     return () => observer.disconnect();
   }, []);
 
-  return <section className="cp-section cp-camera-stage" id="how-it-works" data-testid="home-workflow">
+  return <section className="cp-section cp-camera-stage" id="editor-demo" data-testid="home-editor-workspace">
     <div className="cp-shell">
-      <div className="cp-editor-heading" id="editor-demo">
-        <h2>How it works.</h2>
-        <p>From raw clip to clean captions in three steps — try fixing the sample typo, checking timing, and moving the caption below.</p>
+      <div className="cp-editor-heading">
+        <h2>Make the captions yours.</h2>
+        <p>Edit the words, check timing, and place the caption on one steady clip.</p>
       </div>
-
-      <ol className="cp-steps-grid cp-steps-grid--inline">
-        {workflowSteps.map((item) => (
-          <li key={item.num} className="cp-step-card">
-            <span className="cp-step-num" aria-hidden="true">{item.num}</span>
-            <div className="cp-step-copy">
-              <h3>{item.title}</h3>
-              <p>{item.desc}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
 
       <div className="cp-camera-columns">
         <div className="cp-camera-preview-lane">
@@ -300,7 +240,7 @@ function HowItWorksDemo() {
 
         <div className="cp-camera-controls-lane">
           <div className="cp-editor-block">
-            <span className="cp-step-badge">1 · Fix the words</span>
+            <span className="cp-step-badge">Words</span>
             <form onSubmit={(event) => {
               event.preventDefault();
               const value = draft.trim().replace(/\s+/g, " ");
@@ -308,7 +248,7 @@ function HowItWorksDemo() {
               if (value === text) return;
               setHistory([...history, text]); setText(value); setDraft(value); setStatus("Caption updated.");
             }}>
-              <label htmlFor="cp-line">Transcript first line (try changing “too” to “two”)</label>
+              <label htmlFor="cp-line">Edit the first line (change “too” to “two”)</label>
               <input id="cp-line" value={draft} maxLength={64} onChange={(event) => setDraft(event.target.value)} />
               <div className="cp-control-row">
                 <button type="submit" className="cp-btn-primary-sm">Apply edit</button>
@@ -327,20 +267,17 @@ function HowItWorksDemo() {
                 {editorStyles.map((item) => <button type="button" key={item} aria-pressed={item === style} onClick={() => setStyle(item)}>{item}</button>)}
               </div>
             </fieldset>
-            <div className="cp-section-cta">
-              <EditorLink>Open sample editor</EditorLink>
-            </div>
           </div>
 
           <div className="cp-camera-timing-row" id="timing-demo">
-            <span className="cp-step-badge">2 · Check timing</span>
+            <span className="cp-step-badge">Timing</span>
             <div className="cp-timing-group">
-              <label htmlFor="cp-waveform-seek">Waveform seek</label>
+              <label htmlFor="cp-waveform-seek">Jump to a moment</label>
               <Waveform id="cp-waveform-seek" onSeek={(time) => player.current?.seek(time)} />
             </div>
             <div className="cp-timing-group">
               <div className="cp-timing-row-head">
-                <label htmlFor="cp-shift">Shift cue timing</label>
+                <label htmlFor="cp-shift">Move this caption earlier or later</label>
                 <output htmlFor="cp-shift">{cue.start.toFixed(2)}&ndash;{cue.end.toFixed(2)} s</output>
               </div>
               <input id="cp-shift" type="range" min={-first.start} max={(rest[0].start - first.end - 0.01).toFixed(2)} step="0.01" value={shift}
@@ -349,12 +286,12 @@ function HowItWorksDemo() {
           </div>
 
           <section ref={placement} className="cp-placement-card" id="placement">
-            <span className="cp-step-badge cp-step-badge--light">3 · Caption placement</span>
+            <span className="cp-step-badge cp-step-badge--light">Placement</span>
             <h3>Caption placement.</h3>
             <p>Preview where feed controls might cover your caption.</p>
             <div ref={mobilePreview} className="cp-mobile-preview cp-preview-slot" style={cameraPoster} />
             <div className="cp-timing-row-head">
-              <label htmlFor="cp-position">Caption position</label>
+              <label htmlFor="cp-position">Vertical position</label>
               <output htmlFor="cp-position">{position}% from top</output>
             </div>
             <input id="cp-position" type="range" min="23" max="77" value={position} onChange={(event) => setPosition(event.currentTarget.valueAsNumber)} />
@@ -364,6 +301,82 @@ function HowItWorksDemo() {
           </section>
         </div>
       </div>
+
+      <div className="cp-hook-wrap cp-hook-wrap--dark">
+        <HomeLiveHookDemo />
+      </div>
+    </div>
+  </section>;
+}
+
+const galleryStyles = ["Bold Stack", "Neon Trace", "Quiet Serif", "Editorial Stack"] as const;
+
+function Gallery() {
+  const [selection, setSelection] = useState<number>(0);
+  return <section className="cp-section cp-gallery" id="gallery">
+    <div className="cp-shell">
+      <div className="cp-section-header">
+        <h2>Styles in motion.</h2>
+        <p>Play any clip to see how different caption treatments pace real speech.</p>
+      </div>
+      <Rail name="gallery card">
+        {galleryStyles.map((style, index) => {
+          const isActive = selection === index;
+          const clip = samples[index + 4];
+          return <article className={`cp-gallery-card${isActive ? " is-active" : ""}`} key={style}>
+            <div className="cp-gallery-head">
+              <h3>{style}</h3>
+            </div>
+            {isActive ? (
+              <div className="cp-gallery-media">
+                <Player sample={clip} label={`${style} example`} style={style} gallery keepVisibleCue />
+              </div>
+            ) : (
+              <div className="cp-gallery-media">
+                <button className="cp-gallery-poster" type="button" aria-label={`Play ${style} example`} onClick={() => setSelection(index)}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- local, sized poster */}
+                  <img src={mediaRoot + clip.poster} alt="" loading="lazy" width={540} height={960} />
+                  <Caption cue={clip.cues[0]} style={style} time={clip.posterTime} />
+                </button>
+                <div className="cp-gallery-slot">
+                  <button type="button" className="cp-gallery-action" onClick={() => setSelection(index)}>
+                    <Play size={15} fill="currentColor" stroke="none" aria-hidden="true" />
+                    <span>Play {style}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </article>;
+        })}
+      </Rail>
+    </div>
+  </section>;
+}
+
+const howItWorksSteps = [
+  { num: "01", title: "Upload", desc: "Add a clip to generate a timed first draft." },
+  { num: "02", title: "Edit and style", desc: "Fix the wording, check the timing, and choose how the captions look." },
+  { num: "03", title: "Download", desc: "Post the captioned MP4 or take an editable SRT into your editing app." },
+] as const;
+
+function HowItWorksSummary() {
+  return <section className="cp-section cp-how-compact" id="how-it-works" data-testid="home-workflow">
+    <div className="cp-shell">
+      <div className="cp-section-header">
+        <h2>How it works.</h2>
+        <p>Three steps from raw footage to a finished captioned clip.</p>
+      </div>
+      <ol className="cp-steps-grid">
+        {howItWorksSteps.map((item) => (
+          <li key={item.num} className="cp-step-card">
+            <span className="cp-step-num" aria-hidden="true">{item.num}</span>
+            <div className="cp-step-copy">
+              <h3>{item.title}</h3>
+              <p>{item.desc}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>;
 }
@@ -374,22 +387,22 @@ function FinishedExportDemo() {
       <div className="cp-export-copy-lane">
         <div className="cp-export-copy">
           <h2>See the finished export.</h2>
-          <p>Download an MP4 with your styled captions baked directly into the video, or export an SRT file with editable subtitle text and timing.</p>
+          <p>MP4 keeps the styled captions in the video. SRT gives you editable text and timing.</p>
           <div className="cp-export-meta-row">
-            <span className="cp-sample-spec" data-testid="export-sample-spec">MP4 &middot; 9:16 &middot; 720 &times; 1280</span>
+            <span className="cp-sample-spec" data-testid="export-sample-spec">MP4 &middot; 9:16 &middot; 720 &times; 1280 &middot; 0:06 &middot; 3.8 MB</span>
           </div>
           <div className="cp-export-download-row">
             <a
               className="cp-button cp-primary"
               data-testid="download-sample-mp4"
               href={mediaRoot + finishedFile}
-              download="clipcaptions-ceramics-sample.mp4"
+              download="captionmyclips-ceramics-sample.mp4"
             >
               Download sample MP4
             </a>
           </div>
           <p className="cp-export-next-note">
-            Want to check where feed controls sit on top of this clip? <a href="#platforms">Preview platform guides below</a>.
+            Sign in to render your own clips in Studio, or <a href="#platforms">check platform placement guides below</a>.
           </p>
         </div>
       </div>
@@ -404,37 +417,31 @@ function FinishedExportDemo() {
 }
 
 /**
- * Official platform logo provenance & permission status:
- * - Instagram Reels: https://www.meta.com/brand/resources/instagram/instagram-brand/ (pending local official Meta SVG download)
- * - TikTok: https://developers.tiktok.com/docs/en/getting-started-design-guidelines (pending documented TikTok brand permission)
- * - YouTube Shorts: https://brand.youtube/ (pending local official YouTube Shorts SVG download)
- * Per brand rules, no lookalike marks, unlicensed icon-pack brand glyphs, or hotlinked remote SVGs are used.
- * Each platform uses an equally weighted text-labeled card with a clean slot ready for verified local official marks.
+ * Official platform brand mark status (no imitation marks or repeated text pills):
+ * - Instagram Reels: https://www.meta.com/brand/resources/instagram/instagram-brand/ (pending local official SVG)
+ * - TikTok: https://developers.tiktok.com/docs/en/getting-started-design-guidelines (pending written brand permission)
+ * - YouTube Shorts: https://brand.youtube/ (pending local official SVG)
  */
 const PLATFORM_CHOICES = [
   {
     id: null,
-    name: "Clean",
-    slotCode: "CLEAN",
-    hint: "Exact downloadable MP4 without guide overlays",
+    name: "No guide",
+    hint: "Clean preview of the downloadable MP4",
   },
   {
     id: 1,
     name: "Instagram Reels",
-    slotCode: "REELS",
-    hint: "Bottom caption & right action rail",
+    hint: "Approximate lower caption & right action rail",
   },
   {
     id: 2,
     name: "TikTok",
-    slotCode: "TIKTOK",
-    hint: "Lower handle stack & right action rail",
+    hint: "Approximate lower handle stack & right action rail",
   },
   {
     id: 0,
     name: "YouTube Shorts",
-    slotCode: "SHORTS",
-    hint: "Lower title area & right action column",
+    hint: "Approximate lower title area & right action column",
   },
 ] as const;
 
@@ -445,14 +452,14 @@ function PlatformShowcase() {
       <div className="cp-platforms-layout">
         <div className="cp-platforms-main">
           <div className="cp-platforms-header">
-            <h2>One export. Three feeds.</h2>
-            <p>Download a vertical MP4 with captions above, then upload it yourself to Instagram Reels, TikTok, or YouTube Shorts.</p>
+            <h2>Made for Reels, TikTok, and Shorts.</h2>
+            <p>See where platform buttons and descriptions may cover your captions.</p>
           </div>
 
           <div
             className="cp-platforms-cards"
             role="radiogroup"
-            aria-label="Preview platform guides"
+            aria-label="Platform placement guides"
             data-testid="platform-guides-selector"
           >
             {PLATFORM_CHOICES.map((card) => {
@@ -467,8 +474,10 @@ function PlatformShowcase() {
                   className={selected ? "cp-platform-card is-selected" : "cp-platform-card"}
                   onClick={() => setPlatform(card.id)}
                 >
-                  <span className="cp-platform-logo-slot" aria-hidden="true">{card.slotCode}</span>
-                  <span className="cp-platform-card-name">{card.name}</span>
+                  <span className="cp-platform-card-top">
+                    <span className="cp-platform-card-name">{card.name}</span>
+                    {selected && <Check size={16} aria-hidden="true" className="cp-platform-check" />}
+                  </span>
                   <span className="cp-platform-card-hint">{card.hint}</span>
                 </button>
               );
@@ -476,7 +485,7 @@ function PlatformShowcase() {
           </div>
 
           <p className="cp-platforms-disclaimer">
-            Preview guides are approximate and vary by device and placement. Guides aren&rsquo;t included in the downloaded video.
+            Preview guides are approximate and are not included in your download. Download your MP4 above, then upload it directly to Instagram Reels, TikTok, or YouTube Shorts.
           </p>
         </div>
 
@@ -573,7 +582,7 @@ export function PosterDemos() {
       <div className="cp-shell cp-split cp-compare-split">
         <div className="cp-scene-copy">
           <h2>Watch it on mute.</h2>
-          <p>See what a timed caption adds when the sound is off.</p>
+          <p>Same clip, same moment. See what captions add.</p>
           <EditorLink>Try the sample editor</EditorLink>
         </div>
         <div className="cp-scene-media">
@@ -581,10 +590,11 @@ export function PosterDemos() {
         </div>
       </div>
     </section>
-    <div data-scene="why"><WhyClipCaptions /></div>
+    <div data-scene="why"><WhyCaptionMyClips /></div>
     <div data-scene="styles"><StyleDemo /></div>
+    <div data-scene="camera"><EditingWorkspaceDemo /></div>
     <div data-scene="gallery"><Gallery /></div>
-    <div data-scene="camera"><HowItWorksDemo /></div>
+    <div data-scene="workflow"><HowItWorksSummary /></div>
     <div data-scene="export"><FinishedExportDemo /></div>
     <div data-scene="platforms"><PlatformShowcase /></div>
   </div>;
