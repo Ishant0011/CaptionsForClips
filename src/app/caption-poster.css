@@ -1502,6 +1502,85 @@
   .cp-platforms-controls{grid-column:1;grid-row:1}
 }
 
+/* Pricing Section (#pricing): 4 cards desktop, 2x2 tablet, 1-col mobile */
+.cp-pricing{
+  background:linear-gradient(180deg,#120F17 0%,#100E13 100%);
+  border-top:1px solid #383043;
+}
+.cp-pricing-header{max-width:60ch;margin-bottom:28px}
+.cp-pricing-header h2{margin-bottom:.75rem;color:#FEF8E8}
+.cp-pricing-header p{margin:0;color:#CAC4CD;font-size:1rem;line-height:1.55}
+.cp-pricing-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+  align-items:stretch;
+}
+.cp-pricing-card{
+  display:flex;flex-direction:column;gap:16px;
+  padding:20px;border-radius:16px;
+  background:#1B1722;border:1px solid #383043;
+}
+.cp-pricing-card.is-emphasized{
+  background:linear-gradient(180deg,#241D30 0%,#1B1722 100%);
+  border-color:#B59ED8;
+  box-shadow:0 0 0 1px rgba(181,158,216,.34),0 18px 38px rgba(8,6,12,.45);
+}
+.cp-pricing-top{display:flex;flex-direction:column;gap:12px}
+.cp-pricing-title-row{display:flex;flex-direction:column;gap:6px;min-height:58px}
+.cp-pricing-title-row h3{margin:0;font-size:1.5rem;line-height:1;color:#FEF8E8}
+.cp-pricing-badge{
+  display:inline-flex;align-self:flex-start;
+  padding:3px 9px;border-radius:999px;
+  background:rgba(181,158,216,.18);border:1px solid rgba(181,158,216,.46);
+  font-size:.72rem;font-weight:700;color:#E2D5F5;
+}
+.cp-pricing-price{display:flex;align-items:baseline;gap:6px;min-height:42px}
+.cp-pricing-amount{font:700 2.15rem/1 Poster,Impact,sans-serif;letter-spacing:-.01em;color:#FEF8E8}
+.cp-pricing-interval{font-size:.82rem;color:#CAC4CD}
+.cp-pricing-metrics{
+  margin:0;padding:12px;border-radius:12px;
+  background:#120F17;border:1px solid rgba(181,158,216,.16);
+  display:grid;gap:8px;
+}
+.cp-pricing-metrics dt{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#B59ED8}
+.cp-pricing-metrics dd{margin:2px 0 0;font-size:.88rem;font-weight:700;color:#FEF8E8}
+.cp-pricing-list{
+  margin:0;padding:0;list-style:none;
+  display:flex;flex-direction:column;gap:7px;flex:1;
+}
+.cp-pricing-list li{
+  font-size:.84rem;line-height:1.42;color:#CAC4CD;
+  padding-left:14px;position:relative;
+}
+.cp-pricing-list li::before{
+  content:"·";position:absolute;left:2px;top:0;color:#B59ED8;font-weight:900;
+}
+.cp-pricing-action{margin-top:auto;padding-top:6px}
+.cp .cp-pricing-btn{width:100%;min-height:44px;border-radius:10px}
+.cp-pricing-status{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;min-height:44px;padding:8px 12px;border-radius:10px;
+  background:#14111B;border:1px dashed #4A4059;
+  font-size:.8rem;font-weight:600;color:#CAC4CD;text-align:center;
+}
+.cp-pricing-footnotes{margin-top:24px;display:flex;flex-direction:column;gap:14px}
+.cp-pricing-guest-box{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;
+  padding:18px 20px;border-radius:14px;
+  background:#1B1722;border:1px solid #383043;
+}
+.cp-pricing-guest-box strong{display:block;font-size:.95rem;color:#FEF8E8}
+.cp-pricing-guest-box p{margin:4px 0 0;font-size:.86rem;color:#CAC4CD;max-width:58ch}
+.cp-pricing-notes{margin:0;font-size:.82rem;line-height:1.5;color:#CAC4CD;max-width:74ch}
+
+@media(max-width:1024px){
+  .cp-pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  .cp-pricing-grid{grid-template-columns:1fr}
+}
+
 /* Scene G: Tight FAQ, Hero-Matched Closing CTA, Clean Grouped Footer */
 .cp-faq{padding-block:clamp(44px,5vw,68px);background:#100E13}
 .cp-faq-layout{display:grid;grid-template-columns:minmax(220px,340px) minmax(0,1fr);gap:24px 48px;align-items:start}

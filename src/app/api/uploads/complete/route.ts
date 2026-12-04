@@ -14,6 +14,10 @@ import {
   MEDIA_BUCKET,
   type UploadCompleteResponse,
 } from "@/lib/uploads";
+import {
+  releaseTranscriptionReservation,
+  reserveTranscriptionMinutes,
+} from "@/lib/billing/entitlements";
 
 export async function POST(request: NextRequest) {
   if (!isSupabaseConfigured()) {
@@ -164,6 +168,19 @@ export async function POST(request: NextRequest) {
     verifiedSize = storedSize;
   }
 
+  // 3b. Atomically reserve monthly caption-minute allowance before enqueueing ingest
+  const jobKey = `ingest:${project.id}:${asset.id}`;
+  const reservation = await reserveTranscriptionMinutes({
+    userId: user.id,
+    jobKey,
+    projectId: project.id,
+    assetId: asset.id,
+    durationSeconds: 60,
+  });
+  if (!reservation.ok) {
+    return noStoreJson({ error: reservation.error }, { status: reservation.status });
+  }
+
   // 4. Atomically finalize upload and enqueue one logical ingest job in a single Postgres transaction
   const { data: rpcData, error: rpcError } = await admin.rpc(
     "finalize_upload_and_enqueue_ingest",
@@ -177,6 +194,9 @@ export async function POST(request: NextRequest) {
   );
 
   if (rpcError || !rpcData) {
+    if (reservation.enforced) {
+      await releaseTranscriptionReservation(user.id, jobKey, "enqueue_failed");
+    }
     return noStoreJson(
       { error: "Failed to finalize upload and enqueue processing job." },
       { status: 500 }

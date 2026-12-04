@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { sanitizeNextPath } from "@/lib/security/redirects";
 
-const PROTECTED_PREFIXES = ["/projects", "/upload", "/admin"];
+const PROTECTED_PREFIXES = ["/projects", "/upload", "/admin", "/billing"];
 
 /**
  * Resolves the exact origin from the incoming request headers so middleware
@@ -123,6 +123,8 @@ export const config = {
     "/upload/:path*",
     "/admin",
     "/admin/:path*",
+    "/billing",
+    "/billing/:path*",
     "/login",
   ],
 };

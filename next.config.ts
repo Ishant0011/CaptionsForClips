@@ -15,12 +15,16 @@ function buildContentSecurityPolicy(isDevelopmentServer: boolean): string {
     ? supabaseOrigin.replace(/^http/, "ws")
     : null;
 
+  const razorpayTestEnabled =
+    process.env.RAZORPAY_BILLING_MODE?.trim().toLowerCase() === "test";
+
   const connectSources = [
     "'self'",
     "https://*.supabase.co",
     "wss://*.supabase.co",
     ...(supabaseOrigin ? [supabaseOrigin] : []),
     ...(supabaseWsOrigin ? [supabaseWsOrigin] : []),
+    ...(razorpayTestEnabled ? ["https://api.razorpay.com", "https://lumberjack.razorpay.com"] : []),
   ];
 
   const mediaSources = [
@@ -40,9 +44,13 @@ function buildContentSecurityPolicy(isDevelopmentServer: boolean): string {
 
   // Next.js development runtime requires 'unsafe-eval' for source-mapped client chunks;
   // production builds and servers keep 'unsafe-eval' strictly disabled.
-  const scriptSrc = isDevelopmentServer
-    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
-    : "script-src 'self' 'unsafe-inline'";
+  const scriptParts = [
+    "'self'",
+    "'unsafe-inline'",
+    ...(isDevelopmentServer ? ["'unsafe-eval'"] : []),
+    ...(razorpayTestEnabled ? ["https://checkout.razorpay.com"] : []),
+  ];
+  const scriptSrc = `script-src ${scriptParts.join(" ")}`;
 
   return [
     "default-src 'self'",
@@ -50,6 +58,7 @@ function buildContentSecurityPolicy(isDevelopmentServer: boolean): string {
     "form-action 'self'",
     "frame-ancestors 'none'",
     "object-src 'none'",
+    ...(razorpayTestEnabled ? ["frame-src https://api.razorpay.com https://checkout.razorpay.com"] : []),
     scriptSrc,
     "style-src 'self' 'unsafe-inline'",
     `img-src ${imgSources.join(" ")}`,
@@ -129,6 +138,10 @@ export default function nextConfig(phase: string): NextConfig {
         },
         {
           source: "/upload/:path*",
+          headers: noStoreHeaders,
+        },
+        {
+          source: "/billing/:path*",
           headers: noStoreHeaders,
         },
       ];
