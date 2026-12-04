@@ -6,8 +6,6 @@ import { HOMEPAGE_TITLE, SITE_DESCRIPTION, SITE_NAME, getPublicOrigin } from "@/
 import { getVerifiedUser } from "@/lib/supabase/server";
 import { HeroPoster } from "@/components/caption-poster/HeroPoster";
 import { PosterDemos } from "@/components/caption-poster/PosterDemos";
-import { PricingSection } from "@/components/caption-poster/PricingSection";
-import { getBillingMode } from "@/lib/billing/catalog";
 import manifest from "@/components/caption-poster/manifest.json";
 import "./caption-poster.css";
 
@@ -48,7 +46,6 @@ const faq = [
 
 export default async function HomePage() {
   const user = await getVerifiedUser();
-  const billingMode = getBillingMode();
   const website = { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: getPublicOrigin(), description: SITE_DESCRIPTION };
 
   return (
@@ -56,13 +53,12 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(website).replace(/</g, "\\u003c") }} />
       <header className="cp-header">
         <nav className="cp-shell" aria-label="Main navigation">
-          <Link className="cp-brand" href="/" prefetch={false} aria-label="ClipCaptions home">
+          <Link className="cp-brand" href="/" prefetch={false} aria-label={`${SITE_NAME} home`}>
             <ClipCaptionsMark size={24} className="cp-brand-mark" />
-            ClipCaptions
+            {SITE_NAME}
           </Link>
           <div className="cp-nav">
             <a href="#how-it-works">How it works</a>
-            <a href="#pricing">Pricing</a>
             {user ? <><a className="cp-nav-action" href="/projects">Projects</a>{user.email && <AccountMenu userEmail={user.email} compactMobile compactDesktop />}</> : <a className="cp-nav-action" href="/login?mode=signin">Sign in</a>}
           </div>
         </nav>
@@ -70,7 +66,6 @@ export default async function HomePage() {
       <main>
         <HeroPoster />
         <PosterDemos />
-        <PricingSection billingMode={billingMode} isSignedIn={Boolean(user)} />
         <section id="faq" className="cp-section cp-faq">
           <div className="cp-shell cp-faq-layout">
             <div className="cp-faq-intro">
@@ -101,9 +96,9 @@ export default async function HomePage() {
       <footer className="cp-footer">
         <div className="cp-shell cp-footer-grid">
           <div>
-            <Link className="cp-brand cp-footer-brand" href="/" prefetch={false} aria-label="ClipCaptions home">
+            <Link className="cp-brand cp-footer-brand" href="/" prefetch={false} aria-label={`${SITE_NAME} home`}>
               <ClipCaptionsMark size={24} className="cp-footer-mark" />
-              ClipCaptions
+              {SITE_NAME}
             </Link>
             <p className="cp-footer-note">Word-timed captions styled for vertical clips and exported cleanly to MP4 or SRT.</p>
           </div>
@@ -112,10 +107,9 @@ export default async function HomePage() {
             <a href="/upload">Upload a clip</a>
             <a href="/studio">Try the sample editor</a>
             {user && <a href="/projects">Projects</a>}
-            <a href="#why-clipcaptions">Why ClipCaptions?</a>
+            <a href="#why-clipcaptions">Why {SITE_NAME}?</a>
             <a href="#how-it-works">How it works</a>
             <a href="#platforms">Platform guides</a>
-            <a href="#pricing">Pricing</a>
           </nav>
           <nav className="cp-footer-col" aria-label="Legal and privacy links">
             <h3>Policies</h3>

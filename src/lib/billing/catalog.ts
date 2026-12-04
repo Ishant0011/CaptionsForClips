@@ -41,9 +41,8 @@ export const BILLING_PLANS: readonly BillingPlan[] = [
     allowSavedPresets: false,
     allowTransparentMov: false,
     highlights: [
-      "5 caption minutes / month",
-      "MP4 export up to 720p (source ceiling)",
-      "Editable SRT download included",
+      "Editable SRT subtitle download",
+      "Built-in caption styles & timeline editor",
     ],
   },
   {
@@ -60,9 +59,8 @@ export const BILLING_PLANS: readonly BillingPlan[] = [
     allowTransparentMov: false,
     providerPlanEnvKey: "RAZORPAY_PLAN_JUMP_CUT",
     highlights: [
-      "60 caption minutes / month",
-      "MP4 export up to 1080p (source ceiling)",
-      "Editable SRT download included",
+      "Everything in First Cut",
+      "Higher 1080p MP4 export ceiling",
     ],
   },
   {
@@ -81,8 +79,7 @@ export const BILLING_PLANS: readonly BillingPlan[] = [
     emphasisNote: "Twice the minutes of Jump Cut",
     providerPlanEnvKey: "RAZORPAY_PLAN_MATCH_CUT",
     highlights: [
-      "120 caption minutes / month",
-      "MP4 export up to 1080p (source ceiling)",
+      "Everything in Jump Cut",
       "Saved caption presets across projects",
     ],
   },
@@ -100,9 +97,8 @@ export const BILLING_PLANS: readonly BillingPlan[] = [
     allowTransparentMov: true,
     providerPlanEnvKey: "RAZORPAY_PLAN_MASTER_CUT",
     highlights: [
-      "180 caption minutes / month",
-      "MP4 up to 4K where source & pipeline support it",
-      "Saved presets + transparent ProRes 4444 MOV",
+      "Everything in Match Cut",
+      "Transparent ProRes 4444 MOV export",
     ],
   },
 ] as const;

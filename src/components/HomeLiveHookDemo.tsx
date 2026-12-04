@@ -10,32 +10,10 @@ const HOOK_LOOKS: Array<{
   id: HookLookId;
   label: string;
   badge: string;
-  containerClass: string;
-  textClass: string;
 }> = [
-  {
-    id: "podcast",
-    label: "Podcast",
-    badge: "Warm studio plate",
-    containerClass: "bg-[#19151F]/92 border border-[#FEF8E8]/15 px-4 py-2 rounded-xl",
-    textClass: "text-[#FEF8E8] font-bold tracking-tight text-base sm:text-lg",
-  },
-  {
-    id: "tech",
-    label: "Tech Explainer",
-    badge: "High-contrast slate",
-    containerClass:
-      "bg-[#101420]/95 border border-[#B59ED8]/45 px-4 py-2 rounded-lg shadow-lg",
-    textClass:
-      "text-[#EEF0FF] font-extrabold uppercase tracking-wide text-sm sm:text-base",
-  },
-  {
-    id: "vlog",
-    label: "Vlog",
-    badge: "Punchy creator pop",
-    containerClass: "bg-[#B59ED8] px-4 py-2 rounded-xl shadow-md",
-    textClass: "text-[#151019] font-black uppercase tracking-tight text-base sm:text-lg",
-  },
+  { id: "podcast", label: "Podcast", badge: "Warm studio plate" },
+  { id: "tech", label: "Tech Explainer", badge: "High-contrast slate" },
+  { id: "vlog", label: "Vlog", badge: "Punchy creator pop" },
 ];
 
 export function HomeLiveHookDemo() {
@@ -129,13 +107,12 @@ export function HomeLiveHookDemo() {
 
         <div
           data-testid="home-hook-preview"
-          className="relative flex min-h-[124px] flex-col items-center justify-center rounded-xl border border-[#383043] bg-gradient-to-br from-[#1A1522] via-[#131018] to-[#0C0B10] p-5 text-center"
+          data-look={activeLook.id}
+          className="cp-hook-preview"
         >
-          <span className="absolute right-2.5 top-2 rounded bg-[#B59ED8]/15 px-2 py-0.5 text-[10px] font-semibold text-[#D6C9EE]">
-            {activeLook.badge}
-          </span>
-          <div className={activeLook.containerClass}>
-            <p className={`!m-0 ${activeLook.textClass}`}>
+          <span className="cp-hook-badge">{activeLook.badge}</span>
+          <div className={`cp-hook-plate cp-hook-plate--${activeLook.id}`}>
+            <p className={`cp-hook-text cp-hook-text--${activeLook.id}`}>
               {hookText.trim() || "Type a short hook above..."}
             </p>
           </div>
