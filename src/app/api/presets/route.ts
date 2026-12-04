@@ -7,6 +7,10 @@ import {
   readBoundedJson,
   validateSameOrigin,
 } from "@/lib/security/http";
+import {
+  checkSavedPresetEntitlement,
+  getUserBillingSummary,
+} from "@/lib/billing/entitlements";
 
 const MAX_PRESETS_PER_USER = 50;
 
@@ -26,6 +30,15 @@ export async function GET() {
 
   if (authError || !user) {
     return noStoreJson({ error: "Authentication required." }, { status: 401 });
+  }
+
+  const billingSummary = await getUserBillingSummary(user.id);
+  const presetEntitlement = checkSavedPresetEntitlement(billingSummary.effectivePlan);
+  if (!presetEntitlement.ok) {
+    return noStoreJson(
+      { error: presetEntitlement.error },
+      { status: presetEntitlement.status }
+    );
   }
 
   const { data, error } = await supabase
@@ -65,6 +78,15 @@ export async function POST(request: NextRequest) {
 
   if (authError || !user) {
     return noStoreJson({ error: "Authentication required." }, { status: 401 });
+  }
+
+  const billingSummary = await getUserBillingSummary(user.id);
+  const presetEntitlement = checkSavedPresetEntitlement(billingSummary.effectivePlan);
+  if (!presetEntitlement.ok) {
+    return noStoreJson(
+      { error: presetEntitlement.error },
+      { status: presetEntitlement.status }
+    );
   }
 
   const parsed = await readBoundedJson<{ name?: unknown; style?: unknown }>(

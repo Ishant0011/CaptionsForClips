@@ -15,6 +15,10 @@ import {
   validateSameOrigin,
 } from "@/lib/security/http";
 import { checkRateLimit, RATE_LIMIT_POLICIES } from "@/lib/security/rate-limit";
+import {
+  checkExportEntitlement,
+  getUserBillingSummary,
+} from "@/lib/billing/entitlements";
 
 export async function GET(
   _request: NextRequest,
@@ -207,6 +211,21 @@ export async function POST(
   });
   if (!tierCheck.ok) {
     return noStoreJson({ error: tierCheck.error }, { status: 400 });
+  }
+
+  const billingSummary = await getUserBillingSummary(user.id);
+  const resolvedShortEdgePx = Math.min(
+    tierCheck.option.width,
+    tierCheck.option.height
+  );
+  const entitlement = checkExportEntitlement({
+    plan: billingSummary.effectivePlan,
+    format: requestedFormat,
+    resolutionTier: tierCheck.option.tier,
+    resolvedShortEdgePx,
+  });
+  if (!entitlement.ok) {
+    return noStoreJson({ error: entitlement.error }, { status: entitlement.status });
   }
 
   const { data: revision, error: revError } = await supabase

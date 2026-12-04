@@ -4,6 +4,10 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { isUuid, noStoreJson, validateSameOrigin } from "@/lib/security/http";
 import { checkRateLimit, RATE_LIMIT_POLICIES } from "@/lib/security/rate-limit";
+import {
+  releaseTranscriptionReservation,
+  reserveTranscriptionMinutes,
+} from "@/lib/billing/entitlements";
 
 export async function POST(
   request: NextRequest,
@@ -46,7 +50,7 @@ export async function POST(
 
   const { data: project, error: projectError } = await supabase
     .from("projects")
-    .select("id, user_id, media_assets(id, status, user_id)")
+    .select("id, user_id, duration_ms, media_assets(id, status, user_id, duration_ms)")
     .eq("id", projectId)
     .maybeSingle();
 
@@ -67,6 +71,22 @@ export async function POST(
     );
   }
 
+  const durationMs =
+    (uploadedAsset as { duration_ms?: number | null }).duration_ms ??
+    (project as { duration_ms?: number | null }).duration_ms ??
+    60_000;
+  const jobKey = `ingest:${project.id}:${uploadedAsset.id}`;
+  const reservation = await reserveTranscriptionMinutes({
+    userId: user.id,
+    jobKey,
+    projectId: project.id,
+    assetId: uploadedAsset.id,
+    durationSeconds: Math.max(1, Math.ceil(durationMs / 1000)),
+  });
+  if (!reservation.ok) {
+    return noStoreJson({ error: reservation.error }, { status: reservation.status });
+  }
+
   const admin = createSupabaseAdminClient();
   const { data, error } = await admin.rpc("enqueue_existing_asset_ingest", {
     p_user_id: user.id,
@@ -75,6 +95,9 @@ export async function POST(
   });
 
   if (error || !data) {
+    if (reservation.enforced) {
+      await releaseTranscriptionReservation(user.id, jobKey, "enqueue_failed");
+    }
     return noStoreJson(
       { error: "Failed to enqueue processing job." },
       { status: 500 }
