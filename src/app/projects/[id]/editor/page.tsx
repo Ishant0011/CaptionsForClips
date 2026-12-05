@@ -6,7 +6,7 @@ import {
   normalizeCaptionStyle,
   type SavedCaptionPresetRow,
 } from "@/lib/caption-editor";
-import { PRIVATE_PAGE_ROBOTS } from "@/lib/site";
+import { PRIVATE_PAGE_ROBOTS, SITE_NAME } from "@/lib/site";
 import {
   createSupabaseServerClient,
   getVerifiedUser,
@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Caption Editor",
-  description: "Edit word-synced captions, styles, and exports in ClipCaptions.",
+  description: `Edit word-synced captions, styles, and exports in ${SITE_NAME}.`,
   robots: PRIVATE_PAGE_ROBOTS,
 };
 

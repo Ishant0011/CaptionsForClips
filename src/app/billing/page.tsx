@@ -8,7 +8,7 @@ import { BillingAccountView } from "@/components/BillingAccountView";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Account Billing | ClipCaptions",
+  title: "Account Billing",
   robots: PRIVATE_PAGE_ROBOTS,
 };
 

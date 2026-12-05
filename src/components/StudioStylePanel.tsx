@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_NAME } from "@/lib/site";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlignCenter,
@@ -990,7 +991,7 @@ export function StudioStylePanel({
             className="mt-0.5 truncate text-[11px] text-ink-secondary"
           >
             {activeFontDesc.supportsDevanagari
-              ? "हर शब्द साफ़ · ClipCaptions"
+              ? `हर शब्द साफ़ · ${SITE_NAME}`
               : liveCaptionSnippet || "Great short-form clips hook viewers."}
           </p>
         </div>

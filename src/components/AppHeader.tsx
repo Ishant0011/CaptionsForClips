@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/lib/site";
 import Link from "next/link";
 import { FolderKanban, Play, Upload } from "lucide-react";
 import { AccountMenu } from "@/components/AccountMenu";
@@ -15,7 +16,7 @@ export function AppHeader({ userEmail, activeNav }: AppHeaderProps) {
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <Link
             href="/"
-            aria-label="ClipCaptions home"
+            aria-label={`${SITE_NAME} home`}
             className="rounded-lg transition hover:opacity-95"
           >
             <ClipCaptionsLockup markSize={30} compact />

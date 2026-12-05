@@ -1,10 +1,11 @@
+import { SITE_NAME } from "@/lib/site";
 interface ClipCaptionsMarkProps {
   size?: number;
   className?: string;
 }
 
 /**
- * Crisp scalable ClipCaptions brand mark:
+ * Crisp scalable CaptionMyClips brand mark:
  * violet rounded frame, two subtitle rows, and one violet highlighted word.
  */
 export function ClipCaptionsMark({
@@ -63,7 +64,7 @@ export function ClipCaptionsLockup({
           compact ? "text-sm" : "text-sm sm:text-base"
         }`}
       >
-        Clip<span className="text-accent">Captions</span>
+        {SITE_NAME}
       </span>
     </span>
   );

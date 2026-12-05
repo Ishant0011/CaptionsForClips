@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_NAME } from "@/lib/site";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -61,7 +62,7 @@ export function ResetPasswordForm() {
         Set a new password
       </h1>
       <p className="mt-1.5 text-sm text-ink-secondary">
-        Choose a new password for your ClipCaptions account.
+        Choose a new password for your {SITE_NAME} account.
       </p>
 
       {error && (

@@ -1,0 +1,77 @@
+﻿.page {
+  --policy-canvas: #100d15;
+  --policy-ink: #faf4e4;
+  --policy-muted: #cac4cd;
+  --policy-link: #d5c0f5;
+  --policy-rule: #514360;
+  --policy-gutter: clamp(1rem, 5vw, 3rem);
+  --policy-width: 42rem;
+  --policy-title: clamp(2.5rem, 7vw, 4.5rem);
+  --policy-space: clamp(1.25rem, 4vw, 3rem);
+  --policy-icon: 1rem;
+  min-height: 100svh;
+  background: var(--policy-canvas);
+  color: var(--policy-ink);
+  font-family: Arial, sans-serif;
+}
+.header {
+  border-bottom: 1px solid var(--policy-rule);
+  padding: 1rem var(--policy-gutter);
+}
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  max-width: var(--policy-width);
+  margin-inline: auto;
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -.025em;
+}
+.wordmark svg { flex: none; }
+.main {
+  box-sizing: content-box;
+  max-width: var(--policy-width);
+  margin-inline: auto;
+  padding: clamp(3rem, 12vh, 7rem) var(--policy-gutter);
+  overflow-wrap: anywhere;
+}
+.main h1 {
+  margin: 0 0 var(--policy-space);
+  font-size: var(--policy-title);
+  line-height: 1.05;
+  letter-spacing: -.045em;
+}
+.status {
+  display: grid;
+  gap: 1rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 2px solid var(--policy-rule);
+  color: var(--policy-muted);
+  line-height: 1.65;
+}
+.status p { margin: 0; }
+.ownerLabel { font-weight: 700; color: var(--policy-ink); }
+.page a {
+  color: var(--policy-link);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.page a:focus-visible {
+  outline: 2px solid var(--policy-link);
+  outline-offset: 4px;
+  border-radius: .2rem;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  margin-block-start: var(--policy-space);
+}
+.back svg {
+  width: var(--policy-icon);
+  height: var(--policy-icon);
+  flex: none;
+}
