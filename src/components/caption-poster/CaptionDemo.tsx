@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Check, Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
-import { Caption } from "./Player";
+import { Caption, pauseOtherHomeVideos } from "./Player";
 import { mediaRoot, samples, type CaptionStyle, type Cue } from "./media";
 
 const camera = samples[3];
@@ -248,7 +248,11 @@ export function CaptionDemo() {
           <div ref={frame} className="cp-cd-frame">
             <video ref={video} poster={mediaRoot + camera.poster} preload="auto"
               muted={muted} playsInline aria-label="Camera sample clip" data-testid="caption-demo-video"
-              onPlay={() => { setPlaying(true); setEnded(false); }}
+              onPlay={(event) => {
+                pauseOtherHomeVideos(event.currentTarget);
+                setPlaying(true);
+                setEnded(false);
+              }}
               onPause={() => setPlaying(false)}
               onEnded={() => { stopAt.current = null; setEnded(true); }}
               onError={() => setFailed(true)}

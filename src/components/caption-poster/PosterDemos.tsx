@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { Player } from "./Player";
+import { Check, ChevronLeft, ChevronRight, Frame, RectangleVertical } from "lucide-react";
+import { Player, type PlatformGuide } from "./Player";
 import { CaptionDemo } from "./CaptionDemo";
 import { mediaRoot, samples } from "./media";
 import { HomeLiveHookDemo } from "@/components/HomeLiveHookDemo";
@@ -48,7 +48,7 @@ function Gallery() {
             <article className="cp-gallery-card" key={style}>
               <div className="cp-gallery-head"><h3>{style}</h3></div>
               <div className="cp-gallery-media">
-                <Player sample={clip} label={`${style} example`} style={style} gallery keepVisibleCue />
+                <Player sample={clip} label={`${style} example`} style={style} keepVisibleCue />
               </div>
             </article>
           ))}
@@ -92,82 +92,38 @@ function FinishedExportDemo() {
   </section>;
 }
 
-/**
- * Official platform brand mark status (no imitation marks or repeated text pills):
- * - Instagram Reels: https://www.meta.com/brand/resources/instagram/instagram-brand/ (pending local official SVG)
- * - TikTok: https://developers.tiktok.com/docs/en/getting-started-design-guidelines (pending written brand permission)
- * - YouTube Shorts: https://brand.youtube/ (pending local official SVG)
- */
 const PLATFORM_CHOICES = [
-  {
-    id: null,
-    name: "No guide",
-    hint: "Clean preview of the downloadable MP4",
-  },
-  {
-    id: 1,
-    name: "Instagram Reels",
-    hint: "Approximate lower caption & right action rail",
-  },
-  {
-    id: 2,
-    name: "TikTok",
-    hint: "Approximate lower handle stack & right action rail",
-  },
-  {
-    id: 0,
-    name: "YouTube Shorts",
-    hint: "Approximate lower title area & right action column",
-  },
+  { id: null, name: "No guide", icon: Frame },
+  { id: "reels", name: "Instagram Reels", icon: RectangleVertical },
+  { id: "tiktok", name: "TikTok", icon: RectangleVertical },
+  { id: "shorts", name: "YouTube Shorts", icon: RectangleVertical },
 ] as const;
 
 function PlatformShowcase() {
-  const [platform, setPlatform] = useState<number | null>(null);
-  return <section className="cp-section cp-light cp-platforms-showcase" id="platforms" data-testid="home-platforms-showcase">
-    <div className="cp-shell">
-      <div className="cp-platforms-layout">
-        <div className="cp-platforms-main">
-          <div className="cp-platforms-header">
-            <h2>Made for Reels, TikTok, and Shorts.</h2>
-            <p>See where platform buttons and descriptions may cover your captions.</p>
-          </div>
-
-          <div
-            className="cp-platforms-cards"
-            role="radiogroup"
-            aria-label="Platform placement guides"
-            data-testid="platform-guides-selector"
-          >
-            {PLATFORM_CHOICES.map((card) => {
-              const selected = platform === card.id;
-              return (
-                <button
-                  key={card.name}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  data-testid={`guide-choice-${card.name.toLowerCase().replaceAll(" ", "-")}`}
-                  className={selected ? "cp-platform-card is-selected" : "cp-platform-card"}
-                  onClick={() => setPlatform(card.id)}
-                >
-                  <span className="cp-platform-card-top">
-                    <span className="cp-platform-card-name">{card.name}</span>
-                    {selected && <Check size={16} aria-hidden="true" className="cp-platform-check" />}
-                  </span>
-                  <span className="cp-platform-card-hint">{card.hint}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <p className="cp-platforms-disclaimer">
-            These approximate overlays show where each app places its interface. They stay on the preview.
-          </p>
-        </div>
-
-        <div className="cp-platforms-player-wrap">
-          <Player sample={cameraExport} label="Platform guide preview" captions={false} platform={platform} />
-        </div>
+  const [platform, setPlatform] = useState<PlatformGuide | null>(null);
+  return <section className="cp-section cp-light cp-platforms-showcase" id="platforms" aria-labelledby="platforms-title" data-testid="home-platforms-showcase">
+    <div className="cp-shell cp-platforms-layout">
+      <div className="cp-platforms-main">
+        <header className="cp-platforms-header">
+          <h2 id="platforms-title">Check caption placement for Reels, TikTok, and Shorts.</h2>
+          <p>See where buttons and descriptions can cover your captions.</p>
+        </header>
+        <p id="platform-guides-help" className="cp-platforms-disclaimer">Guides are approximate and appear only in preview.</p>
+        <fieldset className="cp-platforms-cards" aria-describedby="platform-guides-help" data-testid="platform-guides-selector">
+          <legend className="cp-cd-sr">Platform placement guides</legend>
+          {PLATFORM_CHOICES.map(({ id, name, icon: Icon }) => (
+            <label key={name} className="cp-platform-card">
+              <input type="radio" name="homepage-platform-guide" value={id ?? "none"}
+                checked={platform === id} onChange={() => setPlatform(id)} />
+              <Icon className="cp-platform-icon" aria-hidden="true" />
+              <span className="cp-platform-card-name">{name}</span>
+              <Check className="cp-platform-check" aria-hidden="true" />
+            </label>
+          ))}
+        </fieldset>
+      </div>
+      <div className="cp-platforms-player-wrap">
+        <Player sample={cameraExport} label="Platform guide preview" captions={false} platform={platform} />
       </div>
     </div>
   </section>;

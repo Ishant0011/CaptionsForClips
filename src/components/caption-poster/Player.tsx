@@ -11,8 +11,19 @@ function formatShortTime(seconds: number): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-let audible: HTMLVideoElement | undefined;
-let galleryPlaying: HTMLVideoElement | undefined;
+export type PlatformGuide = "reels" | "tiktok" | "shorts";
+
+const guideDescriptions: Record<PlatformGuide, string> = {
+  reels: "Reels controls can cover the top edge, lower left, and right edge.",
+  tiktok: "TikTok controls can cover the top tabs, a tall action rail on the right, and a description across the bottom.",
+  shorts: "Shorts controls can cover the lower right and the title and description along the lower left.",
+};
+
+export function pauseOtherHomeVideos(active: HTMLVideoElement) {
+  for (const video of active.ownerDocument.querySelectorAll<HTMLVideoElement>(".cp video")) {
+    if (video !== active && !video.paused) video.pause();
+  }
+}
 
 export function Caption({ cue, style, time, position = 77 }: {
   cue?: Cue; style: CaptionStyle; time: number; position?: number;
@@ -27,10 +38,10 @@ export function Caption({ cue, style, time, position = 77 }: {
 
 export type Transport = { seek: (time: number) => void; replay: (start: number, end: number) => void };
 
-export function Player({ sample, label, style = "Clean", captions = true, cues = sample.cues, position, hero = false, compare = false, gallery = false, baked = false, guides = false, keepVisibleCue = false, platform, transport, onSeek }: {
+export function Player({ sample, label, style = "Clean", captions = true, cues = sample.cues, position, hero = false, compare = false, baked = false, guides = false, keepVisibleCue = false, platform, transport, onSeek }: {
   sample: Sample; label: string; style?: CaptionStyle; captions?: boolean; cues?: Cue[];
-  position?: number; hero?: boolean; compare?: boolean; gallery?: boolean; baked?: boolean;
-  guides?: boolean; keepVisibleCue?: boolean; platform?: number | null; transport?: Ref<Transport>; onSeek?: (time: number) => void;
+  position?: number; hero?: boolean; compare?: boolean; baked?: boolean;
+  guides?: boolean; keepVisibleCue?: boolean; platform?: PlatformGuide | null; transport?: Ref<Transport>; onSeek?: (time: number) => void;
 }) {
   const main = useRef<HTMLVideoElement>(null);
   const mirror = useRef<HTMLCanvasElement>(null);
@@ -60,19 +71,13 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
     canvas.dataset.hasFrame = "true";
   }
 
-  function activate(video: HTMLVideoElement) {
-    if (!video.muted) {
-      if (audible !== video) audible?.pause();
-      audible = video;
-    }
-    if (gallery) {
-      if (galleryPlaying !== video) galleryPlaying?.pause();
-      galleryPlaying = video;
-    }
+  function loadSource(video: HTMLVideoElement) {
+    if (!video.hasAttribute("src")) video.src = source;
   }
 
   function seek(value: number) {
     if (!main.current) return;
+    loadSource(main.current);
     main.current.currentTime = value;
     setTime(value);
     setEnded(false);
@@ -83,7 +88,7 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
     const video = main.current;
     if (!video) return;
     attempted.current = true;
-    activate(video);
+    loadSource(video);
     void video.play().catch((error: DOMException) => {
       if (error.name === "NotSupportedError" || video.error) setFailed(true);
     });
@@ -115,8 +120,6 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
     return () => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", pauseHidden);
-      if (audible === video) audible = undefined;
-      if (galleryPlaying === video) galleryPlaying = undefined;
     };
   }, [hero]);
 
@@ -146,8 +149,13 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
       <div className="cp-main-video">
         {compare && <span className="cp-frame-label">With captions</span>}
         <div className="cp-frame">
-          <video ref={main} src={source} poster={poster} preload="none" muted={muted} playsInline aria-label={label}
-            onPlay={() => { setPlaying(true); setEnded(false); setTime(main.current?.currentTime ?? 0); }}
+          <video ref={main} src={platform === undefined ? source : undefined} poster={poster} preload="none" muted={muted} playsInline aria-label={label}
+            onPlay={(event) => {
+              pauseOtherHomeVideos(event.currentTarget);
+              setPlaying(true);
+              setEnded(false);
+              setTime(event.currentTarget.currentTime);
+            }}
             onLoadedData={paintOriginal} onSeeked={paintOriginal}
             onPause={() => { setPlaying(false); }}
             onEnded={() => { stopped.current = null; setEnded(true); }}
@@ -163,17 +171,11 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
               setTime(video.currentTime);
               if (!video.requestVideoFrameCallback) paintOriginal();
             }} />
-          {/* Approximate vertical feed UI occlusion zones (not pixel-perfect organic layouts;
-              referenced conceptually from standard 9:16 Reels, TikTok, and Shorts ad safe-area guides).
-              Anchored directly to .cp-frame (which matches the 9:16 displayed video rect) and never baked into downloads. */}
-          {platform !== undefined && platform !== null && (
-            <div key={platform} className="cp-platform-guide" data-platform={platform} aria-hidden="true">
-              <div className="cp-pg-rail">
-                <span>Actions</span>
-              </div>
-              <div className="cp-pg-bottom">
-                <span>Caption &amp; handle</span>
-              </div>
+          {platform && (
+            <div key={platform} className="cp-platform-guide" data-platform={platform} role="img" aria-label={guideDescriptions[platform]}>
+              {platform !== "shorts" && <div className="cp-pg-top">{platform === "tiktok" ? "Tabs" : "Header"}</div>}
+              <div className="cp-pg-rail">Actions</div>
+              <div className="cp-pg-bottom">Description</div>
             </div>
           )}
           {guides && <div className="cp-guides" role="img" aria-label="Caption safe area" />}
@@ -201,8 +203,7 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
         if (!video) return;
         attempted.current = true;
         video.muted = !muted;
-        if (playing) activate(video);
-        setMuted(!muted);
+          setMuted(!muted);
       }}>{muted ? <VolumeX /> : <Volume2 />}</button>
       {hero && (
         <button
