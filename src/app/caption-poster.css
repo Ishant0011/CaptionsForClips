@@ -556,6 +556,7 @@
 @font-face{font-family:HeroBrand;src:url("/fonts/Inter-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
 
 .cp{
+  --canvas:#100D15;
   --ink:#FAF4E4;
   --muted:#C9C1D0;
   --paper:#EDE8F3;
@@ -639,7 +640,7 @@
   position:relative;
   isolation:isolate;
   overflow:clip;
-  --portrait-height:min(620px,calc(582 * var(--hero-u) + 10px));
+  --portrait-height:calc(582 * var(--hero-u));
   min-height:max(100svh,calc(941 * var(--hero-u)));
   display:flex;
   flex-direction:column;
@@ -648,7 +649,7 @@
     radial-gradient(ellipse 40% 42% at 50% 6%,rgba(85,66,98,.96) 0%,rgba(67,55,73,.62) 42%,rgba(30,24,36,.24) 68%,transparent 86%),
     radial-gradient(ellipse 38% 36% at 50% 42%,rgba(82,64,95,.54) 0%,rgba(44,35,52,.28) 46%,transparent 76%),
     radial-gradient(ellipse 32% 25% at 50% 76%,rgba(67,55,73,.92) 0%,rgba(54,44,62,.64) 44%,rgba(34,27,40,.30) 66%,transparent 86%),
-    linear-gradient(180deg,#120F14 0%,#120F14 52%,#0D0C13 84%,#0C0B10 100%);
+    var(--canvas);
 }
 .cp-light-wrap{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:clip}
 .cp-light-layer{
@@ -710,7 +711,7 @@
   font-family:HeroDisplay,Impact,sans-serif;
   font-weight:400;
   line-height:1;
-  color:#FEF8E6;
+  color:var(--ink);
   animation:none;
   text-shadow:0 calc(6 * var(--hero-u)) calc(18 * var(--hero-u)) rgba(8,6,12,.38);
 }
@@ -921,9 +922,9 @@
 }
 .cp .cp-hero .cp-hero-cta-block .cp-primary{
   width:calc(328 * var(--hero-u));
-  background:#B59ED8;
+  background:var(--lavender);
   color:#151019;
-  border:calc(2 * var(--hero-u)) solid #B59ED8;
+  border:calc(2 * var(--hero-u)) solid var(--lavender);
   font-family:HeroBrand,Inter,Arial,sans-serif;
   font-size:calc(25 * var(--hero-u));
   font-weight:700;

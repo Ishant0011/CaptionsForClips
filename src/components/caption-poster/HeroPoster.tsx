@@ -268,7 +268,7 @@ export function HeroPoster() {
         </h1>
         <div className="cp-hero-cta-block">
           <p className="cp-hero-desc">
-            Automatically caption your videos. Edit the words, timing, and style, then download a clip ready to post.
+            Automatic captions for short videos. Edit, style, and download your clip.
           </p>
           <div className="cp-actions">
             <a className="cp-button cp-primary" href="/upload">
