@@ -30,6 +30,7 @@ const POINTER_VARS = [
 export function HeroPoster() {
   const heroRef = useRef<HTMLElement>(null);
   const inViewRef = useRef(true);
+  const motionRef = useRef<MediaQueryList | null>(null);
   const frame = useRef(0);
   const scrollFrame = useRef(0);
   const pointer = useRef({ x: 0, y: 0 });
@@ -48,72 +49,61 @@ export function HeroPoster() {
 
   useEffect(() => {
     const el = heroRef.current;
-    const handleBlur = () => resetPointer();
-    window.addEventListener("blur", handleBlur);
+    if (!el) return;
+    const motion = window.matchMedia("(min-width: 901px) and (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)");
+    motionRef.current = motion;
 
     const updateScrollProgress = () => {
       scrollFrame.current = 0;
-      const target = heroRef.current;
-      if (!target) return;
-      if (
-        window.innerWidth <= 900 ||
-        !window.matchMedia("(prefers-reduced-motion: no-preference)").matches
-      ) {
-        target.style.setProperty("--hero-scroll", "0");
-        return;
-      }
+      if (!inViewRef.current || document.hidden || !motion.matches) return;
       const range = Math.max(320, window.innerHeight * 0.72);
-      const p = Math.min(1, Math.max(0, window.scrollY / range));
-      target.style.setProperty("--hero-scroll", p.toFixed(4));
+      const progress = Math.min(1, Math.max(0, window.scrollY / range));
+      el.style.setProperty("--hero-scroll", progress.toFixed(4));
     };
 
-    const onScroll = () => {
-      if (!inViewRef.current || scrollFrame.current) return;
+    const scheduleScroll = () => {
+      if (!inViewRef.current || document.hidden || !motion.matches || scrollFrame.current) return;
       scrollFrame.current = requestAnimationFrame(updateScrollProgress);
     };
 
-    updateScrollProgress();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    const syncMotion = () => {
+      resetPointer();
+      cancelAnimationFrame(scrollFrame.current);
+      scrollFrame.current = 0;
+      if (!motion.matches) el.style.removeProperty("--hero-scroll");
+      scheduleScroll();
+    };
 
-    let observer: IntersectionObserver | null = null;
-    if (el && typeof IntersectionObserver !== "undefined") {
-      observer = new IntersectionObserver(
-        (entries) => {
-          const visible = entries[0]?.isIntersecting ?? true;
-          inViewRef.current = visible;
-          if (!visible) {
-            resetPointer();
-          } else {
-            updateScrollProgress();
-          }
-        },
-        { threshold: 0.02 }
-      );
-      observer.observe(el);
-    }
+    const observer = new IntersectionObserver(([entry]) => {
+      inViewRef.current = entry.isIntersecting;
+      syncMotion();
+    });
+    observer.observe(el);
+    scheduleScroll();
+    window.addEventListener("blur", resetPointer);
+    window.addEventListener("scroll", scheduleScroll, { passive: true });
+    window.addEventListener("resize", scheduleScroll, { passive: true });
+    document.addEventListener("visibilitychange", syncMotion);
+    motion.addEventListener("change", syncMotion);
 
     return () => {
-      window.removeEventListener("blur", handleBlur);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      observer?.disconnect();
-      if (frame.current) {
-        cancelAnimationFrame(frame.current);
-        frame.current = 0;
-      }
-      if (scrollFrame.current) {
-        cancelAnimationFrame(scrollFrame.current);
-        scrollFrame.current = 0;
-      }
+      window.removeEventListener("blur", resetPointer);
+      window.removeEventListener("scroll", scheduleScroll);
+      window.removeEventListener("resize", scheduleScroll);
+      document.removeEventListener("visibilitychange", syncMotion);
+      motion.removeEventListener("change", syncMotion);
+      observer.disconnect();
+      resetPointer();
+      cancelAnimationFrame(scrollFrame.current);
+      scrollFrame.current = 0;
+      motionRef.current = null;
     };
   }, []);
 
   const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
     if (
-      !inViewRef.current ||
-      event.pointerType === "touch" ||
-      !window.matchMedia("(prefers-reduced-motion: no-preference)").matches
+      !inViewRef.current || document.hidden ||
+      event.pointerType !== "mouse" || !motionRef.current?.matches
     ) {
       return;
     }
@@ -132,14 +122,13 @@ export function HeroPoster() {
       const target = heroRef.current;
       if (!target) return;
       const { x, y } = pointer.current;
-      // Subtle desktop depth: 20px light, 12px rear letters, 2.6deg perspective turn
-      target.style.setProperty("--spot-x", `${(x * 20).toFixed(1)}px`);
+      target.style.setProperty("--spot-x", `${(x * 24).toFixed(1)}px`);
       target.style.setProperty("--spot-y", `${(y * 16).toFixed(1)}px`);
       target.style.setProperty("--arc-x", `${(x * -12).toFixed(1)}px`);
       target.style.setProperty("--arc-y", `${(y * -8).toFixed(1)}px`);
-      target.style.setProperty("--arc-ry", `${(x * 2.6).toFixed(2)}deg`);
-      target.style.setProperty("--glass-x", `${(x * 4).toFixed(1)}px`);
-      target.style.setProperty("--glass-y", `${(y * 3).toFixed(1)}px`);
+      target.style.setProperty("--arc-ry", `${(x * 3).toFixed(2)}deg`);
+      target.style.setProperty("--glass-x", `${(x * 6).toFixed(1)}px`);
+      target.style.setProperty("--glass-y", `${(y * 4).toFixed(1)}px`);
     });
   };
 
@@ -155,15 +144,15 @@ export function HeroPoster() {
       <link
         rel="preload"
         as="font"
-        type="font/ttf"
-        href="/fonts/Anton-Regular.ttf"
+        type="font/woff2"
+        href="/fonts/Anton-Regular.woff2"
         crossOrigin="anonymous"
       />
       <link
         rel="preload"
         as="font"
-        type="font/ttf"
-        href="/fonts/Inter-Bold.ttf"
+        type="font/woff2"
+        href="/fonts/Inter-Bold.woff2"
         crossOrigin="anonymous"
       />
       {/* Background layer 1: Restrained dusty-lavender central halo */}
@@ -188,14 +177,14 @@ export function HeroPoster() {
                 <stop offset="100%" stopColor="#0E0C12" />
               </linearGradient>
               <linearGradient id="cp-arc-rim" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#C8B2E6" stopOpacity="0.68" />
+                <stop offset="0%" stopColor="var(--arc-rim)" stopOpacity="0.61" />
                 <stop offset="22%" stopColor="#8F76AA" stopOpacity="0.42" />
                 <stop offset="58%" stopColor="#43374B" stopOpacity="0.22" />
                 <stop offset="100%" stopColor="#15121A" stopOpacity="0.04" />
               </linearGradient>
               <linearGradient id="cp-arc-wall" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#4B3C56" />
-                <stop offset="32%" stopColor="#2D2335" />
+                <stop offset="0%" stopColor="var(--arc-wall-light)" />
+                <stop offset="32%" stopColor="var(--arc-wall-mid)" />
                 <stop offset="70%" stopColor="#19151F" />
                 <stop offset="100%" stopColor="#0E0C12" />
               </linearGradient>
@@ -223,7 +212,7 @@ export function HeroPoster() {
                       y={oy}
                       textAnchor="middle"
                       className="cp-arc-svg-wall"
-                      fill={step > 6 ? "#0C0A10" : step > 3 ? "#15111B" : "url(#cp-arc-wall)"}
+                      fill={step > 6 ? "var(--arc-wall-shadow)" : step > 3 ? "var(--arc-wall-mid)" : "url(#cp-arc-wall)"}
                       opacity={step === 10 ? 0.85 : 1}
                     >
                       {g.char}
@@ -266,14 +255,9 @@ export function HeroPoster() {
           <span>Captions</span> <span>that</span> <span>stop the</span>{" "}
           <span>scroll.</span>
         </h1>
-        <div className="cp-hero-player">
-          <div className="cp-hero-player-scroll">
-            <Player sample={samples[0]} label="Creator sample" style="Kinetic" hero keepVisibleCue />
-          </div>
-        </div>
         <div className="cp-hero-cta-block">
           <p className="cp-hero-desc">
-            Automatically caption your videos. Edit the words, timing, and style, then download a clip ready to post.
+            Automatic captions for short videos. Edit, style, and download your clip.
           </p>
           <div className="cp-actions">
             <a className="cp-button cp-primary" href="/upload">
@@ -284,6 +268,9 @@ export function HeroPoster() {
             </a>
           </div>
           <p className="cp-hero-sample-note">No account needed for the sample</p>
+        </div>
+        <div className="cp-hero-player">
+          <Player sample={samples[0]} label="Creator sample" style="Kinetic" hero keepVisibleCue />
         </div>
       </div>
     </section>

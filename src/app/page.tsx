@@ -107,7 +107,6 @@ export default async function HomePage() {
             <a href="/upload">Upload a clip</a>
             <a href="/studio">Try the sample editor</a>
             {user && <a href="/projects">Projects</a>}
-            <a href="#why-clipcaptions">Why {SITE_NAME}?</a>
             <a href="#how-it-works">How it works</a>
             <a href="#platforms">Platform guides</a>
           </nav>
