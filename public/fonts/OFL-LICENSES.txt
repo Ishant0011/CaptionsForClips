@@ -15,7 +15,7 @@ fonts licensed under the SIL Open Font License, Version 1.1
 9. Hind (Hind-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Hind
 10. Mukta (Mukta-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Mukta
 11. Tiro Devanagari Hindi (TiroDevanagariHindi-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Tiro+Devanagari+Hindi
-12. Inter (Inter-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Inter
+12. Inter (Inter-Bold.ttf, Inter-Bold.woff2) — SIL OFL 1.1 — https://fonts.google.com/specimen/Inter
 13. Oswald (Oswald-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Oswald
 14. Archivo Black (ArchivoBlack-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Archivo+Black
 15. Playfair Display (PlayfairDisplay-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Playfair+Display
@@ -67,7 +67,7 @@ fonts licensed under the SIL Open Font License, Version 1.1
 61. Geist (Geist-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Geist
 62. Red Hat Display (RedHatDisplay-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Red+Hat+Display
 63. Epilogue (Epilogue-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Epilogue
-64. Anton (Anton-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Anton
+64. Anton (Anton-Regular.ttf, Anton-Regular.woff2) — SIL OFL 1.1 — https://fonts.google.com/specimen/Anton
 65. Archivo Narrow (ArchivoNarrow-Bold.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Archivo+Narrow
 66. Fjalla One (FjallaOne-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Fjalla+One
 67. Righteous (Righteous-Regular.ttf) — SIL OFL 1.1 — https://fonts.google.com/specimen/Righteous

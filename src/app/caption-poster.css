@@ -547,8 +547,8 @@
    Approved Lavender Homepage Hero (Coordinate-Locked 1672x941 Stage)
    Scoped strictly inside .cp so Login, Projects, Studio, Export are untouched.
    ========================================================================== */
-@font-face{font-family:HeroDisplay;src:url("/fonts/Anton-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
-@font-face{font-family:HeroBrand;src:url("/fonts/Inter-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:HeroDisplay;src:url("/fonts/Anton-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:HeroBrand;src:url("/fonts/Inter-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
 
 .cp{
   --canvas:#100D15;

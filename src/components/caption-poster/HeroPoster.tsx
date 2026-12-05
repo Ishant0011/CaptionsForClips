@@ -144,15 +144,15 @@ export function HeroPoster() {
       <link
         rel="preload"
         as="font"
-        type="font/ttf"
-        href="/fonts/Anton-Regular.ttf"
+        type="font/woff2"
+        href="/fonts/Anton-Regular.woff2"
         crossOrigin="anonymous"
       />
       <link
         rel="preload"
         as="font"
-        type="font/ttf"
-        href="/fonts/Inter-Bold.ttf"
+        type="font/woff2"
+        href="/fonts/Inter-Bold.woff2"
         crossOrigin="anonymous"
       />
       {/* Background layer 1: Restrained dusty-lavender central halo */}
