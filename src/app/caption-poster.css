@@ -143,11 +143,7 @@
 @keyframes cp-pop{from{scale:.91}to{scale:1}}
 @keyframes cp-unfold{from{translate:var(--fold,0) 15px;rotate:var(--tilt,0deg);opacity:.75}to{translate:0;rotate:0;opacity:1}}
 @supports (animation-timeline: view()){
-  .cp-gallery-card,.cp-export ol li,.cp-close-frames i{animation:cp-unfold linear both;animation-timeline:view();animation-range:entry 0% cover 33%}
-  .cp-gallery-card:nth-child(1){--fold:20px;--tilt:-4deg}
-  .cp-gallery-card:nth-child(2){--fold:10px;--tilt:-2deg}
-  .cp-gallery-card:nth-child(3){--fold:-10px;--tilt:2deg}
-  .cp-gallery-card:nth-child(4){--fold:-20px;--tilt:4deg}
+  .cp-export ol li{animation:cp-unfold linear both;animation-timeline:view();animation-range:entry 0% cover 33%}
   .cp-export ol li:nth-child(2){animation-range:entry 14% cover 39%}
   .cp-export ol li:nth-child(3){animation-range:entry 28% cover 47%}
 }
@@ -302,7 +298,6 @@
 .cp-platform-guide[data-platform="2"]{translate:0 4%}
 @keyframes cp-guide-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
 .cp-demos :is(.cp-section,.cp-continuous,.cp-gallery-card){position:relative}
-.cp-demos [data-lit]::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--section-light-x) var(--section-light-y),#ff9b651c,transparent 230px)}
 
 /* Separated hero entrance wrapper + pointer-driven 3-layer depth */
 .cp-light-wrap{position:absolute;inset:0;pointer-events:none;z-index:-3;animation:cp-light 950ms ease-out both}
@@ -1102,7 +1097,6 @@
 .cp-close-frames{background:radial-gradient(ellipse,rgba(94,73,108,.44),#100E13 70%)}
 .cp-close-frames i{border-color:rgba(182,158,216,.45);box-shadow:0 0 38px rgba(94,73,108,.28),inset 0 0 22px rgba(94,73,108,.2)}
 .cp-close h2{text-shadow:0 0 42px rgba(182,158,216,.42)}
-.cp-demos [data-lit]::after{background:radial-gradient(circle at var(--section-light-x) var(--section-light-y),rgba(182,158,216,.14),transparent 230px)}
 .cp-footer{background:#100E13;border-top-color:#383043}
 .cp-footer-col a{color:#C6BDC7}
 .cp-footer-col a:hover{color:#B69ED8}
@@ -1127,6 +1121,8 @@
 .cp-hero{--hero-scroll:0}
 .cp-light-wrap{
   opacity:calc(1 - var(--hero-scroll,0) * 0.45);
+}
+.cp-light-layer{
   animation:cp-cinematic-light-in 620ms cubic-bezier(.22,1,.36,1) both;
 }
 .cp-arc-stage{
@@ -1142,20 +1138,6 @@
     translate3d(0,calc(var(--hero-scroll,0) * 44px),calc(var(--hero-scroll,0) * -120px))
     scale(calc(1 - var(--hero-scroll,0) * 0.08));
   opacity:calc(1 - var(--hero-scroll,0) * 0.62);
-  will-change:transform,opacity;
-}
-.cp .cp-hero h1 span{
-  opacity:calc(1 - var(--hero-scroll,0) * 0.35);
-}
-.cp .cp-hero-player{
-  perspective:calc(1100 * var(--hero-u));
-}
-.cp .cp-hero-player-scroll{
-  transform-origin:center center;
-  transform:
-    translate3d(0,calc(var(--hero-scroll,0) * -28px),0)
-    scale(calc(1 - var(--hero-scroll,0) * 0.045));
-  will-change:transform;
 }
 .cp .cp-hero-player .cp-frame{
   animation:cp-cinematic-frame-in 580ms cubic-bezier(.22,1,.36,1) both;
@@ -1724,79 +1706,13 @@
   .cp-close .cp-button{width:min(100%,280px)}
 }
 
-/* Scenes B-E single-owner --scene-p (0 -> 1) scroll choreography */
-[data-scene]{--scene-p:1}
-[data-scene="compare"] .cp-scene-copy{
-  opacity:calc(0.45 + var(--scene-p,1) * 0.55);
-  transform:translate3d(0,calc((1 - var(--scene-p,1)) * 22px),0);
-  will-change:transform,opacity;
-}
-[data-scene="compare"] .cp-scene-media{
-  opacity:calc(0.55 + var(--scene-p,1) * 0.45);
-  transform:
-    translate3d(0,calc((1 - var(--scene-p,1)) * 24px),0)
-    scale(calc(0.975 + var(--scene-p,1) * 0.025));
-  will-change:transform,opacity;
-}
-[data-scene="compare"] .cp-compare-grid > :last-child{
-  transform:translate3d(calc((1 - var(--scene-p,1)) * 12px),0,0);
-}
-[data-scene="styles"] .cp-style-copy{
-  opacity:calc(0.5 + var(--scene-p,1) * 0.5);
-  transform:translate3d(0,calc((1 - var(--scene-p,1)) * 20px),0);
-  will-change:transform,opacity;
-}
-[data-scene="styles"] .cp-style-preview{
-  opacity:calc(0.55 + var(--scene-p,1) * 0.45);
-  transform:
-    translate3d(0,calc((1 - var(--scene-p,1)) * 24px),0)
-    scale(calc(0.975 + var(--scene-p,1) * 0.025));
-  will-change:transform,opacity;
-}
-.cp-styles .cp-caption > span{
-  transition:color 180ms ease,background-color 180ms ease,transform 180ms cubic-bezier(.22,1,.36,1);
-}
-[data-scene="workflow"] .cp-steps-grid,
-[data-scene="camera"] .cp-editor-heading,
-[data-scene="export"] .cp-export-copy{
-  opacity:calc(0.55 + var(--scene-p,1) * 0.45);
-  transform:translate3d(0,calc((1 - var(--scene-p,1)) * 18px),0);
-  will-change:transform,opacity;
-}
-[data-scene="gallery"] .cp-gallery-card{
-  opacity:calc(0.58 + var(--scene-p,1) * 0.42);
-  transform:translate3d(0,calc((1 - var(--scene-p,1)) * 18px),0);
-  will-change:transform,opacity;
-}
-
-@media(max-width:900px),(prefers-reduced-motion:reduce){
+@media(max-width:900px),(prefers-reduced-motion:reduce),(hover:none),(pointer:coarse){
   .cp-hero{--hero-scroll:0!important}
-  [data-scene]{--scene-p:1!important}
-  .cp-light-wrap,
-  .cp-arc-stage,
-  .cp .cp-hero-player .cp-frame{
-    animation:none!important;
-  }
+  .cp-arc-stage,.cp .cp-hero-player .cp-frame{animation:none}
+  .cp-light-layer{animation:none;translate:none;scale:none}
+  .cp-arc-scroll,.cp-arc-layer{transform:none!important}
   .cp-camera-preview-lane .cp-shared-preview,
-  .cp-export-preview-lane .cp-shared-preview{
-    position:relative;top:auto;
-  }
-  .cp-light-wrap,
-  .cp-arc-scroll,
-  .cp .cp-hero-player-scroll,
-  [data-scene] .cp-scene-copy,
-  [data-scene] .cp-scene-media,
-  [data-scene] .cp-compare-grid > :last-child,
-  [data-scene] .cp-style-copy,
-  [data-scene] .cp-style-preview,
-  [data-scene] .cp-steps-grid,
-  [data-scene] .cp-editor-heading,
-  [data-scene] .cp-gallery-card,
-  [data-scene] .cp-export-copy{
-    transform:none!important;
-    opacity:1!important;
-    will-change:auto;
-  }
+  .cp-export-preview-lane .cp-shared-preview{position:relative;top:auto}
 }
 
 /* ==========================================================================
@@ -1907,3 +1823,57 @@
 @media(prefers-reduced-motion:reduce){
   .cp-cd-caption-layer,.cp-cd-option{transition:none}
 }
+
+/* Homepage motion keeps the controls in their original layout. */
+.cp{
+  --arc-wall-light:#594767;
+  --arc-wall-mid:#302638;
+  --arc-wall-shadow:#0C0A10;
+  --arc-rim:#C8B2E6;
+  --rear-frame-inset:-6px -7px -5px;
+  --rear-frame-rim:#b39bd34d;
+  --rear-frame-radius:22px;
+  --settle-distance:10px;
+  --card-lift:-4px;
+  --motion-out:cubic-bezier(.22,1,.36,1);
+  --motion-ui:180ms;
+  --motion-settle:680ms;
+}
+.cp .cp-hero-player::before{
+  inset:var(--rear-frame-inset);
+  border:1px solid var(--rear-frame-rim);
+  border-radius:var(--rear-frame-radius);
+  translate:var(--glass-x,0px) var(--glass-y,0px);
+  transition:translate var(--motion-ui) ease-out;
+}
+.cp .cp-cd-frame{
+  border-color:transparent;
+  border-radius:var(--portrait-radius) var(--portrait-radius) 0 0;
+  box-shadow:0 12px 28px #04030885;
+}
+.cp-cd-device{--portrait-radius:14px}
+.cp .cp-cd-transport{border-radius:0 0 var(--portrait-radius) var(--portrait-radius)}
+.cp .cp-platform-guide{animation:none}
+
+@media(prefers-reduced-motion:no-preference){
+  .cp-styles .cp-caption > span{
+    transition:color var(--motion-ui) ease,background-color var(--motion-ui) ease,transform var(--motion-ui) var(--motion-out);
+  }
+  .cp .cp-platform-guide{animation:cp-guide-fade var(--motion-ui) ease-out}
+  .cp-why-proof.cp-settle,.cp-cd-preview.cp-settle .cp-cd-frame,.cp-settle .cp-close-frames i{
+    animation:cp-portrait-settle var(--motion-settle) var(--motion-out);
+  }
+  @media(hover:hover) and (pointer:fine){
+    .cp .cp-gallery-card{transition:translate var(--motion-ui) ease-out}
+    .cp .cp-gallery-card:is(:hover,:has(:focus-visible)){translate:0 var(--card-lift)}
+  }
+}
+@media(max-width:900px),(hover:none),(pointer:coarse){
+  .cp .cp-hero-player::before{translate:none}
+  .cp-cd-preview.cp-settle .cp-cd-frame{animation:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .cp .cp-hero-player::before{transition:none;translate:none}
+}
+@keyframes cp-guide-fade{from{opacity:0}to{opacity:1}}
+@keyframes cp-portrait-settle{from{translate:0 var(--settle-distance)}to{translate:0 0}}

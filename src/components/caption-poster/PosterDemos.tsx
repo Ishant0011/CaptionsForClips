@@ -461,92 +461,42 @@ function PlatformShowcase() {
 
 export function PosterDemos() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const pending = useRef(0);
-  const illuminated = useRef<HTMLElement | null>(null);
-  function clearLight() {
-    cancelAnimationFrame(pending.current);
-    pending.current = 0;
-    illuminated.current?.removeAttribute("data-lit");
-    illuminated.current = null;
-  }
   useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return () => cancelAnimationFrame(pending.current);
-
-    const scenes = [...root.querySelectorAll<HTMLElement>("[data-scene]")];
-    const active = new Set<HTMLElement>();
-    let rafId = 0;
-
-    const updateScenes = () => {
-      rafId = 0;
-      const reduced = !matchMedia("(prefers-reduced-motion: no-preference)").matches;
-      const mobile = window.innerWidth <= 900;
-      const vh = window.innerHeight || 900;
-      for (const el of active) {
-        if (reduced || mobile) {
-          el.style.setProperty("--scene-p", "1");
-          continue;
-        }
-        const rect = el.getBoundingClientRect();
-        const raw = (vh * 0.88 - rect.top) / (vh * 0.56);
-        const clamped = Math.min(1, Math.max(0, raw));
-        el.style.setProperty("--scene-p", clamped.toFixed(4));
+    const page = rootRef.current?.closest(".cp");
+    if (!page) return;
+    const targets = page.querySelectorAll(".cp-cd-preview, .cp-why-proof, .cp-close");
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting || document.hidden) continue;
+        target.classList.add("cp-settle");
+        observer.unobserve(target);
       }
-    };
+    }, { threshold: 0.15 });
 
-    const schedule = () => {
-      if (!active.size || rafId) return;
-      rafId = requestAnimationFrame(updateScenes);
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const el = entry.target as HTMLElement;
-          if (entry.isIntersecting) active.add(el);
-          else active.delete(el);
-        }
-        if (active.size) schedule();
-      },
-      { rootMargin: "80px 0px 80px 0px", threshold: 0.01 }
-    );
-    for (const s of scenes) {
-      s.style.setProperty("--scene-p", "1");
-      observer.observe(s);
+    function observeVisiblePage() {
+      observer.disconnect();
+      if (document.hidden) return;
+      for (const target of targets) {
+        if (!target.classList.contains("cp-settle")) observer.observe(target);
+      }
     }
 
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule, { passive: true });
+    observeVisiblePage();
+    document.addEventListener("visibilitychange", observeVisiblePage);
     return () => {
-      cancelAnimationFrame(pending.current);
-      cancelAnimationFrame(rafId);
       observer.disconnect();
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      document.removeEventListener("visibilitychange", observeVisiblePage);
     };
   }, []);
-  return <div ref={rootRef} className="cp-demos" onPointerLeave={clearLight} onPointerMove={(event) => {
-    if (event.pointerType !== "mouse" || !matchMedia("(prefers-reduced-motion:no-preference)").matches) return;
-    const target = (event.target as HTMLElement).closest<HTMLElement>(".cp-gallery-card, .cp-section, .cp-camera-stage, .cp-export-stage");
-    if (!target) return;
-    clearLight();
-    const { clientX, clientY } = event;
-    pending.current = requestAnimationFrame(() => {
-      pending.current = 0;
-      const bounds = target.getBoundingClientRect();
-      target.style.setProperty("--section-light-x", `${clientX - bounds.left}px`);
-      target.style.setProperty("--section-light-y", `${clientY - bounds.top}px`);
-      target.dataset.lit = "";
-      illuminated.current = target;
-    });
-  }}>
+
+  return <div ref={rootRef} className="cp-demos">
     <CaptionDemo />
-    <div data-scene="why"><WhyCaptionMyClips /></div>
-    <div data-scene="styles"><StyleDemo /></div>
-    <div data-scene="camera"><EditingWorkspaceDemo /></div>
-    <div data-scene="gallery"><Gallery /></div>
-    <div data-scene="workflow"><HowItWorksSummary /></div>
-    <div data-scene="export"><FinishedExportDemo /></div>
-    <div data-scene="platforms"><PlatformShowcase /></div>
+    <WhyCaptionMyClips />
+    <StyleDemo />
+    <EditingWorkspaceDemo />
+    <Gallery />
+    <HowItWorksSummary />
+    <FinishedExportDemo />
+    <PlatformShowcase />
   </div>;
 }
