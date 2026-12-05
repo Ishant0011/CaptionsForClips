@@ -38,10 +38,11 @@ export function Caption({ cue, style, time, position = 77 }: {
 
 export type Transport = { seek: (time: number) => void; replay: (start: number, end: number) => void };
 
-export function Player({ sample, label, style = "Clean", captions = true, cues = sample.cues, position, hero = false, compare = false, baked = false, guides = false, keepVisibleCue = false, platform, transport, onSeek }: {
+export function Player({ sample, label, style = "Clean", captions = true, cues = sample.cues, position, hero = false, compare = false, baked = false, guides = false, keepVisibleCue = false, platform, deferMedia = false, playLabel, transport, onSeek }: {
   sample: Sample; label: string; style?: CaptionStyle; captions?: boolean; cues?: Cue[];
   position?: number; hero?: boolean; compare?: boolean; baked?: boolean;
-  guides?: boolean; keepVisibleCue?: boolean; platform?: PlatformGuide | null; transport?: Ref<Transport>; onSeek?: (time: number) => void;
+  guides?: boolean; keepVisibleCue?: boolean; platform?: PlatformGuide | null; deferMedia?: boolean; playLabel?: string;
+  transport?: Ref<Transport>; onSeek?: (time: number) => void;
 }) {
   const main = useRef<HTMLVideoElement>(null);
   const mirror = useRef<HTMLCanvasElement>(null);
@@ -54,6 +55,7 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
   const [ended, setEnded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [captioned, setCaptioned] = useState(true);
+  const playbackAction = failed ? "Retry" : playing ? "Pause" : ended ? "Replay" : "Play";
   const source = mediaRoot + (baked ? finishedFile : sample.filename);
   const poster = mediaRoot + (baked ? finishedPoster : sample.poster);
   const displayTime = time ?? sample.posterTime;
@@ -149,7 +151,7 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
       <div className="cp-main-video">
         {compare && <span className="cp-frame-label">With captions</span>}
         <div className="cp-frame">
-          <video ref={main} src={platform === undefined ? source : undefined} poster={poster} preload="none" muted={muted} playsInline aria-label={label}
+          <video ref={main} src={deferMedia || platform !== undefined ? undefined : source} poster={poster} preload="none" muted={muted} playsInline aria-label={label}
             onPlay={(event) => {
               pauseOtherHomeVideos(event.currentTarget);
               setPlaying(true);
@@ -184,19 +186,21 @@ export function Player({ sample, label, style = "Clean", captions = true, cues =
       </div>
     </div>
     <div className={hero ? "cp-transport cp-transport--hero" : "cp-transport"}>
-      <button type="button" aria-label={failed ? "Retry" : playing ? "Pause" : ended ? "Replay" : "Play"} onClick={() => {
+      <button type="button" className={playLabel ? "cp-gallery-play" : undefined} aria-label={playLabel ? `${playbackAction} ${playLabel}` : playbackAction} onClick={() => {
         if (failed) { setFailed(false); main.current?.load(); }
         if (playing) { main.current?.pause(); return; }
         stopped.current = null;
         if (ended) seek(0);
         play();
-      }}>{playing ? <Pause fill="currentColor" stroke="none" /> : ended || failed ? <RotateCcw /> : <Play fill="currentColor" stroke="none" />}</button>
+      }}>{playing ? <Pause fill="currentColor" stroke="none" /> : ended || failed ? <RotateCcw /> : <Play fill="currentColor" stroke="none" />}
+        {playLabel && <span>{playbackAction} {playLabel}</span>}
+      </button>
       {hero && (
         <span className="cp-time" aria-live="off">
           {formatShortTime(time ?? 0)} / {formatShortTime(sample.seconds)}
         </span>
       )}
-      <input type="range" aria-label={`Seek ${label}`} min="0" max={sample.seconds} step="0.01" value={time ?? 0}
+      <input type="range" aria-label={`Seek ${label}`} min="0" max={sample.seconds} step="0.01" value={time ?? 0} disabled={deferMedia && time === null}
         onChange={(event) => { attempted.current = true; stopped.current = null; seek(event.currentTarget.valueAsNumber); onSeek?.(event.currentTarget.valueAsNumber); }} />
       <button type="button" aria-label={muted ? "Unmute" : "Mute"} onClick={() => {
         const video = main.current;
