@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_NAME } from "@/lib/site";
 import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -105,7 +106,7 @@ export function AuthFilmStageShell({
 
       <header className="relative z-10 border-b border-[#383043] bg-[#100E13]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <Link href="/" aria-label="ClipCaptions home">
+          <Link href="/" aria-label={`${SITE_NAME} home`}>
             <ClipCaptionsLockup markSize={28} />
           </Link>
 

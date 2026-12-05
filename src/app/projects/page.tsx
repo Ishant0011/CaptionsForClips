@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
 import { ProjectsList } from "@/components/ProjectsList";
-import { PRIVATE_PAGE_ROBOTS } from "@/lib/site";
+import { PRIVATE_PAGE_ROBOTS, SITE_NAME } from "@/lib/site";
 import {
   createSupabaseServerClient,
   getVerifiedUser,
@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Projects",
-  description: "Your private ClipCaptions projects, processing stages, and caption editors.",
+  description: `Your private ${SITE_NAME} projects, processing stages, and caption editors.`,
   robots: PRIVATE_PAGE_ROBOTS,
 };
 

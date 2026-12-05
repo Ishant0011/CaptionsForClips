@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_NAME } from "@/lib/site";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -311,7 +312,7 @@ export function AuthForm({
         ? "Email me a sign-in link"
         : mode === "forgot"
           ? "Reset your password"
-          : "Sign in to ClipCaptions";
+          : `Sign in to ${SITE_NAME}`;
 
   const subcopy =
     mode === "signup"

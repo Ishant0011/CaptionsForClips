@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/lib/site";
 import type { Metadata } from "next";
 import { ProjectCaptionEditor } from "@/components/ProjectCaptionEditor";
 import { DEFAULT_CAPTION_STYLE, type EditorCue } from "@/lib/caption-editor";
@@ -6,7 +7,7 @@ import { SAMPLE_CAPTIONS, SAMPLE_CLIP } from "@/lib/captions";
 export const metadata: Metadata = {
   title: "Sample Studio",
   description:
-    "Try ClipCaptions without signing in: edit word-synced captions, switch presets on a real timeline, and download a free UTF-8 SRT.",
+    `Try ${SITE_NAME} without signing in: edit word-synced captions, switch presets on a real timeline, and download a free UTF-8 SRT.`,
   alternates: {
     canonical: "/studio",
   },

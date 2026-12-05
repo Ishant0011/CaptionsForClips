@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_NAME } from "@/lib/site";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -470,7 +471,7 @@ export function EditorGuideTour({
       {guideState.status === "welcome" && !guideOpen && (
         <aside
           role="region"
-          aria-label="Welcome to the ClipCaptions editor"
+          aria-label={`Welcome to the ${SITE_NAME} editor`}
           data-testid="editor-welcome-card"
           className="mb-2.5 rounded-xl border border-[#383043] bg-[#241E2C] p-3 text-[#FEF8E6]"
         >

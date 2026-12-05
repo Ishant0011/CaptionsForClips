@@ -108,7 +108,6 @@ export default async function HomePage() {
             {user && <a href="/projects">Projects</a>}
             <a href="#how-it-works">How it works</a>
             <a href="#platforms">Platform guides</a>
-            <Link href="/pricing" prefetch={false}>Pricing</Link>
           </nav>
           <nav className="cp-footer-col" aria-label="Legal and privacy links">
             <h3>Policies</h3>

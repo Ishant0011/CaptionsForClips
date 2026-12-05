@@ -2,14 +2,14 @@ import Link from "next/link";
 import { AlertCircle } from "lucide-react";
 import { AuthFilmStageShell } from "@/components/AuthFilmStageShell";
 import { ResetPasswordForm } from "@/components/ResetPasswordForm";
-import { PRIVATE_PAGE_ROBOTS } from "@/lib/site";
+import { PRIVATE_PAGE_ROBOTS, SITE_NAME } from "@/lib/site";
 import { getVerifiedUser } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Reset password",
-  description: "Set a new password for your ClipCaptions account.",
+  description: `Set a new password for your ${SITE_NAME} account.`,
   robots: PRIVATE_PAGE_ROBOTS,
 };
 
