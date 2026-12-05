@@ -166,7 +166,7 @@ export function CaptionDemo() {
   function replayLine() {
     const preview = frame.current;
     const bounds = preview?.getBoundingClientRect();
-    if (bounds && bounds.bottom <= 0) {
+    if (bounds && bounds.bottom <= (document.querySelector(".cp-header")?.getBoundingClientRect().bottom ?? 0)) {
       preview?.scrollIntoView({ block: "center", behavior: "instant" });
     }
     setMode("captions");
@@ -236,11 +236,11 @@ export function CaptionDemo() {
   const errorId = `${ids}-error`;
   const hintId = `${ids}-hint`;
 
-  return <section className="cp-cd" id="caption-demo" aria-labelledby={`${ids}-title`} data-testid="home-caption-demo">
+  return <section className="cp-cd" id="how-it-works" aria-labelledby={`${ids}-title`} data-testid="home-caption-demo">
     <div className="cp-shell cp-cd-grid">
       <header className="cp-cd-head">
         <h2 id={`${ids}-title`}>See what captions change.</h2>
-        <p>Same clip. Same moment.</p>
+        <p id={hintId}>Change ‘too’ to ‘two’, then replay the line.</p>
       </header>
 
       <div className="cp-cd-preview">
@@ -280,6 +280,22 @@ export function CaptionDemo() {
       </div>
 
       <div className="cp-cd-panel">
+        <form className="cp-cd-edit" onSubmit={applyEdit} noValidate>
+          <label className="cp-cd-label" htmlFor={`${ids}-line`}>Edit this line</label>
+          <input ref={input} id={`${ids}-line`} type="text" value={draft} maxLength={MAX_LINE_LENGTH} autoComplete="off"
+            enterKeyHint="done" data-testid="caption-demo-input"
+            aria-invalid={error ? true : undefined} aria-describedby={error ? `${hintId} ${errorId}` : hintId}
+            onFocus={() => window.setTimeout(keepActionsVisible, 320)}
+            onChange={(event) => { setDraft(event.target.value); if (error) setError(""); }} />
+          {error && <p className="cp-cd-error" id={errorId}>{error}</p>}
+          <div ref={actions} className="cp-cd-actions">
+            <button type="submit" className="cp-cd-apply">Apply edit</button>
+            <button type="button" onClick={undo} disabled={!history.length}>Undo</button>
+            <button type="button" onClick={replayLine}>Replay line</button>
+          </div>
+          <p className="cp-cd-status" role="status" data-testid="caption-demo-status">{status}</p>
+        </form>
+
         <fieldset className="cp-cd-group">
           <legend className="cp-cd-sr">Comparison</legend>
           <div className="cp-cd-options cp-cd-options--compare">
@@ -305,28 +321,6 @@ export function CaptionDemo() {
             ))}
           </div>
         </fieldset>
-
-        <form className="cp-cd-edit" onSubmit={applyEdit} noValidate>
-          <label className="cp-cd-label" htmlFor={`${ids}-line`}>Edit this line</label>
-          <p className="cp-cd-hint" id={hintId}>The voice says “Take two steps back.” Fix the mistake or write your own.</p>
-          <input ref={input} id={`${ids}-line`} type="text" value={draft} maxLength={MAX_LINE_LENGTH} autoComplete="off"
-            enterKeyHint="done" data-testid="caption-demo-input"
-            aria-invalid={error ? true : undefined} aria-describedby={error ? `${hintId} ${errorId}` : hintId}
-            onFocus={() => window.setTimeout(keepActionsVisible, 320)}
-            onChange={(event) => { setDraft(event.target.value); if (error) setError(""); }} />
-          {error && <p className="cp-cd-error" id={errorId}>{error}</p>}
-          <div ref={actions} className="cp-cd-actions">
-            <button type="submit" className="cp-cd-apply">Apply edit</button>
-            <button type="button" onClick={undo} disabled={!history.length}>Undo</button>
-            <button type="button" onClick={replayLine}>Replay line</button>
-          </div>
-          <p className="cp-cd-status" role="status" data-testid="caption-demo-status">{status}</p>
-        </form>
-
-        <div className="cp-cd-next">
-          <a className="cp-button" href="/studio">Try the sample editor</a>
-          <p>No account needed for this demo.</p>
-        </div>
       </div>
     </div>
   </section>;

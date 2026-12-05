@@ -28,11 +28,9 @@ export function HomeLiveHookDemo() {
     <details
       className="cp-hook-disclosure"
       data-testid="home-live-hook-demo"
-      open
     >
       <summary className="cp-hook-summary">
-        <span>Try your own line</span>
-        <span className="cp-hook-summary-hint">Optional local line preview</span>
+        <span>Try the hook playground</span>
       </summary>
 
       <div className="cp-hook-card" aria-label="Try your own line demo">
