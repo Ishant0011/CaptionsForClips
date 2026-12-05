@@ -19,7 +19,8 @@ function Rail({ name, children }: { name: string; children: ReactNode }) {
     const target = rail.current;
     if (!target) return;
     const card = target.firstElementChild?.getBoundingClientRect().width ?? target.clientWidth;
-    target.scrollBy({ left: direction * (card + 12), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    const gap = Number.parseFloat(getComputedStyle(target).columnGap) || 0;
+    target.scrollBy({ left: direction * (card + gap), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
   return <div className="cp-rail-wrap">
     <div className="cp-rail-controls">
@@ -31,31 +32,32 @@ function Rail({ name, children }: { name: string; children: ReactNode }) {
 }
 
 const galleryExamples = [
-  { clip: samples[4], style: "Bold Stack" },
-  { clip: samples[5], style: "Neon Trace" },
-  { clip: samples[2], style: "Quiet Serif" },
-  { clip: samples[7], style: "Editorial Stack" },
+  { clip: samples[6], style: "Quiet Serif", genre: "Podcast" },
+  { clip: samples[7], style: "Editorial Stack", genre: "Explainer" },
+  { clip: samples[4], style: "Bold Stack", genre: "Action" },
 ] as const;
 
 function Gallery() {
-  const [open, setOpen] = useState(false);
-  return <section className="cp-section cp-gallery" id="gallery">
-    <div className="cp-shell">
-      <details className="cp-gallery-more" onToggle={(event) => setOpen(event.currentTarget.open)}>
-        <summary><h2>Explore caption styles.</h2></summary>
-        {open && <Rail name="gallery card">
-          {galleryExamples.map(({ clip, style }) => (
-            <article className="cp-gallery-card" key={style}>
-              <div className="cp-gallery-head"><h3>{style}</h3></div>
-              <div className="cp-gallery-media">
-                <Player sample={clip} label={`${style} example`} style={style} keepVisibleCue />
-              </div>
-            </article>
-          ))}
-        </Rail>}
-      </details>
-      <HomeLiveHookDemo />
-      <a href="/studio">Open Studio for more styles, timing, and placement</a>
+  return <section className="cp-section cp-gallery" id="gallery" aria-labelledby="gallery-title">
+    <div className="cp-shell cp-gallery-inner">
+      <h2 id="gallery-title">See the styles in motion.</h2>
+      <Rail name="style example">
+        {galleryExamples.map(({ clip, style, genre }) => (
+          <article className="cp-gallery-card" key={style}>
+            <div className="cp-gallery-head">
+              <h3>{style}</h3>
+              <span>{genre}</span>
+            </div>
+            <div className="cp-gallery-media">
+              <Player sample={clip} label={`${style} example`} style={style} playLabel={style} deferMedia />
+            </div>
+          </article>
+        ))}
+      </Rail>
+      <div className="cp-gallery-extras">
+        <a href="/studio">Explore more styles in Studio</a>
+        <HomeLiveHookDemo />
+      </div>
     </div>
   </section>;
 }

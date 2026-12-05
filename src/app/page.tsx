@@ -7,6 +7,7 @@ import { getVerifiedUser } from "@/lib/supabase/server";
 import { HeroPoster } from "@/components/caption-poster/HeroPoster";
 import { PosterDemos } from "@/components/caption-poster/PosterDemos";
 import manifest from "@/components/caption-poster/manifest.json";
+import { MAX_DURATION_MINUTES, MAX_UPLOAD_BYTES } from "@/lib/uploads";
 import "./caption-poster.css";
 
 export const dynamic = "force-dynamic";
@@ -19,28 +20,28 @@ export const metadata: Metadata = {
 const faq = [
   [
     "signin",
-    "Can I try it first?",
-    "Yes. Try the homepage demos and edit the built-in clip in Sample Studio without an account. Sign in to upload your own footage or save a project.",
+    "Can I try it before signing in?",
+    <>Yes. <Link href="/studio" prefetch={false}>Try the sample editor</Link> with a built-in clip. Sign in to upload your own footage or save a project.</>,
   ],
   [
     "formats",
-    "Which files can I upload?",
-    "Upload MP4, MOV, MP3, or WAV up to 150 MiB and 3 minutes. Audio-only files get a vertical stage for MP4 export.",
+    "What can I upload?",
+    <>MP4, MOV, MP3, or WAV files up to {MAX_UPLOAD_BYTES / (1024 * 1024)} MiB and {MAX_DURATION_MINUTES} minutes.</>,
   ],
   [
     "editing",
-    "Can I edit words and timing?",
-    "Yes. Correct transcript text, adjust cue and word timing, and change caption placement in the project editor.",
+    "Can I change the words and timing?",
+    "Yes. In the project editor, you can correct the transcript and adjust the timing of whole captions or individual words.",
   ],
   [
     "export",
-    "What is the difference between MP4 and SRT?",
-    "MP4 renders your chosen caption style directly into the video so it plays anywhere without a separate subtitle file. SRT exports editable subtitle text and timing for video editors and platforms that support separate subtitle tracks.",
+    "What’s the difference between MP4 and SRT?",
+    "MP4 includes styled captions in the picture. SRT is a separate file with caption text and timing.",
   ],
   [
     "privacy",
-    "How is footage handled?",
-    "Uploads and rendered exports use private storage. The app checks project ownership before issuing short-lived media links. The homepage demos use prepared local samples.",
+    "What happens to my footage?",
+    <>Uploaded footage and finished exports are stored privately. The app checks project access before issuing a short-lived media link. <Link href="/privacy" prefetch={false}>Read the Privacy policy</Link>.</>,
   ],
 ] as const;
 
@@ -66,25 +67,24 @@ export default async function HomePage() {
       <main>
         <HeroPoster />
         <PosterDemos />
-        <section id="faq" className="cp-section cp-faq">
+        <section id="faq" className="cp-section cp-faq" aria-labelledby="faq-title">
           <div className="cp-shell cp-faq-layout">
             <div className="cp-faq-intro">
-              <h2>Before you upload.</h2>
-              <p>Plain answers on trying it first, file limits, editing, MP4 vs. SRT, and private footage.</p>
+              <h2 id="faq-title">Before you upload.</h2>
             </div>
             <div className="cp-faq-list">
               {faq.map(([id, question, answer]) => (
-                <details key={id} id={`faq-${id}`} open={id === "privacy" || undefined}>
+                <details key={id} id={`faq-${id}`}>
                   <summary>{question}</summary><p>{answer}</p>
                 </details>
               ))}
             </div>
           </div>
         </section>
-        <section className="cp-section cp-close">
+        <section className="cp-section cp-close" aria-labelledby="close-title">
           <div aria-hidden="true" className="cp-close-frames"><i /><i /><i /></div>
           <div className="cp-shell cp-close-inner">
-            <h2>Caption your next clip.</h2>
+            <h2 id="close-title">Caption your next clip.</h2>
             <p className="cp-close-desc">Start with your own video or try the sample editor.</p>
             <div className="cp-actions">
               <a className="cp-button cp-primary" href="/upload">Upload a clip</a>
@@ -100,7 +100,6 @@ export default async function HomePage() {
               <ClipCaptionsMark size={24} className="cp-footer-mark" />
               {SITE_NAME}
             </Link>
-            <p className="cp-footer-note">Word-timed captions styled for vertical clips and exported cleanly to MP4 or SRT.</p>
           </div>
           <nav className="cp-footer-col" aria-label="Product links">
             <h3>Product</h3>
@@ -109,16 +108,15 @@ export default async function HomePage() {
             {user && <a href="/projects">Projects</a>}
             <a href="#how-it-works">How it works</a>
             <a href="#platforms">Platform guides</a>
+            <Link href="/pricing" prefetch={false}>Pricing</Link>
           </nav>
           <nav className="cp-footer-col" aria-label="Legal and privacy links">
             <h3>Policies</h3>
-            <a href="#faq-privacy">Footage privacy FAQ</a>
             <Link href="/privacy" prefetch={false}>Privacy</Link>
             <Link href="/terms" prefetch={false}>Terms</Link>
             <Link href="/copyright" prefetch={false}>Copyright</Link>
           </nav>
           <div className="cp-footer-col">
-            <h3>Sample credits</h3>
             <details><summary>Sample media credits</summary>
               <p>Edited stock footage from Pexels with synthetic, off-camera English narration by Flite.</p>
               <ul>{manifest.files.map((clip) => <li key={clip.filename}><a href={clip.source}>{clip.credit}</a></li>)}</ul>
