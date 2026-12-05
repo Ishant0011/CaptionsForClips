@@ -59,7 +59,6 @@ export function CaptionDemo() {
   const actions = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const stopAt = useRef<number | null>(null);
-  const touched = useRef(false);
 
   const [time, setTime] = useState<number>(camera.posterTime);
   const [playing, setPlaying] = useState(false);
@@ -78,16 +77,6 @@ export function CaptionDemo() {
   const cues = [editedCue, ...laterCues];
   const activeCue = cues.find((cue) => isInside(cue, time));
   const showCaptions = mode === "captions";
-
-  // Keep the DOM muted state in sync and seek to the spoken poster frame if metadata loaded before hydration.
-  useEffect(() => {
-    const element = video.current;
-    if (!element) return;
-    element.muted = muted;
-    if (!touched.current && element.readyState >= 1 && element.currentTime === 0) {
-      element.currentTime = camera.posterTime;
-    }
-  }, [muted]);
 
   // One playback clock: frame-accurate updates while playing, with replay stop handling.
   useEffect(() => {
@@ -129,18 +118,29 @@ export function CaptionDemo() {
     return true;
   }
 
-  function seek(value: number) {
-    const element = video.current;
-    touched.current = true;
-    setTime(value);
-    setEnded(false);
-    if (element) element.currentTime = value;
+  function loadAt(element: HTMLVideoElement, value: number) {
+    // Setting currentTime before metadata sets the media's default playback start position.
+    if (!element.hasAttribute("src")) element.src = mediaRoot + camera.filename;
+    element.currentTime = value;
   }
 
-  function play() {
+  function seek(value: number) {
+    const element = video.current;
+    setTime(value);
+    setEnded(false);
+    if (element) loadAt(element, value);
+  }
+
+  function play(startTime = time) {
     const element = video.current;
     if (!element) return;
-    touched.current = true;
+    if (failed) {
+      setFailed(false);
+      element.load();
+      element.currentTime = startTime;
+    } else if (!element.hasAttribute("src")) {
+      loadAt(element, startTime);
+    }
     void element.play().catch((reason: DOMException) => {
       if (reason.name === "NotSupportedError" || element.error) setFailed(true);
     });
@@ -149,17 +149,13 @@ export function CaptionDemo() {
   function togglePlayback() {
     const element = video.current;
     if (!element) return;
-    if (failed) {
-      setFailed(false);
-      element.load();
-    }
     if (playing) {
       element.pause();
       return;
     }
     stopAt.current = null;
     if (ended) seek(0);
-    play();
+    play(ended ? 0 : time);
   }
 
   function chooseStyle(next: DemoStyle) {
@@ -176,7 +172,7 @@ export function CaptionDemo() {
     setMode("captions");
     seek(editedCue.start);
     stopAt.current = editedCue.end - REPLAY_STOP_LEAD;
-    play();
+    play(editedCue.start);
   }
 
   function revealLine() {
@@ -250,9 +246,8 @@ export function CaptionDemo() {
       <div className="cp-cd-preview">
         <div className="cp-cd-device" data-mode={mode}>
           <div ref={frame} className="cp-cd-frame">
-            <video ref={video} src={mediaRoot + camera.filename} poster={mediaRoot + camera.poster} preload="metadata"
-              muted playsInline aria-label="Camera sample clip" data-testid="caption-demo-video"
-              onLoadedMetadata={(event) => { if (!touched.current) event.currentTarget.currentTime = camera.posterTime; }}
+            <video ref={video} poster={mediaRoot + camera.poster} preload="auto"
+              muted={muted} playsInline aria-label="Camera sample clip" data-testid="caption-demo-video"
               onPlay={() => { setPlaying(true); setEnded(false); }}
               onPause={() => setPlaying(false)}
               onEnded={() => { stopAt.current = null; setEnded(true); }}
