@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type R
 import { createPortal } from "react-dom";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { Caption, Player, type Transport } from "./Player";
+import { CaptionDemo } from "./CaptionDemo";
 import { finishedFile, finishedPoster, mediaRoot, samples, styles, type CaptionStyle } from "./media";
 import { HomeLiveHookDemo } from "@/components/HomeLiveHookDemo";
 
@@ -78,7 +79,7 @@ function WhyCaptionMyClips() {
               <span className="cp-why-diff-text">Take <ins>two</ins> steps back.</span>
             </div>
           </div>
-          <a className="cp-why-link" href="#editor-demo">
+          <a className="cp-why-link" href="#caption-demo">
             <span>Try the editing demo</span>
             <ArrowRight size={15} aria-hidden="true" />
           </a>
@@ -196,25 +197,16 @@ function SharedPreview({ mobile, poster, children }: { mobile: RefObject<HTMLDiv
   </div>;
 }
 
-const initialText = "Take too steps back.";
-const editorStyles = ["Clean", "Highlight", "Quiet Serif", "Editorial Stack"] as const;
-
 function EditingWorkspaceDemo() {
   const player = useRef<Transport>(null);
   const placement = useRef<HTMLElement>(null);
   const mobilePreview = useRef<HTMLDivElement>(null);
   const [guides, setGuides] = useState(false);
-  const [style, setStyle] = useState<CaptionStyle>("Clean");
   const [position, setPosition] = useState(77);
-  const [draft, setDraft] = useState(initialText);
-  const [text, setText] = useState(initialText);
-  const [history, setHistory] = useState<string[]>([]);
   const [shift, setShift] = useState(0);
-  const [status, setStatus] = useState("");
   const [first, ...rest] = camera.cues;
-  const words = text.split(/\s+/);
-  const cue = { ...first, text, start: first.start + shift, end: first.end + shift,
-    words: first.words.map((word, index) => ({ ...word, text: words[index], start: word.start + shift, end: word.end + shift })) };
+  const cue = { ...first, start: first.start + shift, end: first.end + shift,
+    words: first.words.map((word) => ({ ...word, start: word.start + shift, end: word.end + shift })) };
 
   useEffect(() => {
     const target = placement.current;
@@ -228,47 +220,17 @@ function EditingWorkspaceDemo() {
     <div className="cp-shell">
       <div className="cp-editor-heading">
         <h2>Make the captions yours.</h2>
-        <p>Edit the words, check timing, and place the caption on one steady clip.</p>
+        <p>Check the timing and place the caption on one steady clip.</p>
       </div>
 
       <div className="cp-camera-columns">
         <div className="cp-camera-preview-lane">
           <SharedPreview mobile={mobilePreview} poster={cameraPoster}>
-            <Player sample={camera} label="Camera editor sample" style={style} cues={[cue, ...rest]} position={position} guides={guides} transport={player} keepVisibleCue />
+            <Player sample={camera} label="Camera editor sample" style="Clean" cues={[cue, ...rest]} position={position} guides={guides} transport={player} keepVisibleCue />
           </SharedPreview>
         </div>
 
         <div className="cp-camera-controls-lane">
-          <div className="cp-editor-block">
-            <span className="cp-step-badge">Words</span>
-            <form onSubmit={(event) => {
-              event.preventDefault();
-              const value = draft.trim().replace(/\s+/g, " ");
-              if (value.split(" ").length !== first.words.length) { setStatus("Keep four words to preserve the original word timings."); return; }
-              if (value === text) return;
-              setHistory([...history, text]); setText(value); setDraft(value); setStatus("Caption updated.");
-            }}>
-              <label htmlFor="cp-line">Edit the first line (change “too” to “two”)</label>
-              <input id="cp-line" value={draft} maxLength={64} onChange={(event) => setDraft(event.target.value)} />
-              <div className="cp-control-row">
-                <button type="submit" className="cp-btn-primary-sm">Apply edit</button>
-                <button type="button" disabled={!history.length} onClick={() => {
-                  const previous = history.at(-1);
-                  if (previous === undefined) return;
-                  setHistory(history.slice(0, -1)); setText(previous); setDraft(previous); setStatus("Edit undone.");
-                }}>Undo</button>
-                <button type="button" onClick={() => player.current?.replay(cue.start, cue.end)}>Replay line</button>
-              </div>
-              <p className="cp-feedback" role="status">{status}</p>
-            </form>
-            <fieldset className="cp-inline-styles">
-              <legend>Caption style</legend>
-              <div className="cp-control-row">
-                {editorStyles.map((item) => <button type="button" key={item} aria-pressed={item === style} onClick={() => setStyle(item)}>{item}</button>)}
-              </div>
-            </fieldset>
-          </div>
-
           <div className="cp-camera-timing-row" id="timing-demo">
             <span className="cp-step-badge">Timing</span>
             <div className="cp-timing-group">
@@ -578,18 +540,7 @@ export function PosterDemos() {
       illuminated.current = target;
     });
   }}>
-    <section className="cp-section cp-compare-demo" id="compare" data-scene="compare">
-      <div className="cp-shell cp-split cp-compare-split">
-        <div className="cp-scene-copy">
-          <h2>Watch it on mute.</h2>
-          <p>Same clip, same moment. See what captions add.</p>
-          <EditorLink>Try the sample editor</EditorLink>
-        </div>
-        <div className="cp-scene-media">
-          <Player sample={samples[1]} label="Street comparison" style="Highlight" compare keepVisibleCue />
-        </div>
-      </div>
-    </section>
+    <CaptionDemo />
     <div data-scene="why"><WhyCaptionMyClips /></div>
     <div data-scene="styles"><StyleDemo /></div>
     <div data-scene="camera"><EditingWorkspaceDemo /></div>
