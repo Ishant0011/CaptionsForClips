@@ -168,6 +168,11 @@ export function CaptionDemo() {
   }
 
   function replayLine() {
+    const preview = frame.current;
+    const bounds = preview?.getBoundingClientRect();
+    if (bounds && bounds.bottom <= 0) {
+      preview?.scrollIntoView({ block: "center", behavior: "instant" });
+    }
     setMode("captions");
     seek(editedCue.start);
     stopAt.current = editedCue.end - REPLAY_STOP_LEAD;
